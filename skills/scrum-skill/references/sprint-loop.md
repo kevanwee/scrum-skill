@@ -1,0 +1,146 @@
+# The Sprint loop
+
+Use this for `run`, and whenever the user asks for a goal to be finished rather than
+only set up, planned or reviewed. A Sprint is a batch of stories with one Goal. It
+closes when its work is settled, however long that takes. No step waits for a date,
+a meeting or a person who was not asked a question.
+
+## Before the first Sprint
+
+- Create the records from the project root, choosing the specialists the goal needs:
+
+  ```sh
+  python <this skill>/scripts/init_workspace.py --root . --name "<project>" --goal "<goal>" --specialists engineering,qa --product-owner "<user>" --scrum-master "Main session"
+  ```
+
+  Fill in the files it makes. Do not create others for the same purpose.
+- The user is the Product Owner for the run unless they name someone else. Their request
+  approves the Product Goal. Ask now, once, only about something that would change the
+  goal and that the project cannot answer. Otherwise record the assumption and start.
+- The main session is Scrum Master: it facilitates, starts agents, keeps the records and
+  integrates. Only it writes to `.scrum/`. Agents report back to it.
+- A run covers edits, checks and agents inside the project. Pushing, deploying, messaging,
+  spending and deleting the user's work still need the user's own permission.
+- Limits: `max_sprints` in `workspace.json` (default 5). If the user sets another,
+  record it there.
+
+## One Sprint
+
+1. **Refine.** Split the goal into user stories with observable acceptance criteria. Each
+   fits one agent, leaves something that works and is small enough to review properly.
+   Detail only the next Sprint or so; leave later work as one-line epics. Size stories
+   in points (1, 2, 3, 5, 8; split anything larger) and tailor the Definition of Done.
+2. **Plan.** Set one Sprint Goal: the smallest result the user could use. Select only the
+   stories it needs and leave the rest for later Sprints, so that the first review and
+   retrospective can still change them. A goal of three or fewer stories may be one Sprint.
+   For each, record role, owned files and dependencies. Read the last retrospective
+   and list the changes applied. An agent that will not build the stories writes their
+   test cases from the criteria: normal, negative, and just below, at and above each
+   limit. Record them in `EVIDENCE.md`, then mark the Sprint active.
+3. **Build.** Start an agent for every story whose dependencies are Done and whose files
+   do not overlap with running work. When one returns, update the board and start
+   whatever it unblocked. Do not wait for the whole batch.
+4. **Verify.** Give each finished story to an agent that did not build it. It runs the
+   test cases, adds a case wherever a wrong build could still pass, tries to break each
+   criterion, and checks the change against `.scrum/WORKING_RULES.md`. Pass: Done, with the
+   evidence. Fail: one failed attempt, and the findings go back to a builder. Never loosen
+   a test case or criterion to match what was built; that is a question for the review.
+5. **Close.** The Sprint closes when every story is Done or returned. First run the
+   project's checks and earlier Sprints' test cases on the integrated result. A break
+   there reopens the story that caused it. Returned stories earn no points.
+6. **Review.** Use the working result as the user would and compare it with the Product
+   Goal. Add, drop and reorder backlog items. Freeze the Sprint's figures in
+   `SCOPE_HISTORY.md` and `metrics.json`.
+7. **Retrospective.** From the Sprint's evidence (failed attempts, returned stories,
+   conflicts, rework), record what went well and what did not. Choose one to three changes
+   and make each one now, in the working rules, role profile, Definition of Done or project
+   check it concerns. If nothing went wrong, say so instead of inventing a change.
+8. **Continue.** Refresh the records page, update `handoffs/LATEST.md`, and give the user
+   a short Sprint report: what now works, points Done and remaining, what changed after
+   the retrospective, anything worth their own look, and the path to the page. Then
+   start the next Sprint in the same turn. Pause here only if the user asked to.
+
+Create `SPRINT-NN` records for each later Sprint with the same headings as Sprint 1.
+Mark planning, review and retrospective "Run by: agents". Never record a person as
+attending, agreeing or giving feedback unless they did.
+
+## Figures and the records page
+
+`metrics.json` feeds the burndown. Before Sprint 1 set its `baseline` to the total points
+and unestimated count, so the chart has a starting point. At each close append the Sprint
+and update `backlog`:
+
+```json
+"baseline": {"scope_points": 13, "unestimated_count": 0},
+"backlog": [{"id": "US-1", "title": "...", "points": 3, "status": "done", "dod_met": true}],
+"sprints": [{"id": "S1", "label": "Sprint 1", "state": "completed",
+  "snapshot": {"scope_points": 15, "completed_points": 3, "unestimated_count": 0},
+  "scope_changes": {"added_points": 2, "removed_points": 0, "reestimated_delta": 0},
+  "velocity_items": [{"id": "US-1", "points": 3, "dod_met": true}]}]
+```
+
+`completed_points` is cumulative. Statuses are backlog, in_progress and done. Then, once
+planning is recorded and again at each close, run from the project root:
+
+```sh
+python <scrum-dashboard skill>/scripts/generate_dashboard.py --records .scrum
+```
+
+It writes `.scrum/dashboard/index.html`, refuses figures that do not add up, and names any
+record it could not find. Fix what it reports. If the skill is not installed, say so and
+point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
+
+## Keep moving
+
+- After two failed attempts, split the story or return it to the backlog with the
+  reason. Do not try the same approach a third time.
+- A blocked story does not hold up the others. Log the impediment, return the story if
+  only the user can unblock it, and carry on.
+- Collect questions for the user and put them in the next Sprint report. Interrupt only
+  when every remaining story depends on the answer.
+- Developers' daily planning is step 3: inspect the board each time an agent returns.
+
+## Stop the run when
+
+- the Product Goal is met and checked on the integrated result;
+- the Sprint limit is reached;
+- a Sprint closes with nothing Done; or
+- everything left needs a decision or permission from the user.
+
+Say which one applied. List what is Done, what was returned and why, and the questions
+that remain. Reaching a limit is not finishing the goal.
+
+## Brief for each agent
+
+Tell it to read `.scrum/WORKING_RULES.md` first and check its work against it at the end.
+Give it: the story, its criteria and test cases, the Definition of Done, its role profile, the files it
+owns, what its dependencies produced, how to run the checks, and any retrospective change
+that applies. Ask it to return changed files, check output, and anything unfinished.
+An agent starts without this conversation, so the brief must stand alone.
+
+Use as many agents as there are independent stories, within the host's limits.
+
+## Software, other work and plain chats
+
+- **Software.** The first Sprint produces something that runs from end to end, however
+  small. Verify by running it: call the commands, or open the pages in a browser if the
+  host has one. Reading the code is not enough. Say how to start it in the project README.
+- **Documents and research.** A story is something the reader can use, such as "the
+  reader can see the answer and why", not a section or a drafting step. A test case is a
+  question the document must answer, a source to confirm or a clash to look for. The
+  checker opens each source. Anything that could not be confirmed is marked so in the text.
+- **A host without agents**, such as an ordinary chat. Work through the same steps in
+  sequence. Check each story in a separate pass, starting from its test cases rather than
+  from memory of writing it. Record that no independent agent checked it.
+- **A host without a project folder.** Keep one short record in the conversation: goal,
+  Definition of Done, stories with points and state, points remaining, and the
+  retrospective change. Offer it as a file at the end if files are possible.
+- **A small job** of three or fewer stories gets one Sprint and short records. If it is one
+  story, say that Scrum adds little and just do it, unless the user asked for the records.
+
+## Difference from the Scrum Guide
+
+The Guide fixes a Sprint's length and holds events between people. Here the Sprint is
+bounded by its selected stories, the attempt limit and the Sprint limit, and agents run
+the events. Call this Scrum-informed. For calendar Sprints with a human team, use a
+process designed for that.

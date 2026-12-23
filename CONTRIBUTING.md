@@ -16,8 +16,8 @@ python scripts/validate_package.py
 python -m unittest discover -s tests -v
 ```
 
-For Mermaid changes, extract README fences and render with the pinned development
-CLI; retain evidence, not screenshots or node_modules in commits. A metadata validator
+The README diagrams come from `docs/diagrams/*.json`. After a change, run archify's
+`finalize architecture` on the file, export the light SVG to `assets/`, and look at it. A metadata validator
 cannot prove runtime invocation or Scrum facilitation behavior. State evaluation scope.
 
 Scrum Master or QA reviews/merges after required checks. Human/project acceptance and

@@ -8,15 +8,15 @@ Scrum events, human appointments, agreed estimates, legal sign-off or release ap
 | --- | --- | --- |
 | Discovery | Beneficiary, problem, assumptions, measurable Product Goal, first experiment | Project lifecycle guide; findings need project evidence |
 | Setup/resume | Team accountabilities, selected specialisms, DoD, backlog, decisions and handoffs | Non-destructive helper; unresolved identities stay unresolved |
-| Refinement/estimation | Outcomes, acceptance criteria, story points, uncertainty, Planning Poker | Actual participants and agreement required; agent estimates stay proposed |
-| Planning | Why, what, how; capacity, risks and Developers' plan | Event preparation is distinct from an event held |
-| Delivery | Bounded authorized work, tests, CI, quality, specialist checks | Exact revision evidence; unavailable gates remain unresolved |
-| Inspection | Review preparation, actual feedback, backlog adaptation, retrospective improvements | No invented feedback or Done status |
-| Metrics | Sprint burndown, closed-Sprint velocity, changing scope, progress, dated timeline | Explicit JSON snapshots; missing data visible; no daily view |
+| Refinement/estimation | Outcomes, acceptance criteria, story points, uncertainty, Planning Poker | People's votes need real participants; agent estimates are labelled agent-estimated |
+| Planning | Why, what, how; capacity, risks and Developers' plan | Agents run it; never recorded as attended by people |
+| Delivery | Stories built by parallel agents and checked by a different agent; two attempts, then split or return | Exact revision evidence; unavailable gates remain unresolved |
+| Inspection | Review of the working result, backlog changes, and retrospective changes applied before the next Sprint | No invented feedback or Done status |
+| Metrics | Sprint burndown, closed-Sprint velocity, changing scope, all Markdown records on one page | Explicit JSON snapshots; missing data visible; no daily view |
 | Release/operations | Environment, evidence, actual release decision, recovery and support ownership | Source merge is separate from deployment/release |
 | Continuity | Latest checkpoint, decisions, evidence, next bounded action | Existing records preserved; no automatic cross-project sync |
 
-## Gaps addressed in this revision
+## Gaps addressed in 0.5.0
 
 Estimates now have a dedicated decision ledger and story-level fields. Guidance explains
 private Planning Poker votes, discussion, re-voting and genuine agreement, without

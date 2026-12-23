@@ -3,9 +3,18 @@ import argparse
 import datetime as dt
 import json
 import math
+import re
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
+GENERATED = '<meta name="generator" content="scrum-dashboard">'
+SPRINT_RECORDS = (("", "Sprint board"), ("-PLANNING", "Sprint Planning"),
+                  ("-REVIEW", "Sprint Review"), ("-RETROSPECTIVE", "Sprint Retrospective"))
+PROJECT_RECORDS = (("PRODUCT_GOAL.md", "Product Goal"), ("DEFINITION_OF_DONE.md", "Definition of Done"),
+                   ("PRODUCT_BACKLOG.md", "Product Backlog"), ("EVIDENCE.md", "Test cases and evidence"),
+                   ("SCOPE_HISTORY.md", "Scope history"), ("ESTIMATES.md", "Estimates"),
+                   ("IMPEDIMENTS.md", "Impediments"), ("DECISIONS.md", "Decisions"),
+                   ("TEAM.md", "Team"), ("handoffs/LATEST.md", "Latest handoff"))
 
 
 def number(value, name, signed=False):
@@ -42,7 +51,14 @@ def validate(data):
     if project["data_kind"] not in ("synthetic", "project"):
         raise ValueError("data_kind must be synthetic or project")
     counted = set()
-    previous_snapshot = None
+    previous_snapshot = data.get("baseline")
+    if previous_snapshot is not None:
+        if not isinstance(previous_snapshot, dict):
+            raise ValueError("baseline must be an object")
+        number(previous_snapshot["scope_points"], "baseline scope_points")
+        number(previous_snapshot["unestimated_count"], "baseline unestimated_count")
+        if type(previous_snapshot["unestimated_count"]) is not int:
+            raise ValueError("unestimated_count must be an integer")
     previous_completed = None
     for group in ("backlog", "sprints"):
         if not isinstance(data[group], list):
@@ -124,6 +140,11 @@ def metrics(data):
     validate(data)
     items = data["backlog"]
     history = []
+    baseline = data.get("baseline")
+    if baseline:
+        history.append({"label": "Start", "state": "before Sprint 1", "scope": baseline["scope_points"],
+                        "completed": 0, "remaining": baseline["scope_points"],
+                        "unestimated": baseline["unestimated_count"], "velocity": None, "changes": None})
     for sprint in data["sprints"]:
         snap = sprint.get("snapshot")
         history.append({
@@ -142,8 +163,26 @@ def metrics(data):
             "history": history}
 
 
-def render(data):
-    payload = json.dumps({"data": data, "metrics": metrics(data)}, ensure_ascii=True, allow_nan=False)
+def read_records(root):
+    boards = [path.stem for path in (root / "sprints").glob("SPRINT-*.md")
+              if re.fullmatch(r"SPRINT-\d+", path.stem)]
+    boards.sort(key=lambda stem: int(stem.split("-")[1]), reverse=True)
+    wanted = [(f"sprints/{stem}{suffix}.md", title, f"Sprint {int(stem.split('-')[1])}")
+              for stem in boards for suffix, title in SPRINT_RECORDS]
+    wanted += [(path, title, "Project") for path, title in PROJECT_RECORDS]
+    records, missing = [], []
+    for path, title, group in wanted:
+        if (root / path).is_file():
+            records.append({"path": path, "title": title, "group": group,
+                            "body": (root / path).read_text(encoding="utf-8")})
+        else:
+            missing.append(path)
+    return records, missing
+
+
+def render(data, records=(), missing=()):
+    payload = json.dumps({"data": data, "metrics": metrics(data), "records": list(records),
+                          "missing": list(missing)}, ensure_ascii=True, allow_nan=False)
     # JSON is text in a script element: prevent HTML parser termination/XSS.
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return (BASE / "assets/dashboard.html").read_text(encoding="utf-8").replace("__DATA_JSON__", payload)
@@ -154,20 +193,30 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--input", type=Path)
     source.add_argument("--demo", action="store_true")
-    parser.add_argument("--output", type=Path, required=True)
+    source.add_argument("--records", type=Path,
+                        help="Scrum workspace folder: shows its metrics.json and Markdown records on one refreshable page")
+    parser.add_argument("--output", type=Path, help="Defaults to dashboard/index.html inside --records")
     args = parser.parse_args()
+    if args.output is None and args.records is None:
+        parser.error("--output is required with --input or --demo")
+    output = args.output or args.records / "dashboard/index.html"
     try:
-        path = BASE / "assets/demo.json" if args.demo else args.input
+        records, missing = read_records(args.records) if args.records else ([], [])
+        path = args.records / "metrics.json" if args.records else BASE / "assets/demo.json" if args.demo else args.input
         data = json.loads(path.read_text(encoding="utf-8"))
-        html = render(data)
-        if args.output.exists():
+        html = render(data, records, missing)
+        if output.exists() and not (args.records and GENERATED in output.read_text(encoding="utf-8")):
             raise ValueError("Output exists; choose a new filename")
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("x", encoding="utf-8", newline="\n") as out:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("w" if args.records else "x", encoding="utf-8", newline="\n") as out:
             out.write(html)
-    except (ValueError, KeyError, TypeError, OSError) as error:
+    except KeyError as error:
+        parser.exit(2, f"Dashboard not generated: missing field {error}\n")
+    except (ValueError, TypeError, OSError) as error:
         parser.exit(2, f"Dashboard not generated: {error}\n")
-    print(f"Created {args.output.resolve()} (embedded data stays local unless shared)")
+    print(f"Created {output.resolve()} (embedded data stays local unless shared)")
+    if missing:
+        print("Records not found: " + ", ".join(missing))
 
 
 if __name__ == "__main__":

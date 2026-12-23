@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "The Sprint loop, and the retrospective that improves it",
+    "locale": "en",
+    "output": "sprint-loop.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {"mode": "hidden"}
+  },
+  "layout": {"mode": "grid", "cols": 3, "origin": [70, 60], "cellW": 190, "cellH": 72, "gapX": 100, "gapY": 72},
+  "components": [
+    {"id": "backlog", "type": "database", "icon": "doc", "label": "Backlog", "sublabel": "Goal as user stories", "row": 0, "col": 0, "size": [190, 72]},
+    {"id": "plan", "type": "frontend", "icon": "flag", "label": "Sprint Planning", "sublabel": "Goal, stories, tests", "row": 0, "col": 1, "size": [190, 72]},
+    {"id": "build", "type": "cloud", "icon": "bot", "label": "Build", "sublabel": "Agents in parallel", "row": 0, "col": 2, "size": [190, 72]},
+    {"id": "rules", "type": "database", "icon": "bookmark", "label": "How we work", "sublabel": "Rules, roles, DoD", "row": 1, "col": 1, "size": [190, 72]},
+    {"id": "verify", "type": "cloud", "icon": "search", "label": "Verify", "sublabel": "By another agent", "row": 1, "col": 2, "size": [190, 72]},
+    {"id": "retro", "type": "backend", "icon": "sync", "label": "Retrospective", "sublabel": "What to do better", "row": 2, "col": 1, "size": [190, 72]},
+    {"id": "review", "type": "backend", "icon": "eye", "label": "Sprint Review", "sublabel": "Compare with goal", "row": 2, "col": 2, "size": [190, 72]},
+    {"id": "done", "type": "external", "icon": "success", "label": "Run ends", "sublabel": "Report to you", "row": 3, "col": 2, "size": [190, 72]}
+  ],
+  "connections": [
+    {"id": "select", "from": "backlog", "to": "plan", "label": "Select", "variant": "emphasis"},
+    {"id": "start", "from": "plan", "to": "build", "label": "Briefs", "variant": "emphasis"},
+    {"id": "check", "from": "build", "to": "verify", "label": "Finished story", "variant": "emphasis"},
+    {"id": "close", "from": "verify", "to": "review", "label": "All settled", "variant": "emphasis"},
+    {"id": "finish", "from": "review", "to": "done", "label": "Goal met or limit"},
+    {"id": "inspect", "from": "review", "to": "retro", "label": "More to do", "variant": "emphasis"},
+    {"id": "improve", "from": "retro", "to": "rules", "label": "1 to 3 changes", "variant": "emphasis"},
+    {"id": "apply", "from": "rules", "to": "plan", "label": "Next Sprint", "variant": "emphasis"},
+    {"id": "adapt", "from": "review", "to": "backlog", "label": "Returned and new stories", "variant": "dashed", "fromSide": "bottom", "toSide": "bottom"}
+  ]
+}

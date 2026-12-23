@@ -1,8 +1,8 @@
 # Accountabilities and adaptable profiles
 
 Scrum has Product Owner, Scrum Master and Developers accountabilities. Specialisms
-are not additional Scrum accountabilities or sub-team hierarchies. AI execution aids
-the accountable human; this package does not create autonomous human responsibility.
+are not additional Scrum accountabilities or sub-team hierarchies. In a run, agents act as
+Scrum Master and Developers; the user remains the accountable Product Owner.
 
 Read [accountability behavior](accountabilities.md) for the three accountabilities.
 The whole Scrum Team is self-managing; the Scrum Master serves it, and the PO orders

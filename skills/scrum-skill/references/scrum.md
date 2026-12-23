@@ -11,21 +11,23 @@ not new Scrum rules. Without the full framework, call the process Scrum-informed
 | Sprint Backlog | Sprint Goal | Selected work plus Developers' real-time delivery plan |
 | Increment | Definition of Done | Usable integrated outcome and quality evidence |
 
-Sprints have fixed lengths of one month or less. A new Sprint follows the previous;
-only the Product Owner can cancel one when its Goal becomes obsolete. Unfinished
-work does not become Done because the timebox ended. Refinement is ongoing and
+The Guide gives Sprints a fixed length of one month or less. This package departs from
+that: a Sprint closes when each selected story is Done or returned to the backlog, and
+the next starts straight away. The attempt and Sprint limits in the
+[Sprint loop](sprint-loop.md) do the timebox's job of bounding risk. Only the Product
+Owner can cancel a Sprint when its Goal becomes obsolete. Unfinished
+work does not become Done because the Sprint closed. Refinement is ongoing and
 is not a separate required event or universal Definition of Ready.
 
-| Event | Purpose | Guide maximum for one-month Sprint |
+| Event | Purpose | When it runs in the loop |
 | --- | --- | --- |
-| Sprint Planning | Why the outcome matters; what to select; how Developers plan delivery | 8 hours |
-| Daily Scrum | Developers inspect Goal progress and adapt their next plan | 15 minutes each working day |
-| Sprint Review | Team/stakeholders inspect outcomes and adapt what to do next | 4 hours |
-| Sprint Retrospective | Improve quality/effectiveness based on the last Sprint | 3 hours |
+| Sprint Planning | Why the outcome matters; what to select; how Developers plan delivery | As soon as the previous retrospective is applied |
+| Daily Scrum | Developers inspect Goal progress and adapt their next plan | Each time an agent returns |
+| Sprint Review | Team/stakeholders inspect outcomes and adapt what to do next | As soon as the last story is settled |
+| Sprint Retrospective | Improve quality/effectiveness based on the last Sprint | Straight after the review |
 
-Shorter Sprints usually use shorter planning/review/retro events. A two-week cadence
-is an optional starting point, not a mandated Scrum duration. Async agent notes can
-prepare an event; do not report an event occurred without actual participation.
+Agents run these events on the actual work and record "Run by: agents". Do not report
+human participation or feedback that did not happen, and do not wait for it.
 Review is a working conversation, not merely a demo or approval gate. A usable
 Increment may be delivered before Review if applicable release controls permit.
 
@@ -33,5 +35,5 @@ Acceptance criteria describe an item's behavior. DoD is the shared Increment qua
 commitment, tailored to the product/organization. CI, reviews and safety requirements
 apply when the project includes them; a non-software project needs its own evidence.
 Do not silently waive an agreed quality criterion because infrastructure is missing.
-Record the limitation; adapt and continue within the Sprint. At Sprint end, return unfinished work for reordering. Product/legal release
+Record the limitation; adapt and continue within the Sprint, or return the story for reordering. Product/legal release
 decisions cannot be inferred from a green check or a merge.

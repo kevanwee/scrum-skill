@@ -1,6 +1,6 @@
 interface:
   display_name: "Scrum Skill"
-  short_description: "Coordinate Scrum artifacts and AI teammates"
-  default_prompt: "Use $scrum-skill to set up or resume a project with evidence-backed Scrum artifacts and an adaptable AI team."
+  short_description: "Deliver a goal in agent-run Sprints"
+  default_prompt: "Use $scrum-skill to take this goal to a finished result in Sprints, with agents that build, check and improve."
 policy:
   allow_implicit_invocation: true

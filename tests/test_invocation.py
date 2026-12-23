@@ -50,6 +50,21 @@ class InvocationTests(unittest.TestCase):
             with self.subTest(request=request), self.assertRaises(ValueError):
                 router.resolve(request)
 
+    def test_run_carries_goal_and_sprint_limit(self):
+        result = router.resolve('run --goal "Summarise a CSV" --max-sprints 3')
+        self.assertEqual(result["mode"], "run")
+        self.assertEqual(result["options"]["goal"], "Summarise a CSV")
+        self.assertEqual(result["options"]["max_sprints"], 3)
+        self.assertFalse(result["executes_actions"])
+
+    def test_run_without_a_limit_leaves_the_default_to_the_workspace(self):
+        self.assertIsNone(router.resolve('run --goal "Summarise a CSV"')["options"]["max_sprints"])
+
+    def test_calendar_cadence_and_invalid_sprint_limits_fail(self):
+        for request in ['plan --cadence "2 weeks"', "run --max-sprints 0", "run --max-sprints soon"]:
+            with self.subTest(request=request), self.assertRaises(ValueError):
+                router.resolve(request)
+
     def test_role_only_opens_scoped_wizard(self):
         self.assertEqual(router.resolve("role security")["mode"], "wizard")
 

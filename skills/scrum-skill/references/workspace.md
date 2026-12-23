@@ -1,8 +1,8 @@
 # Workspace creation and resumption
 
 For a new project, run the helper with explicit root/name/goal, after inspecting
-existing instructions. It is optional; create equivalent records manually when Python
-is unavailable. Use the user's language/tools and existing record layout.
+existing instructions. Create equivalent records by hand, with the same file names, only
+when Python is unavailable. Use the user's language/tools and existing record layout.
 
 ```text
 python <skill-directory>/scripts/init_workspace.py --root <project-directory> --name <project-name> --goal <user-outcome> --dry-run
@@ -31,8 +31,9 @@ mark it unresolved in repaired summaries and reconcile the original records expl
 
 Use --specialists engineering,qa,design for chosen profiles, or --specialists none
 for a sequential generalist. The helper's default engineering,qa is an example
-software team, not a Scrum requirement. --sprint-days 14 is the default calendar
-forecast; choose1-31 days. The initial state is proposed, with no claimed events,
+software team, not a Scrum requirement. --max-sprints sets how many Sprints a run may
+use (default 5). There are no Sprint dates. Workspaces from 0.5.1 and earlier still open;
+ignore their sprint_days and forecast dates. The initial state is proposed, with no claimed events,
 accepted Sprint Goal, measured velocity, test success or delivered Increment.
 
 For existing projects: choose a record map rather than blindly initializing a second

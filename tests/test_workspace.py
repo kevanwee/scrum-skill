@@ -6,7 +6,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
@@ -25,7 +24,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def plan(self, **changes):
         params = dict(root=self.root, name="inventory", goal="Staff can inspect stock",
-                      roles=["engineering", "qa"], start=date(2026, 10, 19), sprint_days=14)
+                      roles=["engineering", "qa"], max_sprints=5)
         params.update(changes)
         return workspace.plan(**params)
 
@@ -33,9 +32,9 @@ class WorkspaceTests(unittest.TestCase):
         workspace.apply(self.plan())
         state = json.loads((self.root / ".scrum/workspace.json").read_text())
         self.assertEqual(state["state"], "proposed")
-        self.assertEqual(state["forecast_end"], "2026-11-01")
+        self.assertEqual(state["max_sprints"], 5)
         self.assertEqual(state["specialists"], ["engineering", "qa"])
-        self.assertEqual(state["skill_version"], "0.5.1")
+        self.assertEqual(state["skill_version"], "0.6.0")
         self.assertIsNone(state["product_owner"])
         self.assertIsNone(state["scrum_master"])
         self.assertEqual(state["accountabilities"], "unresolved")
@@ -87,14 +86,14 @@ class WorkspaceTests(unittest.TestCase):
         manifest = self.root / ".scrum/workspace.json"
         state = json.loads(manifest.read_text())
         state.update(product_goal="Coordinate neighborhood planting", specialists=["horticulture"],
-                     sprint_days=7, forecast_end="2026-10-25")
+                     max_sprints=3)
         manifest.write_text(json.dumps(state), encoding="utf-8")
         (self.root / ".scrum/TEAM.md").unlink()
         (self.root / ".scrum/sprints/SPRINT-01.md").unlink()
         workspace.apply(self.plan())
         self.assertEqual(json.loads(manifest.read_text()), state)
         self.assertIn("horticulture", (self.root / ".scrum/TEAM.md").read_text())
-        self.assertIn("2026-10-25", (self.root / ".scrum/sprints/SPRINT-01.md").read_text())
+        self.assertIn("Sprint limit for the run: 3", (self.root / ".scrum/TEAM.md").read_text())
         self.assertTrue((self.root / ".scrum/roles/horticulture.md").is_file())
 
     def test_generalist_and_custom_domain_do_not_require_counsel(self):
@@ -120,7 +119,7 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(state["product_owner"], "Product owner A")
         self.assertEqual(state["scrum_master"], "Scrum master B")
         self.assertEqual(state["accountabilities"], "identified")
-        self.assertIn("preparation", state["framework_status"])
+        self.assertIn("Scrum-informed", state["framework_status"])
         (self.root / ".scrum/TEAM.md").unlink()
         workspace.apply(self.plan(product_owner="Different label", scrum_master="Other label"))
         self.assertEqual(manifest.read_bytes(), before)
@@ -181,6 +180,7 @@ class WorkspaceTests(unittest.TestCase):
             (skill / "assets/profiles/qa.md").write_bytes(body)
             (skill / "assets/role-profile.md").write_text("# [specialism]\n")
             (skill / "references/accountabilities.md").write_text("# Accountabilities\n")
+            (skill / "references/working-rules.md").write_text("# Working rules\n")
             with patch.object(workspace, "SKILL", skill):
                 workspace.apply(self.plan(roles=["qa"]))
             copied = self.root / ".scrum/roles/qa.md"
@@ -225,11 +225,62 @@ class WorkspaceTests(unittest.TestCase):
                 self.plan()
             self.assertEqual(list(Path(outside).iterdir()), [])
 
-    def test_cadence_cannot_exceed_one_calendar_month(self):
-        with self.assertRaisesRegex(ValueError, "calendar month"):
-            self.plan(start=date(2027, 2, 1), sprint_days=31)
-        with self.assertRaises(ValueError):
-            self.plan(sprint_days=0)
+    def test_new_workspace_has_no_calendar_to_wait_for(self):
+        workspace.apply(self.plan())
+        records = [path.read_text(encoding="utf-8") for path in (self.root / ".scrum").rglob("*") if path.is_file()]
+        for calendar_term in ("forecast_start", "forecast_end", "sprint_days"):
+            self.assertFalse([body for body in records if calendar_term in body])
+        for body in records:
+            self.assertNotRegex(body, r"\b20\d\d-\d\d-\d\d\b")
+
+    def test_calendar_workspace_from_older_version_still_opens_unchanged(self):
+        workspace.apply(self.plan())
+        manifest = self.root / ".scrum/workspace.json"
+        state = json.loads(manifest.read_text())
+        state.pop("max_sprints")
+        state.update(skill_version="0.5.1", sprint_days=14,
+                     forecast_start="2026-10-19", forecast_end="2026-11-01")
+        manifest.write_text(json.dumps(state), encoding="utf-8")
+        before = manifest.read_bytes()
+        (self.root / ".scrum/TEAM.md").unlink()
+        workspace.apply(self.plan())
+        self.assertEqual(manifest.read_bytes(), before)
+        self.assertTrue((self.root / ".scrum/TEAM.md").is_file())
+
+    def test_sprint_limit_must_be_a_positive_whole_number(self):
+        for limit in (0, -1):
+            with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, "max-sprints"):
+                self.plan(max_sprints=limit)
+
+    def test_start_here_page_points_to_every_artifact(self):
+        workspace.apply(self.plan())
+        index = (self.root / ".scrum/README.md").read_text(encoding="utf-8")
+        for record in ("DEFINITION_OF_DONE.md", "PRODUCT_BACKLOG.md", "sprints/SPRINT-01-PLANNING.md",
+                       "sprints/SPRINT-01.md", "sprints/SPRINT-01-REVIEW.md",
+                       "sprints/SPRINT-01-RETROSPECTIVE.md", "SCOPE_HISTORY.md", "EVIDENCE.md"):
+            with self.subTest(record=record):
+                self.assertIn(record, index)
+                self.assertTrue((self.root / ".scrum" / record).is_file())
+        self.assertIn("dashboard/index.html", index)
+
+    def test_new_workspace_generates_a_records_page_with_nothing_missing(self):
+        workspace.apply(self.plan())
+        script = REPO / "skills/scrum-dashboard/scripts/generate_dashboard.py"
+        result = subprocess.run([sys.executable, str(script), "--records", str(self.root / ".scrum")],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("not found", result.stdout)
+        self.assertTrue((self.root / ".scrum/dashboard/index.html").is_file())
+
+    def test_working_rules_travel_with_the_project_and_survive_resumption(self):
+        workspace.apply(self.plan())
+        rules = self.root / ".scrum/WORKING_RULES.md"
+        self.assertIn("## 4. Done means the checks pass", rules.read_text(encoding="utf-8"))
+        for entrypoint in ("MASTER_PROMPT.md", "README.md", "DEFINITION_OF_DONE.md"):
+            with self.subTest(entrypoint=entrypoint):
+                self.assertIn("WORKING_RULES.md", (self.root / ".scrum" / entrypoint).read_text(encoding="utf-8"))
+        rules.write_text("Project's own rules.\n", encoding="utf-8")
+        self.assertEqual(self.plan(), {})
 
     def test_dry_run_cli_never_writes(self):
         result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root),

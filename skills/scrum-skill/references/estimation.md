@@ -2,16 +2,16 @@
 
 Use story points for this point-based workflow when the team selects them. They are
 relative effort/uncertainty estimates, not hours or productivity targets. Scrum does
-not require points or Planning Poker. Developers own sizing; the PO clarifies value
+not require points or Planning Poker; a run uses points because the burndown needs them. Developers own sizing; the PO clarifies value
 and criteria, and the Scrum Master facilitates.
 
 ## Attach estimates to stories
 
 Keep stable ID, outcome, criteria, scope membership, dependencies and DoD. Record
-points as number or null, estimate state (unestimated/proposed/agreed), method,
+points as number or null, estimate state (unestimated/agent-estimated/agreed), method,
 actual participants, decision/source/date, reference item and uncertainty. Select
 an agreed scale such as 1,2,3,5,8,13. Null is unknown, not zero; explicit agreed zero
-is valid if the team uses it. Show proposed forecasts separately from adopted estimates.
+is valid if the team uses it. Show agent estimates separately from estimates people agreed.
 
 ## Planning Poker
 
@@ -23,7 +23,10 @@ is valid if the team uses it. Show proposed forecasts separately from adopted es
    away disagreement merely to fill a field.
 6. Retain actual votes, participants, assumptions and follow-up evidence privately.
 
-AI estimates are proposals. Do not invent human votes, agreement or independent
+In a run, agents size every selected story, labelled agent-estimated. Pick a finished or
+well-understood story as the reference and compare the rest with it. Split anything above
+8. Sizing is one quick pass, not a round of votes; the first Sprint only calibrates it.
+Planning Poker above is for people who choose to use it. Do not invent human votes, agreement or independent
 provider opinions. Single-agent reasoning is not Planning Poker. Record the actual
 method and any human decision adopting forecasts. Sources:
 [Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker),
@@ -31,12 +34,11 @@ method and any human decision adopting forecasts. Sources:
 
 ## Capacity and observed delivery
 
-Select a usable slice using actual availability, reviews/testing, support work,
-dependencies and uncertainty. Without measured history, capacity is a provisional
-forecast. Do not divide backlog by invented velocity or convert points to a two-week
-schedule. Dates/timeboxes require actual choices; agent cycles do not establish formal events.
+Select a usable slice from dependencies, uncertainty and how many stories can be built
+and verified in parallel. Use the previous Sprint's returned stories and failed attempts
+to pick a smaller or larger batch. Do not convert points to dates or durations.
 
-Velocity sums frozen adopted points of items meeting DoD in that completed Sprint.
+Velocity sums frozen agreed or agent-estimated points, labelled as such, of items meeting DoD in that completed Sprint.
 No partial credit or active-Sprint velocity. Carryover retains its ID and is counted
 once when Done. Never recalculate old velocity from latest backlog estimates.
 

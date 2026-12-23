@@ -8,16 +8,16 @@ chosen record directory. Fields labelled proposed/pending are not approvals.
 Product Goal: future outcome, user and boundary. State and decision provenance.
 Ordered items: ID, user value, conversation/source, acceptance criteria, estimate by
 Developers, dependencies/uncertainty and evidence plan. Preserve existing item IDs.
-Sprint backlog: one Goal (why), selected items (what), delivery tasks (how), dates,
-capacity assumptions, current plan and next integration action.
+Sprint backlog: one Goal (why), selected items (what), delivery tasks (how),
+owned files, dependencies, failed attempts, current plan and next integration action.
 
 ## Story
 
 As a [abstract user role], I want [action], so that [outcome].
 Conversation: actual clarification, assumptions and responsible decision-maker.
 Confirmation: observable happy/negative/boundary scenarios, evidence and scope.
-Estimate/uncertainty: Developers' forecast, not an AI-invented promise.
-Story points: number/null; unestimated/proposed/agreed state; method, actual
+Estimate/uncertainty: Developers' forecast, labelled agent-estimated when agents made it.
+Story points: number/null; unestimated/agent-estimated/agreed state; method, actual
 participants/votes, reference item, decision/source/date and estimate-change history.
 Use [estimation guidance](estimation.md); never invent Planning Poker or treat null as zero.
 
@@ -30,9 +30,8 @@ are separate. Tailor rather than transplant a legal or frontend project's safegu
 
 ## Sprint Planning
 
-Actual participants/inputs and whether this is preparation or an event; proposed or
-agreed state; Product Goal; one Sprint Goal; why/what/how; dates/timebox; capacity and
-assumptions; selected slices/dependencies/estimates; DoD version; deferred scope and
+Run by (agents, or the people who took part); retrospective changes applied; Product
+Goal; one Sprint Goal; why/what/how; parallel work and assumptions; selected slices/dependencies/estimates; DoD version; deferred scope and
 open decisions. Developers own their plan; PO owns backlog ordering and value.
 Capture original scope baseline, selected story IDs/point snapshots and capacity
 assumptions; preserve revisions when items are added, removed, split or reestimated.
@@ -40,12 +39,11 @@ assumptions; preserve revisions when items are added, removed, split or reestima
 ## Daily adaptation
 
 Goal progress and evidence, plan changes/next action, impediments/owners, decisions
-needed. Distinguish a Developers' actual Daily Scrum from async agent preparation;
-never fabricate attendance or three-question status theater.
+needed. Update the board when an agent returns; no separate meeting or status report.
 
 ## Sprint Review
 
-Actual participants/feedback state; Goal; integrated revision/DoD; Done outcomes and
+Run by; actual feedback, if any; Goal; integrated revision/DoD; Done outcomes and
 demonstration evidence; changed circumstances; backlog adaptation. Unfinished items
 are status/return-to-backlog, not an Increment demo. Include applicable release state.
 Freeze completed-Sprint DoD-only velocity and explicit scope/completion snapshot;
@@ -53,16 +51,17 @@ keep carryover IDs and scope deltas, unknown history and actual feedback distinc
 
 ## Retrospective
 
-Actual inputs; what helped/hindered; disproved assumptions; quality/collaboration/DoD;
-a few owned improvements with due date and observable measure; inspect previous actions.
+Run by; what helped/hindered, from the Sprint's evidence; disproved assumptions; quality/collaboration/DoD;
+what went well; one to three changes, the file each one changed and how to tell if it helped; inspect previous changes.
 Keep this separate from product feedback in Review.
 
 ## Evidence, impediments and decisions
 
-Evidence: item/criterion, required check, exact revision/environment/result, limitation.
+Evidence: story, criterion, test case written before the build, kind (normal/negative/boundary),
+expected and observed result, who checked it at which revision, limitation.
 Impediment: observed obstacle, impact on Goal, owner, next action, needed-by/status.
 Decision: question/options, accountable decision-maker, actual decision/source/date,
-consequence. Distinguish defects, evidence gaps and pending judgments.
+consequence. Label choices agents made within the goal as agent decisions. Distinguish defects, evidence gaps and pending judgments.
 
 ## Handoff and fresh-session prompt
 
