@@ -180,7 +180,8 @@ class WorkspaceTests(unittest.TestCase):
             (skill / "assets/profiles/qa.md").write_bytes(body)
             (skill / "assets/role-profile.md").write_text("# [specialism]\n")
             (skill / "references/accountabilities.md").write_text("# Accountabilities\n")
-            (skill / "references/working-rules.md").write_text("# Working rules\n")
+            for guide in ("working-rules", "plan-check", "story-check"):
+                (skill / f"references/{guide}.md").write_text("# Guide\n")
             with patch.object(workspace, "SKILL", skill):
                 workspace.apply(self.plan(roles=["qa"]))
             copied = self.root / ".scrum/roles/qa.md"

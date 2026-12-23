@@ -19,10 +19,16 @@ When the user asks for something to be delivered, of any size or kind, do these 
    the procedure; this file is only the overview.
 2. Create the records with [init_workspace.py](scripts/init_workspace.py). Do not write
    your own versions or rename its files: the records page reads them by name.
-3. Start agents to write test cases, build and check. You are the Scrum Master: do not
+3. Copy the user's own message into `PRODUCT_GOAL.md` word for word, not the arguments this
+   skill was called with, which may be your summary of it. Then plan Sprint 1.
+4. Start an agent with the instruction "Read .scrum/PLAN_CHECK.md and check the plan of
+   Sprint 1". It writes its own file; never write that file yourself. Do not start a
+   builder until the records command prints "plan is ready to build".
+5. Start agents to build, and others to check with "Read .scrum/STORY_CHECK.md and check
+   story US-1". You are the Scrum Master: do not
    build stories or check them yourself while the host can start agents. In Claude Code
    that is the Agent tool, called Task in older versions.
-4. Close the Sprint with a review, a retrospective whose changes you apply, and a
+6. Close the Sprint with a review, a retrospective whose changes you apply, and a
    refreshed records page. Then start the next Sprint in the same turn.
 
 Do not stop after setup, planning or one Sprint. The loop takes precedence where another

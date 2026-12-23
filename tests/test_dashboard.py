@@ -194,6 +194,78 @@ class RecordsPageTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout)
         self.assertEqual([], self.embedded()['unfinished'])
 
+    def plan_first_sprint(self, statuses, verdict='Verdict: pass',
+                          request="The user's request, word for word:\n\nFix bookings\n", planning='State: active.\n'):
+        metrics = {'schema_version': 1, 'project': {'name': 'P', 'goal': 'G', 'data_kind': 'project'}, 'sprints': [],
+                   'backlog': [{'id': f'US-{n}', 'title': 'T', 'points': 1, 'status': status, 'dod_met': False}
+                               for n, status in enumerate(statuses, 1)]}
+        self.write('metrics.json', json.dumps(metrics))
+        self.write('PRODUCT_GOAL.md', request)
+        self.write('sprints/SPRINT-01-PLANNING.md', planning)
+        if verdict:
+            self.write('sprints/SPRINT-01-PLAN-CHECK.md', f'# Sprint 1 plan check\n\n{verdict}\n')
+        return self.run_cli()
+
+    def test_checked_plan_that_leaves_stories_for_later_is_ready_to_build(self):
+        result = self.plan_first_sprint(['in_progress', 'in_progress', 'backlog', 'backlog'], '## Verdict: **Pass** - every need is carried')
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn('Sprint 1 plan is ready to build', result.stdout)
+        self.assertIn('sprints/SPRINT-01-PLAN-CHECK.md', [r['path'] for r in self.embedded()['records']])
+
+    def test_small_goal_may_use_one_sprint(self):
+        self.assertIn('is ready to build', self.plan_first_sprint(['in_progress'] * 3).stdout)
+
+    def test_plan_that_takes_the_whole_backlog_is_not_ready(self):
+        result = self.plan_first_sprint(['in_progress'] * 4)
+        self.assertEqual(1, result.returncode)
+        self.assertIn('Sprint 1 takes all 4 stories', result.stdout)
+
+    def test_plan_without_a_passing_check_is_not_ready(self):
+        for verdict in (None, 'Verdict: change needed', 'Verdict: pass, or change needed'):
+            with self.subTest(verdict=verdict):
+                result = self.plan_first_sprint(['in_progress', 'backlog'], verdict)
+                self.assertEqual(1, result.returncode)
+                self.assertIn('SPRINT-01-PLAN-CHECK.md', result.stdout)
+                self.assertNotIn('ready to build', result.stdout.replace('not ready to build', ''))
+
+    def test_plan_without_the_original_request_is_not_ready(self):
+        result = self.plan_first_sprint(['in_progress'], request="The user's request, word for word:\n")
+        self.assertEqual(1, result.returncode)
+        self.assertIn('word for word', result.stdout)
+
+    def test_plan_that_was_not_recorded_is_never_called_ready(self):
+        result = self.plan_first_sprint(['in_progress'], planning='State: not run.\n')
+        self.assertNotIn('ready to build', result.stdout)
+
+    def close_first_sprint(self, rows):
+        for suffix in ('', '-PLANNING', '-REVIEW', '-RETROSPECTIVE'):
+            self.write(f'sprints/SPRINT-01{suffix}.md', 'State: closed.\n')
+        done = {'id': 'US-1', 'points': 1, 'dod_met': True}
+        self.write('metrics.json', json.dumps({
+            'schema_version': 1, 'project': {'name': 'P', 'goal': 'G', 'data_kind': 'project'},
+            'backlog': [{**done, 'title': 'T', 'status': 'done'}],
+            'sprints': [{'id': 'S1', 'label': 'Sprint 1', 'state': 'completed',
+                         'snapshot': {'scope_points': 1, 'completed_points': 1, 'unestimated_count': 0},
+                         'velocity_items': [done]}]}))
+        self.write('EVIDENCE.md', '| Story | Test case | Observed result | Checked by, at revision |\n'
+                                  '| --- | --- | --- | --- |\n' + rows)
+        return self.run_cli()
+
+    def test_story_done_with_every_case_observed_passes_the_check(self):
+        result = self.close_first_sprint('| US-1 | late tool | 16 days overdue | checker |\n')
+        self.assertEqual(0, result.returncode, result.stdout)
+
+    def test_story_done_without_observed_results_fails_the_check(self):
+        seen = '| US-1 | late tool | 16 days overdue | checker |\n'
+        renamed = '| Case | Result |\n| --- | --- |\n'
+        for rows in ('', seen + '| US-1 | today | | |\n', seen + '| US-1 | today | not run: no browser | checker |\n'):
+            with self.subTest(rows=rows):
+                result = self.close_first_sprint(rows)
+                self.assertEqual(1, result.returncode)
+                self.assertIn('US-1', result.stdout)
+        self.write('EVIDENCE.md', renamed)
+        self.assertEqual(1, self.run_cli().returncode)
+
     def test_refresh_replaces_its_own_page(self):
         self.run_cli()
         self.write('DEFINITION_OF_DONE.md', 'Second version')

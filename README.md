@@ -21,6 +21,10 @@ same [working rules](skills/scrum-skill/references/working-rules.md), so that se
 agents don't drift: settle the problem first, keep the work small and self-explanatory, fix
 causes rather than symptoms, and count nothing as done until its checks pass.
 
+Before anything is built, an agent that will not build it compares the plan with your exact
+words and looks for ways it could be followed and still let you down. Building starts only
+when that check is on record.
+
 ## How the loop improves itself
 
 ![Stories go from the backlog to Sprint Planning, Build, Verify and Sprint Review. A story that fails verification goes back to Build. If there is more to do, the retrospective makes one to three changes to how the team works, and those feed the next Sprint Planning. The run ends when the goal is met or a limit is reached.](assets/sprint-loop.svg)

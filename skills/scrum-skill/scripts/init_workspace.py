@@ -115,7 +115,8 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
     team = "\n".join(f"- {role}: adaptable specialist profile in roles/{role}.md" for role in roles)
     artifacts = {
         "workspace.json": json.dumps(state, indent=2) + "\n",
-        "PRODUCT_GOAL.md": f"# Product Goal\n\n{goal}\n\nState: user-supplied direction; scope/refinement pending.\n",
+        "PRODUCT_GOAL.md": f"# Product Goal\n\n{goal}\n\nState: user-supplied direction; scope/refinement pending.\n\n"
+                           "The user's request, word for word:\n",
         "README.md": "# Start here\n\n"
                      "Open `dashboard/index.html` in a browser to see everything below on one page, with the burndown chart.\n"
                      "It is made when Sprint 1 starts and refreshed when each Sprint closes.\n\n"
@@ -210,6 +211,8 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
     }
     artifacts["ACCOUNTABILITIES.md"] = read_guide(SKILL / "references/accountabilities.md")
     artifacts["WORKING_RULES.md"] = read_guide(SKILL / "references/working-rules.md")
+    artifacts["PLAN_CHECK.md"] = read_guide(SKILL / "references/plan-check.md")
+    artifacts["STORY_CHECK.md"] = read_guide(SKILL / "references/story-check.md")
     profile = read_guide(SKILL / "assets/role-profile.md")
     for role in roles:
         preset = SKILL / "assets/profiles" / f"{role}.md"

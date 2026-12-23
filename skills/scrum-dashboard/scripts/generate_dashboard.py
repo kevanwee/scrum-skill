@@ -15,6 +15,9 @@ PROJECT_RECORDS = (("PRODUCT_GOAL.md", "Product Goal"), ("DEFINITION_OF_DONE.md"
                    ("SCOPE_HISTORY.md", "Scope history"), ("ESTIMATES.md", "Estimates"),
                    ("IMPEDIMENTS.md", "Impediments"), ("DECISIONS.md", "Decisions"),
                    ("TEAM.md", "Team"), ("handoffs/LATEST.md", "Latest handoff"))
+REQUEST = "The user's request, word for word"
+PLAN_CHECK = "-PLAN-CHECK"
+SINGLE_SPRINT_STORIES = 3
 
 
 def number(value, name, signed=False):
@@ -169,6 +172,9 @@ def read_records(root):
     boards.sort(key=lambda stem: int(stem.split("-")[1]), reverse=True)
     wanted = [(f"sprints/{stem}{suffix}.md", title, f"Sprint {int(stem.split('-')[1])}")
               for stem in boards for suffix, title in SPRINT_RECORDS]
+    wanted += [(f"sprints/{stem}{PLAN_CHECK}.md", "Plan check", f"Sprint {int(stem.split('-')[1])}")
+               for stem in boards if (root / f"sprints/{stem}{PLAN_CHECK}.md").is_file()]
+    wanted.sort(key=lambda record: -int(record[2].split()[1]))
     wanted += [(path, title, "Project") for path, title in PROJECT_RECORDS]
     records, missing = [], []
     for path, title, group in wanted:
@@ -178,6 +184,44 @@ def read_records(root):
         else:
             missing.append(path)
     return records, missing
+
+
+def plan_problems(data, records):
+    bodies = {record["path"]: record["body"] for record in records}
+    sprint = sum(sprint["state"] == "completed" for sprint in data["sprints"]) + 1
+    planning = bodies.get(f"sprints/SPRINT-{sprint:02}-PLANNING.md", "")
+    if not planning or re.search(r"^State: not run", planning, re.MULTILINE):
+        return sprint, None
+    problems = []
+    check = f"sprints/SPRINT-{sprint:02}{PLAN_CHECK}.md"
+    if check not in bodies:
+        problems.append(f"no {check}; start an agent with the instruction "
+                        f'"Read .scrum/PLAN_CHECK.md and check the plan of Sprint {sprint}"')
+    elif not re.search(r"^\W*Verdict\W*pass\b(?!, or change)", bodies[check], re.MULTILINE | re.IGNORECASE):
+        problems.append(f'{check} does not say "Verdict: pass"; change the plan and have it checked again')
+    if not bodies.get("PRODUCT_GOAL.md", "").partition(REQUEST)[2].strip(" :*\n"):
+        problems.append(f'"{REQUEST}" is blank in PRODUCT_GOAL.md')
+    if not data["backlog"]:
+        problems.append("metrics.json has no stories")
+    if sprint == 1 and len(data["backlog"]) > SINGLE_SPRINT_STORIES and all(
+            item["status"] != "backlog" for item in data["backlog"]):
+        problems.append(f"Sprint 1 takes all {len(data['backlog'])} stories; keep the ones its Goal can do without for later")
+    return sprint, problems
+
+
+def unchecked_stories(data, records):
+    evidence = next((record["body"] for record in records if record["path"] == "EVIDENCE.md"), "")
+    rows = [[cell.strip(" *`") for cell in line.strip().strip("|").split("|")]
+            for line in evidence.splitlines() if line.strip().startswith("|")]
+    header = next((row for row in rows if "Observed result" in row), None)
+    done = [item["id"] for sprint in data["sprints"] if sprint["state"] == "completed"
+            for item in sprint.get("velocity_items", []) if item["dod_met"]]
+    if header is None:
+        return done if evidence else []
+    observed = header.index("Observed result")
+    results = {story: [row[observed:observed + 2] for row in rows if row[0] == story] for story in done}
+    return [story for story, cells in results.items()
+            if not cells or any(len(pair) < 2 or not all(pair) or pair[0].lower().startswith("not run") for pair in cells)]
 
 
 def unfinished_records(data, records):
@@ -231,6 +275,18 @@ def main():
     if unfinished:
         print("Closed Sprint with blank or missing records: " + ", ".join(unfinished))
         return 1
+    if args.records:
+        unchecked = unchecked_stories(data, records)
+        if unchecked:
+            print("Counted as Done without an observed result and checker for every test case in EVIDENCE.md: "
+                  + ", ".join(unchecked))
+            return 1
+        sprint, problems = plan_problems(data, records)
+        if problems:
+            print(f"Sprint {sprint} plan is not ready to build: " + "; ".join(problems))
+            return 1
+        if problems is not None:
+            print(f"Sprint {sprint} plan is ready to build")
     return 0
 
 

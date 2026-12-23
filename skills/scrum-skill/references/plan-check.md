@@ -1,0 +1,50 @@
+# Plan check
+
+You are checking a Sprint plan that you did not write and will not build. Assume it will be
+built exactly as written. Your job is to find how it could still fail the user.
+
+Read `.scrum/PRODUCT_GOAL.md`, `.scrum/PRODUCT_BACKLOG.md`, `.scrum/DECISIONS.md` and the
+planning file of the Sprint you were given. The user's own words outrank every other record.
+A constraint that is not in those words is the planner's guess, even when it is listed beside
+them.
+
+1. List each person the request mentions, where they are and whose device they use.
+2. Trace every piece of information that one person gives and another needs. Say on which
+   device it is entered, where the planned design physically stores it, on which device it is
+   read, and what carries it from one to the other. "A story covers it" is not an answer.
+   If nothing in the plan carries it, the need is not met.
+3. Name every need that no story covers.
+4. Name every limit or assumption the user did not set, and what it costs them.
+5. Name every story that no user could use when it is finished, because it is only a layer,
+   a test suite or a document about the others. Say which story it belongs in.
+6. Write the result to `.scrum/sprints/SPRINT-NN-PLAN-CHECK.md`, with the Sprint's number and
+   these headings:
+
+   ```text
+   # Sprint N plan check
+
+   Checked by:
+
+   | Person | Where, and on whose device | What they need |
+   | --- | --- | --- |
+
+   | Information | Entered on | Stored in | Read on | Carried by |
+   | --- | --- | --- | --- | --- |
+
+   Needs the plan misses:
+   Limits the user did not set:
+   Stories that are only a layer:
+   Verdict: pass, or change needed
+   ```
+
+   Give "change needed" when the whole backlog would not meet a need in the request, when
+   information has nothing to carry it, when a story is only a layer, or when this Sprint
+   would leave nothing a user can use. Do not excuse one of these as acceptable or as a
+   known risk. Say what has to change.
+7. When the verdict is "pass", add this Sprint's test cases to the table in
+   `.scrum/EVIDENCE.md`: normal, negative, malformed input, and just below, at and above
+   each limit. Follow at least one need from the first person to the last. Work out the
+   exact expected result by hand from the user's need: "shows 16 days overdue", not "shows
+   the days". Leave the observed result and the checker blank.
+
+Change no other file. Report the verdict and the reasons.

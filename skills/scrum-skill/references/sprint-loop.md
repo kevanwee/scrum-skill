@@ -13,7 +13,9 @@ a meeting or a person who was not asked a question.
   python <this skill>/scripts/init_workspace.py --root . --name "<project>" --goal "<goal>" --specialists engineering,qa --product-owner "<user>" --scrum-master "Main session"
   ```
 
-  Fill in the files it makes. Do not create others for the same purpose.
+  Fill in the files it makes. Do not create others for the same purpose. Copy the user's
+  request into `PRODUCT_GOAL.md` word for word. A summary drops needs and adds limits the
+  user never set, such as "no server required".
 - Pick the team from what the goal contains, and give the slugs to `--specialists`:
 
   | The goal includes | Specialists |
@@ -32,9 +34,14 @@ a meeting or a person who was not asked a question.
   approves the Product Goal. Ask now, once, only about something that would change the
   goal and that the project cannot answer. Otherwise record the assumption and start.
 - The main session is Scrum Master: it facilitates, starts agents, keeps the records and
-  integrates. Only it writes to `.scrum/`. Agents report back to it.
+  integrates. Only it writes to `.scrum/`, apart from what the two check guides tell a checker
+  to write. Agents report back to it.
 - A run covers edits, checks and agents inside the project. Pushing, deploying, messaging,
   spending and deleting the user's work still need the user's own permission.
+- An agent in the background may be refused a tool because it cannot show a permission
+  prompt. Before Sprint 1, run the project's test command once in the main session, so that
+  any prompt appears there. When an agent reports a refusal, run that step yourself if you
+  are allowed to, or ask the user. A check that was refused has not passed.
 - Limits: `max_sprints` in `workspace.json` (default 5). If the user sets another,
   record it there.
 
@@ -55,45 +62,47 @@ a meeting or a person who was not asked a question.
    hard to undo, affects other people or cannot be checked well. Build what is safe to
    build, and hold the risky action for the user's approval. The Goal does not change
    during the Sprint; new ideas go to the backlog. Read the last retrospective and list the
-   changes applied. An agent that will not build the stories writes their
-   test cases from the criteria: normal, negative, malformed input, and just below, at and
-   above each limit. Each names the exact expected result, worked out by hand from the
-   user's need: "shows 16 days overdue", not "shows the days". For something with a screen, the design agent also writes a short design brief
-   before the first screen is built. Record the test cases in `EVIDENCE.md`, then mark the
-   Sprint active.
-3. **Build.** Start an agent for every story whose dependencies are Done and whose files
+   changes applied.
+3. **Check the plan.** Start an agent that will not build, with "Read .scrum/PLAN_CHECK.md
+   and check the plan of Sprint N". It compares the plan with the user's own words, writes
+   its verdict to `SPRINT-NN-PLAN-CHECK.md`, and once the plan passes writes the test cases
+   in `EVIDENCE.md`. Only that agent writes those. If it asks for a change, fix the plan and
+   have it checked again. For something with a screen, the design agent writes a short
+   design brief before the first screen is built. Mark the Sprint active and run the
+   [records command](#figures-and-the-records-page). Start no builder until it prints
+   "plan is ready to build".
+4. **Build.** Start an agent for every story whose dependencies are Done and whose files
    do not overlap with running work. Stories that change the same files run one after
-   another, or go to one agent when they are too tangled to separate. When one returns, update the board, get it
-   checked and start whatever it unblocked. Do not wait for the whole batch, and do not
-   build faster than the checkers can keep up.
-4. **Verify.** Give each finished story to an agent that did not build it. It runs the
-   test cases, adds a case wherever a wrong build could still pass, tries to break each
-   criterion, and checks the change against `.scrum/WORKING_RULES.md`. Pass: Done, with the
-   evidence. Fail: one failed attempt, and the findings go back to a builder.
-   Whoever makes a fix, even a one-line one, someone else rechecks it. Never loosen
-   a test case or criterion to match what was built; that is a question for the review. The
-   checker compares existing tests with how they were before the story. One that was
-   deleted or now checks less fails the story, unless its criterion changed. Screens are
-   checked by the design role as well, in a browser when the host has one.
-5. **Close.** The Sprint closes when every story is Done or returned. First run the
+   another, or go to one agent when they are too tangled to separate. When one returns,
+   update the board, get it checked and start whatever it unblocked. Do not wait for the
+   whole batch, and do not build faster than the checkers can keep up.
+5. **Verify.** Start an agent that did not build the story, with "Read
+   .scrum/STORY_CHECK.md and check story US-N". It runs the result, records what it
+   observed in `EVIDENCE.md` and changes nothing else but tests. Pass: Done. Fail: one
+   failed attempt, and the findings go back to a builder. Whoever makes a fix, even a
+   one-line one, someone else rechecks it. Never loosen a test case or criterion to match
+   what was built; that is a question for the review. Screens are checked by the design
+   role as well, in a browser when the host has one.
+6. **Close.** The Sprint closes when every story is Done or returned. First run the
    project's checks and earlier Sprints' test cases on the integrated result. A break
    there reopens the story that caused it. Returned stories earn no points.
-6. **Review.** Use the working result as the user would and compare it with the Product
-   Goal. Add, drop and reorder backlog items. Freeze the Sprint's figures in
-   `SCOPE_HISTORY.md` and `metrics.json`.
-7. **Retrospective.** From the Sprint's evidence (failed attempts, returned stories,
+7. **Review.** Use the working result as each person in the request would, and compare it
+   with the Product Goal. Add, drop and reorder backlog items. Freeze the Sprint's figures
+   in `SCOPE_HISTORY.md` and `metrics.json`.
+8. **Retrospective.** From the Sprint's evidence (failed attempts, returned stories,
    conflicts, rework), record what went well and what did not. Choose one to three changes
-   and make each one now, in the working rules, role profile, Definition of Done or project
-   check it concerns. Prefer a change that a
-   test or check enforces over a written reminder. Product ideas go to the backlog; they are
-   not process changes. If nothing went wrong, say so instead of inventing a change.
-8. **Continue.** Fill in the board, planning, review and retrospective files and the
-   observed results in `EVIDENCE.md`; saying it in the conversation does not count. Refresh
-   the [records page](#figures-and-the-records-page). The Sprint is not closed while that
-   command reports blank or missing records. Update `handoffs/LATEST.md`, and give the user
-   a short Sprint report: what now works, points Done and remaining, what changed after
-   the retrospective, anything worth their own look, and the path to the page. Then
-   start the next Sprint in the same turn. Pause here only if the user asked to.
+   and make each one now, in the working rules, role profile, Definition of Done or
+   project check it concerns. Prefer a change that a test or check enforces over a written
+   reminder. Product ideas go to the backlog; they are not process changes. If nothing
+   went wrong, say so instead of inventing a change.
+9. **Continue.** Fill in the board, planning, review and retrospective files and the
+   observed results in `EVIDENCE.md`; saying it in the conversation does not count.
+   Refresh the [records page](#figures-and-the-records-page). The Sprint is not closed
+   while that command reports blank or missing records. Update `handoffs/LATEST.md`, and
+   give the user a short Sprint report: what now works, points Done and remaining, what
+   changed after the retrospective, anything worth their own look, and the path to the
+   page. Then start the next Sprint in the same turn. Pause here only if the user asked
+   to.
 
 Create `SPRINT-NN` records for each later Sprint with the same headings as Sprint 1.
 Mark planning, review and retrospective "Run by: agents". Never record a person as
@@ -121,9 +130,11 @@ planning is recorded and again at each close, run from the project root:
 python <scrum-dashboard skill>/scripts/generate_dashboard.py --records .scrum
 ```
 
-It writes `.scrum/dashboard/index.html`, refuses figures that do not add up, and names any
-record that is missing or, once a Sprint is completed, still blank. Fix what it reports. If the skill is not installed, say so and
-point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
+It writes `.scrum/dashboard/index.html`, refuses figures that do not add up, says whether
+the open Sprint's plan is ready to build, and names any record that is missing or, once a
+Sprint is completed, still blank. It also names stories counted as Done with no observed
+result. Do the work it asks for rather than editing the records until it goes quiet. If the
+skill is not installed, say so and point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
 
 ## Keep moving
 
@@ -133,7 +144,7 @@ point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`
   only the user can unblock it, and carry on.
 - Collect questions for the user and put them in the next Sprint report. Interrupt only
   when every remaining story depends on the answer.
-- Developers' daily planning is step 3: inspect the board each time an agent returns.
+- Developers' daily planning is step 4: inspect the board each time an agent returns.
 
 ## Stop the run when
 
@@ -154,7 +165,8 @@ check its work against both at the end.
 Give it: the story, its criteria and test cases, the Definition of Done, the files it
 owns, what its dependencies produced, how to run the checks, and any retrospective change
 that applies. Ask it to return changed files, check output, and anything unfinished.
-An agent starts without this conversation, so the brief must stand alone.
+An agent starts without this conversation, so the brief must stand alone. Give paths to the
+records instead of pasting them.
 
 Use as many agents as there are independent stories, within the host's limits.
 
@@ -173,8 +185,10 @@ Use as many agents as there are independent stories, within the host's limits.
   saying that sources cannot be opened, look for a web search or fetch tool, including ones
   the host loads on request, and try it. Record what you tried. Mark everything else
   "not confirmed" where it is cited, including laws and quotations.
-- **A host without agents**, such as an ordinary chat. Work through the same steps in
-  sequence. Check each story in a separate pass, starting from its test cases rather than
+  When only an article or summary about a case, law or study was opened, write "seen in
+  commentary only" and link the commentary. Label every citation, including statutes.
+- **A host without agents**, such as an ordinary chat. Work through the same steps and both
+  check guides in sequence, and put "main session, not independent" as the checker. Check each story in a separate pass, starting from its test cases rather than
   from memory of writing it. Record that no independent agent checked it.
 - **A host without a project folder.** Keep one short record in the conversation: goal,
   Definition of Done, stories with points and state, points remaining, and the
