@@ -14,7 +14,7 @@
     {"id": "you", "type": "external", "icon": "person", "label": "You", "sublabel": "Product Owner", "row": 0, "col": 0, "size": [190, 72]},
     {"id": "main", "type": "backend", "icon": "brain", "label": "Main session", "sublabel": "Scrum Master", "row": 0, "col": 1, "size": [190, 72]},
     {"id": "records", "type": "database", "icon": "chart", "label": "Scrum records", "sublabel": "One page to read", "row": 0, "col": 2, "size": [190, 72]},
-    {"id": "tests", "type": "cloud", "icon": "edit", "label": "Test writer", "sublabel": "Before the build", "row": 1, "col": 0, "size": [190, 72]},
+    {"id": "tests", "type": "cloud", "icon": "edit", "label": "Tests, design", "sublabel": "Before the build", "row": 1, "col": 0, "size": [190, 72]},
     {"id": "build", "type": "cloud", "icon": "bot", "label": "Builders", "sublabel": "One per ready story", "row": 1, "col": 1, "size": [190, 72]},
     {"id": "check", "type": "cloud", "icon": "search", "label": "Checker", "sublabel": "Never the builder", "row": 1, "col": 2, "size": [190, 72]}
   ],

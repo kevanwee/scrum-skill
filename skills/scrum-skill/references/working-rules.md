@@ -33,12 +33,16 @@ instructions win where they differ.
   Master so the ownership can move; do not patch around it.
 - Never turn a check green with a sleep, a retry loop, a longer timeout, a cast, a blanket
   ignore, a swallowed exception or a weaker test.
+- Reuse what the project already has before writing another version of it.
+- Remove temporary files and test leftovers before handing a story back.
 - The comment rule covers lines you write or change. It does not license rewriting the rest.
 
 ## 4. Done means the checks pass
 
 - State a checkable goal before starting. For a bug, that is a failing test. For several
   steps, write `step -> check` for each.
+- Never write that something was checked, confirmed or tested unless you did it in this
+  story and can show the output or the source you opened. Memory is not evidence.
 - The project's check command must succeed before you hand a story back. Return its output,
   including failures and anything you could not run.
 - When the same correction comes up twice, the retrospective turns it into a lint rule, a

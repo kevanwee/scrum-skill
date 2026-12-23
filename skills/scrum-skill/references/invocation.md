@@ -64,8 +64,8 @@ user task, repository permissions and applicable human decisions.
    people (or unresolved), specialist roles, Sprint limit and record visibility.
    Preserve supplied preferences and project decisions rather than asking again.
 4. Present the concrete setup/dependency import plan and any human decisions. Install
-   only under actual authorization; reuse standing grants. Missing required tools keep
-   the affected work unready, not fictitiously completed.
+   only under actual authorization; reuse standing grants. A missing outside tool
+   does not hold up work: use the profile alone and say so.
 5. Create/reconcile artifacts and selected profiles. Report actual evidence, unresolved
    inputs and the next usable invocation. Continue delivery only when requested.
 

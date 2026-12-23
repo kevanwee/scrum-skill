@@ -180,9 +180,18 @@ def read_records(root):
     return records, missing
 
 
-def render(data, records=(), missing=()):
+def unfinished_records(data, records):
+    bodies = {record["path"]: record["body"] for record in records}
+    paths = [f"sprints/SPRINT-{position:02}{suffix}.md"
+             for position, sprint in enumerate(data["sprints"], 1) if sprint["state"] == "completed"
+             for suffix, _ in SPRINT_RECORDS]
+    return [path for path in paths
+            if path not in bodies or re.search(r"^State: (not run|planned)", bodies[path], re.MULTILINE)]
+
+
+def render(data, records=(), missing=(), unfinished=()):
     payload = json.dumps({"data": data, "metrics": metrics(data), "records": list(records),
-                          "missing": list(missing)}, ensure_ascii=True, allow_nan=False)
+                          "missing": list(missing), "unfinished": list(unfinished)}, ensure_ascii=True, allow_nan=False)
     # JSON is text in a script element: prevent HTML parser termination/XSS.
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return (BASE / "assets/dashboard.html").read_text(encoding="utf-8").replace("__DATA_JSON__", payload)
@@ -204,7 +213,9 @@ def main():
         records, missing = read_records(args.records) if args.records else ([], [])
         path = args.records / "metrics.json" if args.records else BASE / "assets/demo.json" if args.demo else args.input
         data = json.loads(path.read_text(encoding="utf-8"))
-        html = render(data, records, missing)
+        validate(data)
+        unfinished = unfinished_records(data, records) if args.records else []
+        html = render(data, records, missing, unfinished)
         if output.exists() and not (args.records and GENERATED in output.read_text(encoding="utf-8")):
             raise ValueError("Output exists; choose a new filename")
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -217,7 +228,11 @@ def main():
     print(f"Created {output.resolve()} (embedded data stays local unless shared)")
     if missing:
         print("Records not found: " + ", ".join(missing))
+    if unfinished:
+        print("Closed Sprint with blank or missing records: " + ", ".join(unfinished))
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

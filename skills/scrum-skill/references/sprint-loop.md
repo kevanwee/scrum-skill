@@ -14,6 +14,20 @@ a meeting or a person who was not asked a question.
   ```
 
   Fill in the files it makes. Do not create others for the same purpose.
+- Pick the team from what the goal contains, and give the slugs to `--specialists`:
+
+  | The goal includes | Specialists |
+  | --- | --- |
+  | Any software | engineering, qa |
+  | Anything a person looks at or clicks, such as a website, app or dashboard | add design |
+  | Personal data, sign-in, payments or public access | add security |
+  | An AI model in the product | add ai |
+  | Hosting, deployment or backups | add operations |
+  | Legal documents or personal-data law | legal-counsel or privacy-counsel, and qa |
+  | Other documents and research | domain-reviewer, qa |
+
+  The profiles work as they are. If one mentions an outside skill or library that is not
+  installed, carry on without it and mention it once in the final report.
 - The user is the Product Owner for the run unless they name someone else. Their request
   approves the Product Goal. Ask now, once, only about something that would change the
   goal and that the project cannot answer. Otherwise record the assumption and start.
@@ -26,25 +40,41 @@ a meeting or a person who was not asked a question.
 
 ## One Sprint
 
-1. **Refine.** Split the goal into user stories with observable acceptance criteria. Each
+1. **Refine.** Split the goal into user stories with observable acceptance criteria. A story
+   is something a user can do when it is finished, through every layer it needs. "The
+   backend", "the tests" and "the README" are not stories; they are part of each one. Each
    fits one agent, leaves something that works and is small enough to review properly.
    Detail only the next Sprint or so; leave later work as one-line epics. Size stories
    in points (1, 2, 3, 5, 8; split anything larger) and tailor the Definition of Done.
+   List what you assumed that the user did not say, and do not invent limits or numbers
+   without marking them as assumptions.
 2. **Plan.** Set one Sprint Goal: the smallest result the user could use. Select only the
    stories it needs and leave the rest for later Sprints, so that the first review and
    retrospective can still change them. A goal of three or fewer stories may be one Sprint.
-   For each, record role, owned files and dependencies. Read the last retrospective
-   and list the changes applied. An agent that will not build the stories writes their
-   test cases from the criteria: normal, negative, and just below, at and above each
-   limit. Record them in `EVIDENCE.md`, then mark the Sprint active.
+   For each, record role, owned files and dependencies. Under Risks, name any story that is
+   hard to undo, affects other people or cannot be checked well. Build what is safe to
+   build, and hold the risky action for the user's approval. The Goal does not change
+   during the Sprint; new ideas go to the backlog. Read the last retrospective and list the
+   changes applied. An agent that will not build the stories writes their
+   test cases from the criteria: normal, negative, malformed input, and just below, at and
+   above each limit. Each names the exact expected result, worked out by hand from the
+   user's need: "shows 16 days overdue", not "shows the days". For something with a screen, the design agent also writes a short design brief
+   before the first screen is built. Record the test cases in `EVIDENCE.md`, then mark the
+   Sprint active.
 3. **Build.** Start an agent for every story whose dependencies are Done and whose files
-   do not overlap with running work. When one returns, update the board and start
-   whatever it unblocked. Do not wait for the whole batch.
+   do not overlap with running work. Stories that change the same files run one after
+   another, or go to one agent when they are too tangled to separate. When one returns, update the board, get it
+   checked and start whatever it unblocked. Do not wait for the whole batch, and do not
+   build faster than the checkers can keep up.
 4. **Verify.** Give each finished story to an agent that did not build it. It runs the
    test cases, adds a case wherever a wrong build could still pass, tries to break each
    criterion, and checks the change against `.scrum/WORKING_RULES.md`. Pass: Done, with the
-   evidence. Fail: one failed attempt, and the findings go back to a builder. Never loosen
-   a test case or criterion to match what was built; that is a question for the review.
+   evidence. Fail: one failed attempt, and the findings go back to a builder.
+   Whoever makes a fix, even a one-line one, someone else rechecks it. Never loosen
+   a test case or criterion to match what was built; that is a question for the review. The
+   checker compares existing tests with how they were before the story. One that was
+   deleted or now checks less fails the story, unless its criterion changed. Screens are
+   checked by the design role as well, in a browser when the host has one.
 5. **Close.** The Sprint closes when every story is Done or returned. First run the
    project's checks and earlier Sprints' test cases on the integrated result. A break
    there reopens the story that caused it. Returned stories earn no points.
@@ -54,8 +84,13 @@ a meeting or a person who was not asked a question.
 7. **Retrospective.** From the Sprint's evidence (failed attempts, returned stories,
    conflicts, rework), record what went well and what did not. Choose one to three changes
    and make each one now, in the working rules, role profile, Definition of Done or project
-   check it concerns. If nothing went wrong, say so instead of inventing a change.
-8. **Continue.** Refresh the records page, update `handoffs/LATEST.md`, and give the user
+   check it concerns. Prefer a change that a
+   test or check enforces over a written reminder. Product ideas go to the backlog; they are
+   not process changes. If nothing went wrong, say so instead of inventing a change.
+8. **Continue.** Fill in the board, planning, review and retrospective files and the
+   observed results in `EVIDENCE.md`; saying it in the conversation does not count. Refresh
+   the [records page](#figures-and-the-records-page). The Sprint is not closed while that
+   command reports blank or missing records. Update `handoffs/LATEST.md`, and give the user
    a short Sprint report: what now works, points Done and remaining, what changed after
    the retrospective, anything worth their own look, and the path to the page. Then
    start the next Sprint in the same turn. Pause here only if the user asked to.
@@ -87,7 +122,7 @@ python <scrum-dashboard skill>/scripts/generate_dashboard.py --records .scrum
 ```
 
 It writes `.scrum/dashboard/index.html`, refuses figures that do not add up, and names any
-record it could not find. Fix what it reports. If the skill is not installed, say so and
+record that is missing or, once a Sprint is completed, still blank. Fix what it reports. If the skill is not installed, say so and
 point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
 
 ## Keep moving
@@ -108,12 +143,15 @@ point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`
 - everything left needs a decision or permission from the user.
 
 Say which one applied. List what is Done, what was returned and why, and the questions
-that remain. Reaching a limit is not finishing the goal.
+that remain. Reaching a limit is not finishing the goal. Explain in a few plain sentences how
+the result works and which decisions and assumptions shaped it, so that the user can own it.
+Keep the same explanation in the project README or the document itself.
 
 ## Brief for each agent
 
-Tell it to read `.scrum/WORKING_RULES.md` first and check its work against it at the end.
-Give it: the story, its criteria and test cases, the Definition of Done, its role profile, the files it
+Tell it to read `.scrum/WORKING_RULES.md` and its profile in `.scrum/roles/` first, and to
+check its work against both at the end.
+Give it: the story, its criteria and test cases, the Definition of Done, the files it
 owns, what its dependencies produced, how to run the checks, and any retrospective change
 that applies. Ask it to return changed files, check output, and anything unfinished.
 An agent starts without this conversation, so the brief must stand alone.
@@ -128,7 +166,13 @@ Use as many agents as there are independent stories, within the host's limits.
 - **Documents and research.** A story is something the reader can use, such as "the
   reader can see the answer and why", not a section or a drafting step. A test case is a
   question the document must answer, a source to confirm or a clash to look for. The
-  checker opens each source. Anything that could not be confirmed is marked so in the text.
+  checker opens each source.
+- **Sources.** "Confirmed" means the source was opened during this run and supports the
+  sentence that cites it. Record its link in `EVIDENCE.md`. Remembering a source, or knowing
+  that it is well known, is not confirmation. Before
+  saying that sources cannot be opened, look for a web search or fetch tool, including ones
+  the host loads on request, and try it. Record what you tried. Mark everything else
+  "not confirmed" where it is cited, including laws and quotations.
 - **A host without agents**, such as an ordinary chat. Work through the same steps in
   sequence. Check each story in a separate pass, starting from its test cases rather than
   from memory of writing it. Record that no independent agent checked it.

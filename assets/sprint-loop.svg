@@ -603,8 +603,8 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
   9.864%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-3 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.143% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  0%, 2.143% { opacity: 0; }
+  7.143% { opacity: var(--flow-peak, 0.3); }
   22.449%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-4 { 
@@ -653,11 +653,22 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-8 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.429% { opacity: var(--flow-peak, 0.9); }
+  7.143% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.864%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-8 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.143% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.449%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-9 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.041% { opacity: var(--flow-peak, 0.9); }
   25.51% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   28.231%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-8 { 
+@keyframes archify-relay-wake-9 { 
   0%, 7.653% { opacity: 0; }
   25.51% { opacity: var(--flow-peak, 0.3); }
   40.816%, 100% { stroke-dashoffset: 0px; opacity: 0; }
@@ -1178,32 +1189,36 @@ opened. The complete license is preserved in
           <path data-edge-from="plan" data-edge-to="build" data-edge-label="Briefs" data-edge-key="1" data-edge-id="start" data-composition-points="550,96;650,96" data-composition-crossover="halo" data-composition-independent="true" d="M 550 96 L 650 96" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 745 132 L 745 204" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="build" data-edge-to="verify" data-edge-label="Finished story" data-edge-key="2" data-edge-id="check" data-composition-points="745,132;745,204" data-composition-crossover="halo" data-composition-independent="true" d="M 745 132 L 745 204" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 736.95 132 L 736.95 204" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="build" data-edge-to="verify" data-edge-label="Finished story" data-edge-key="2" data-edge-id="check" data-composition-points="736.95,132;736.95,204" data-composition-crossover="halo" data-composition-independent="true" d="M 736.95 132 L 736.95 204" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 745 276 L 745 348" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="verify" data-edge-to="review" data-edge-label="All settled" data-edge-key="3" data-edge-id="close" data-composition-points="745,276;745,348" data-composition-crossover="halo" data-composition-independent="true" d="M 745 276 L 745 348" class="a-emphasis" data-animate="edge" style="--step: 3;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 752 204 L 752 132" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="verify" data-edge-to="build" data-edge-label="Fails" data-edge-key="3" data-edge-id="fix" data-composition-points="752,204;752,132" data-composition-crossover="halo" data-composition-independent="true" d="M 752 204 L 752 132" class="a-dashed" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 752 420 L 752 492" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="review" data-edge-to="done" data-edge-label="Goal met or limit" data-edge-key="4" data-edge-id="finish" data-composition-points="752,420;752,492" data-composition-crossover="halo" data-composition-independent="true" d="M 752 420 L 752 492" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 745 276 L 745 348" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="verify" data-edge-to="review" data-edge-label="All settled" data-edge-key="4" data-edge-id="close" data-composition-points="745,276;745,348" data-composition-crossover="halo" data-composition-independent="true" d="M 745 276 L 745 348" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 650 384 L 550 384" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="review" data-edge-to="retro" data-edge-label="More to do" data-edge-key="5" data-edge-id="inspect" data-composition-points="650,384;550,384" data-composition-crossover="halo" data-composition-independent="true" d="M 650 384 L 550 384" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 752 420 L 752 492" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="review" data-edge-to="done" data-edge-label="Goal met or limit" data-edge-key="5" data-edge-id="finish" data-composition-points="752,420;752,492" data-composition-crossover="halo" data-composition-independent="true" d="M 752 420 L 752 492" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 455 348 L 455 276" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="retro" data-edge-to="rules" data-edge-label="1 to 3 changes" data-edge-key="6" data-edge-id="improve" data-composition-points="455,348;455,276" data-composition-crossover="halo" data-composition-independent="true" d="M 455 348 L 455 276" class="a-emphasis" data-animate="edge" style="--step: 6;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 650 384 L 550 384" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="review" data-edge-to="retro" data-edge-label="More to do" data-edge-key="6" data-edge-id="inspect" data-composition-points="650,384;550,384" data-composition-crossover="halo" data-composition-independent="true" d="M 650 384 L 550 384" class="a-emphasis" data-animate="edge" style="--step: 6;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 455 204 L 455 132" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rules" data-edge-to="plan" data-edge-label="Next Sprint" data-edge-key="7" data-edge-id="apply" data-composition-points="455,204;455,132" data-composition-crossover="halo" data-composition-independent="true" d="M 455 204 L 455 132" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 455 348 L 455 276" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="retro" data-edge-to="rules" data-edge-label="1 to 3 changes" data-edge-key="7" data-edge-id="improve" data-composition-points="455,348;455,276" data-composition-crossover="halo" data-composition-independent="true" d="M 455 348 L 455 276" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
+          <path data-graph-role="automatic-crossover-underlay" d="M 455 204 L 455 132" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rules" data-edge-to="plan" data-edge-label="Next Sprint" data-edge-key="8" data-edge-id="apply" data-composition-points="455,204;455,132" data-composition-crossover="halo" data-composition-independent="true" d="M 455 204 L 455 132" class="a-emphasis" data-animate="edge" style="--step: 8;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:9">
           <path data-graph-role="automatic-crossover-underlay" d="M 738 420 L 738 432.48 Q 738 444 726.48 444 L 177 444 Q 165 444 165 432 L 165 132" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="review" data-edge-to="backlog" data-edge-label="Returned and new stories" data-edge-key="8" data-edge-id="adapt" data-composition-points="738,420;738,444;165,444;165,132" data-composition-crossover="halo" data-composition-independent="true" d="M 738 420 L 738 432.48 Q 738 444 726.48 444 L 177 444 Q 165 444 165 432 L 165 132" class="a-dashed" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+          <path data-edge-from="review" data-edge-to="backlog" data-edge-label="Returned and new stories" data-edge-key="9" data-edge-id="adapt" data-composition-points="738,420;738,444;165,444;165,132" data-composition-crossover="halo" data-composition-independent="true" d="M 738 420 L 738 432.48 Q 738 444 726.48 444 L 177 444 Q 165 444 165 432 L 165 132" class="a-dashed" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
@@ -1243,7 +1258,7 @@ opened. The complete license is preserved in
         <g id="node-rules" data-node-id="rules" data-node-label="How we work" tabindex="0" role="button" aria-label="Focus How we work, Rules, roles, DoD, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="Rules, roles, DoD" data-node-context="Architecture component" data-node-card="">
           <title>How we work · Rules, roles, DoD · Architecture component</title>
           <rect x="360" y="204" width="190" height="72" rx="8" class="c-mask"/>
-          <rect x="360" y="204" width="190" height="72" rx="8" class="c-database" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <rect x="360" y="204" width="190" height="72" rx="8" class="c-database" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="bookmark" class="semantic-sigil s-database" transform="translate(369 234) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M3.3 14.4V3.5a1.8 1.8 0 0 1 1.8-1.8h5.8a1.8 1.8 0 0 1 1.8 1.8v10.9L8 11.3Z"/>
           </g>
@@ -1265,7 +1280,7 @@ opened. The complete license is preserved in
         <g id="node-retro" data-node-id="retro" data-node-label="Retrospective" tabindex="0" role="button" aria-label="Focus Retrospective, What to do better, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="What to do better" data-node-context="Architecture component" data-node-card="">
           <title>Retrospective · What to do better · Architecture component</title>
           <rect x="360" y="348" width="190" height="72" rx="8" class="c-mask"/>
-          <rect x="360" y="348" width="190" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <rect x="360" y="348" width="190" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="sync" class="semantic-sigil s-backend" transform="translate(369 378) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M2 6a6.3 6.3 0 0 1 10.4-2.5L14 5m0-3.5V5h-3.5M14 10a6.3 6.3 0 0 1-10.4 2.5L2 11m0 3.5V11h3.5"/>
           </g>
@@ -1276,7 +1291,7 @@ opened. The complete license is preserved in
         <g id="node-review" data-node-id="review" data-node-label="Sprint Review" tabindex="0" role="button" aria-label="Focus Sprint Review, Compare with goal, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Compare with goal" data-node-context="Architecture component" data-node-card="">
           <title>Sprint Review · Compare with goal · Architecture component</title>
           <rect x="650" y="348" width="190" height="72" rx="8" class="c-mask"/>
-          <rect x="650" y="348" width="190" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <rect x="650" y="348" width="190" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="eye" class="semantic-sigil s-backend" transform="translate(659 378) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M1 8s2.6-4.8 7-4.8S15 8 15 8s-2.6 4.8-7 4.8S1 8 1 8Z"/><circle cx="8" cy="8" r="2"/>
           </g>
@@ -1287,7 +1302,7 @@ opened. The complete license is preserved in
         <g id="node-done" data-node-id="done" data-node-label="Run ends" tabindex="0" role="button" aria-label="Focus Run ends, Report to you, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Report to you" data-node-context="Architecture component" data-node-card="">
           <title>Run ends · Report to you · Architecture component</title>
           <rect x="650" y="492" width="190" height="72" rx="8" class="c-mask"/>
-          <rect x="650" y="492" width="190" height="72" rx="8" class="c-external" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <rect x="650" y="492" width="190" height="72" rx="8" class="c-external" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="success" class="semantic-sigil s-external" transform="translate(659 522) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <circle cx="8" cy="8" r="5.3"/>
             <path d="m5.2 8 1.8 1.8 3.8-4"/>
@@ -1306,30 +1321,34 @@ opened. The complete license is preserved in
           <text x="600" y="86" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Briefs</text>
         </g>
         <g data-edge-from="build" data-edge-to="verify" data-edge-label="Finished story" data-edge-key="2" data-edge-id="check">
-          <rect x="661.8" y="161" width="77.2" height="14" rx="7" class="c-mask c-pill c-pill-emphasis"/>
-          <text x="700.4" y="171" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Finished story</text>
+          <rect x="653.75" y="161" width="77.2" height="14" rx="7" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="692.35" y="171" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Finished story</text>
         </g>
-        <g data-edge-from="verify" data-edge-to="review" data-edge-label="All settled" data-edge-key="3" data-edge-id="close">
+        <g data-edge-from="verify" data-edge-to="build" data-edge-label="Fails" data-edge-key="3" data-edge-id="fix">
+          <rect x="758" y="161" width="34" height="14" rx="7" class="c-mask c-pill c-pill-dashed"/>
+          <text x="775" y="171" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">Fails</text>
+        </g>
+        <g data-edge-from="verify" data-edge-to="review" data-edge-label="All settled" data-edge-key="4" data-edge-id="close">
           <rect x="676.2" y="305" width="62.8" height="14" rx="7" class="c-mask c-pill c-pill-emphasis"/>
           <text x="707.6" y="315" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">All settled</text>
         </g>
-        <g data-edge-from="review" data-edge-to="done" data-edge-label="Goal met or limit" data-edge-key="4" data-edge-id="finish">
+        <g data-edge-from="review" data-edge-to="done" data-edge-label="Goal met or limit" data-edge-key="5" data-edge-id="finish">
           <rect x="654.4000000000001" y="449" width="91.6" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
           <text x="700.2" y="459" class="t-edge-default" font-size="10" font-weight="500" textLength="87.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Goal met or limit</text>
         </g>
-        <g data-edge-from="review" data-edge-to="retro" data-edge-label="More to do" data-edge-key="5" data-edge-id="inspect">
+        <g data-edge-from="review" data-edge-to="retro" data-edge-label="More to do" data-edge-key="6" data-edge-id="inspect">
           <rect x="571" y="364" width="58" height="14" rx="7" class="c-mask c-pill c-pill-emphasis"/>
           <text x="600" y="374" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">More to do</text>
         </g>
-        <g data-edge-from="retro" data-edge-to="rules" data-edge-label="1 to 3 changes" data-edge-key="6" data-edge-id="improve">
+        <g data-edge-from="retro" data-edge-to="rules" data-edge-label="1 to 3 changes" data-edge-key="7" data-edge-id="improve">
           <rect x="416.4" y="328" width="77.2" height="14" rx="7" class="c-mask c-pill c-pill-emphasis"/>
           <text x="455" y="338" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">1 to 3 changes</text>
         </g>
-        <g data-edge-from="rules" data-edge-to="plan" data-edge-label="Next Sprint" data-edge-key="7" data-edge-id="apply">
+        <g data-edge-from="rules" data-edge-to="plan" data-edge-label="Next Sprint" data-edge-key="8" data-edge-id="apply">
           <rect x="423.6" y="184" width="62.8" height="14" rx="7" class="c-mask c-pill c-pill-emphasis"/>
           <text x="455" y="194" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Next Sprint</text>
         </g>
-        <g data-edge-from="review" data-edge-to="backlog" data-edge-label="Returned and new stories" data-edge-key="8" data-edge-id="adapt">
+        <g data-edge-from="review" data-edge-to="backlog" data-edge-label="Returned and new stories" data-edge-key="9" data-edge-id="adapt">
           <rect x="388.9" y="424" width="125.19999999999999" height="14" rx="7" class="c-mask c-pill c-pill-dashed"/>
           <text x="451.5" y="434" class="t-edge-dashed" font-size="10" font-weight="500" textLength="121.19999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Returned and new stories</text>
         </g>
@@ -1339,4 +1358,4 @@ opened. The complete license is preserved in
 
         <!-- Legend -->
 
-      </svg>
+      <g aria-hidden="true" pointer-events="none"><style>.step-dot{fill:none;stroke:#0f766e;stroke-width:10;stroke-linecap:round;stroke-dasharray:0 200;opacity:0;animation:step-dot 11.7s linear infinite}@keyframes step-dot{0%{stroke-dashoffset:0;opacity:1}7.692%{stroke-dashoffset:-100;opacity:1}7.702%,100%{stroke-dashoffset:-100;opacity:0}}@media (prefers-reduced-motion:reduce){.step-dot{animation:none}}</style><path class="step-dot" pathLength="100" d="M 260 96 L 360 96" style="animation-delay:0.0s"/><path class="step-dot" pathLength="100" d="M 550 96 L 650 96" style="animation-delay:0.9s"/><path class="step-dot" pathLength="100" d="M 736.95 132 L 736.95 204" style="animation-delay:1.8s"/><path class="step-dot" pathLength="100" d="M 752 204 L 752 132" style="animation-delay:2.7s"/><path class="step-dot" pathLength="100" d="M 736.95 132 L 736.95 204" style="animation-delay:3.6s"/><path class="step-dot" pathLength="100" d="M 745 276 L 745 348" style="animation-delay:4.5s"/><path class="step-dot" pathLength="100" d="M 650 384 L 550 384" style="animation-delay:5.4s"/><path class="step-dot" pathLength="100" d="M 738 420 L 738 432.48 Q 738 444 726.48 444 L 177 444 Q 165 444 165 432 L 165 132" style="animation-delay:5.4s"/><path class="step-dot" pathLength="100" d="M 455 348 L 455 276" style="animation-delay:6.3s"/><path class="step-dot" pathLength="100" d="M 455 204 L 455 132" style="animation-delay:7.2s"/><path class="step-dot" pathLength="100" d="M 550 96 L 650 96" style="animation-delay:8.1s"/><path class="step-dot" pathLength="100" d="M 736.95 132 L 736.95 204" style="animation-delay:9.0s"/><path class="step-dot" pathLength="100" d="M 745 276 L 745 348" style="animation-delay:9.9s"/><path class="step-dot" pathLength="100" d="M 752 420 L 752 492" style="animation-delay:10.8s"/></g></svg>

@@ -24,6 +24,7 @@
     {"id": "select", "from": "backlog", "to": "plan", "label": "Select", "variant": "emphasis"},
     {"id": "start", "from": "plan", "to": "build", "label": "Briefs", "variant": "emphasis"},
     {"id": "check", "from": "build", "to": "verify", "label": "Finished story", "variant": "emphasis"},
+    {"id": "fix", "from": "verify", "to": "build", "label": "Fails", "variant": "dashed"},
     {"id": "close", "from": "verify", "to": "review", "label": "All settled", "variant": "emphasis"},
     {"id": "finish", "from": "review", "to": "done", "label": "Goal met or limit"},
     {"id": "inspect", "from": "review", "to": "retro", "label": "More to do", "variant": "emphasis"},

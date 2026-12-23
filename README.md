@@ -13,7 +13,7 @@ to the burndown chart, on one page.
 
 ## Who does what
 
-![You give a goal to the main session, which acts as Scrum Master. It sends criteria to a test writer, stories and rules to builders, and built stories to a checker who never built them. Results go into the Scrum records, which report progress back to you after each Sprint.](assets/orchestration.svg)
+![You give a goal to the main session, which acts as Scrum Master. It sends criteria to the agents who write tests and design before the build, stories and rules to builders, and built stories to a checker who never built them. Results go into the Scrum records, which report progress back to you after each Sprint.](assets/orchestration.svg)
 
 The main session is the orchestration layer. It plans, starts agents and keeps the records,
 but does not build the stories itself. The agents are one team of Developers and follow the
@@ -23,7 +23,7 @@ causes rather than symptoms, and count nothing as done until its checks pass.
 
 ## How the loop improves itself
 
-![Stories go from the backlog to Sprint Planning, Build, Verify and Sprint Review. If there is more to do, the retrospective makes one to three changes to how the team works, and those feed the next Sprint Planning. The run ends when the goal is met or a limit is reached.](assets/sprint-loop.svg)
+![Stories go from the backlog to Sprint Planning, Build, Verify and Sprint Review. A story that fails verification goes back to Build. If there is more to do, the retrospective makes one to three changes to how the team works, and those feed the next Sprint Planning. The run ends when the goal is met or a limit is reached.](assets/sprint-loop.svg)
 
 Each retrospective looks at what failed, came back or caused rework. It then changes the
 rules, role profiles, Definition of Done or checks that the next Sprint uses. The next
@@ -125,8 +125,10 @@ python skills/scrum-dashboard/scripts/generate_dashboard.py --demo --output demo
 The skill picks the specialists a goal needs: engineering, QA, design, security, AI,
 operations, domain review, and optional legal and privacy counsel. Each has a
 [short profile](skills/scrum-skill/references/roles.md) that you can edit in
-`.scrum/roles/`. Some profiles can use other skills or libraries if you have them; the skill
-[asks before installing any](skills/scrum-skill/references/first-run-imports.md).
+`.scrum/roles/`. Anything with a screen gets a designer, who writes a short design brief
+before the first screen is built and checks the screens afterwards. The profiles work as they
+are. Some can also use [other skills or libraries](skills/scrum-skill/references/first-run-imports.md)
+if you choose to add them.
 
 ## How this differs from the Scrum Guide
 

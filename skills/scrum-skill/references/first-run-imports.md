@@ -1,5 +1,9 @@
 # First-run dependency setup
 
+None of this is needed for a run. Every profile works without outside skills or libraries,
+and a run never waits for an import: it carries on and names the missing tool in its final
+report. Use this guide when the user asks to add these tools.
+
 Run when initializing a consumer or adding a role with external dependencies. Inspect
 existing installations first. Produce a concrete import plan: selected roles, host,
 scope (project/user/workspace), upstream identities and reviewed revisions, target app,
@@ -7,9 +11,8 @@ missing dependencies and commands. Reuse prior installation authorization; other
 present this plan for approval before installing. Do not require repeated approval.
 
 Required means required for the selected preset, not every possible project. A clean
-scrum-skill import alone does not include these dependencies. If an essential tool is
-missing, complete independent planning but keep the affected specialist workflow
-unready until import/verification or an explicit user-chosen fallback.
+scrum-skill import alone does not include these dependencies. If a tool
+is missing, use the profile on its own and record that.
 
 ## Select the import set
 

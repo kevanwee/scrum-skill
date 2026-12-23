@@ -172,7 +172,7 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                                  "- It works together with everything already Done, and earlier Sprints' test cases still pass.\n"
                                  "- It follows WORKING_RULES.md.\n"
                                  "- The project's own checks and required reviews pass.\n"
-                                 "- Documentation affected by the change is up to date.\n"
+                                 "- Documentation affected by the change is up to date, and explains how it works in plain words.\n"
                                  "- Evidence is recorded in EVIDENCE.md, including any check that could not run.\n\n"
                                  "Add the standards this product needs. A check that could not run leaves the story unfinished.\n\n"
                                  "Source merge, stakeholder acceptance, deployment and release are separate states.\n",

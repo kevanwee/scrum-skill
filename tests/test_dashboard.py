@@ -153,8 +153,7 @@ class RecordsPageTests(unittest.TestCase):
         return json.loads(html[start:html.index('</script>', start)])
 
     def test_records_mode_embeds_artifacts_beside_the_charts(self):
-        result = self.run_cli()
-        self.assertEqual(0, result.returncode, result.stderr)
+        self.run_cli()
         payload = self.embedded()
         bodies = {record['path']: record['body'] for record in payload['records']}
         self.assertIn('Checks pass \u2013 always', bodies['DEFINITION_OF_DONE.md'])
@@ -172,11 +171,33 @@ class RecordsPageTests(unittest.TestCase):
         self.assertIn('PRODUCT_BACKLOG.md', self.embedded()['missing'])
         self.assertIn('sprints/SPRINT-01-REVIEW.md', self.embedded()['missing'])
 
+    def test_closed_sprint_with_blank_records_is_reported_and_fails_the_check(self):
+        self.write('sprints/SPRINT-01-REVIEW.md', '# Sprint 1 review\n\nState: not run.\n')
+        self.write('sprints/SPRINT-02.md', '# Sprint 2\n\nState: planned (planned/active/closed).\n')
+        self.write('sprints/SPRINT-10.md', '# Sprint 10\n\nState: planned (planned/active/closed).\n')
+        result = self.run_cli()
+        self.assertEqual(1, result.returncode)
+        self.assertTrue(self.page.is_file())
+        unfinished = self.embedded()['unfinished']
+        self.assertIn('sprints/SPRINT-01-REVIEW.md', unfinished)
+        self.assertIn('sprints/SPRINT-02.md', unfinished)
+        self.assertIn('sprints/SPRINT-02-REVIEW.md', unfinished)
+        self.assertNotIn('sprints/SPRINT-10.md', unfinished)
+        for path in unfinished:
+            self.assertIn(path, result.stdout)
+
+    def test_closed_sprint_with_filled_records_passes_the_check(self):
+        for sprint in ('01', '02'):
+            for suffix in ('', '-PLANNING', '-REVIEW', '-RETROSPECTIVE'):
+                self.write(f'sprints/SPRINT-{sprint}{suffix}.md', 'State: closed.\n')
+        result = self.run_cli()
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertEqual([], self.embedded()['unfinished'])
+
     def test_refresh_replaces_its_own_page(self):
         self.run_cli()
         self.write('DEFINITION_OF_DONE.md', 'Second version')
-        result = self.run_cli()
-        self.assertEqual(0, result.returncode, result.stderr)
+        self.run_cli()
         self.assertIn('Second version', self.page.read_text(encoding='utf-8'))
 
     def test_refresh_never_replaces_a_file_it_did_not_make(self):
