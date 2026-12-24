@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 
 SECONDS_PER_STEP = 0.9
+ARCHIFY_DARK_PAGE = "#020617"
+GITHUB_DARK_PAGE = "#0d1117"
 STEPS = {
     "orchestration": "guide+goal checkplan gate read brief+run verify whole progress",
     "sprint-loop": (
@@ -18,7 +20,7 @@ STEPS = {
 }
 
 
-def animate(svg: str, steps: list[str]) -> str:
+def animate(svg: str, steps: list[str], dot_colour: str) -> str:
     routes = {
         edge: route
         for edge, route in re.findall(
@@ -34,7 +36,7 @@ def animate(svg: str, steps: list[str]) -> str:
         for edge in step.split("+")
     )
     style = (
-        ".step-dot{fill:none;stroke:#0f766e;stroke-width:10;stroke-linecap:round;"
+        f".step-dot{{fill:none;stroke:{dot_colour};stroke-width:10;stroke-linecap:round;"
         f"stroke-dasharray:0 200;opacity:0;animation:step-dot {cycle:.1f}s linear infinite}}"
         "@keyframes step-dot{0%{stroke-dashoffset:0;opacity:1}"
         f"{share:.3f}%{{stroke-dashoffset:-100;opacity:1}}"
@@ -47,8 +49,11 @@ def animate(svg: str, steps: list[str]) -> str:
 
 if __name__ == "__main__":
     source, target = map(Path, sys.argv[1:3])
+    name = target.stem.removesuffix("-dark")
+    dot_colour = "#0f766e" if name == target.stem else "#5eead4"
     target.write_text(
-        animate(source.read_text(encoding="utf-8"), STEPS[target.stem].split()),
+        animate(source.read_text(encoding="utf-8"), STEPS[name].split(), dot_colour)
+        .replace(ARCHIFY_DARK_PAGE, GITHUB_DARK_PAGE),
         encoding="utf-8",
         newline="\n",
     )

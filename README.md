@@ -13,7 +13,10 @@ to the burndown chart, on one page.
 
 ## Who does what
 
-![Three layers. You, the Product Owner, give a goal to the orchestration layer: scrum-skill gives the main session its steps, scrum-dashboard checks the records before work may go on, and the .scrum records hold the stories and proof you can read. The main session starts four kinds of agent, each with its own brief: a plan checker, builders, a story checker and a result checker. Underneath, Claude Code or Codex supplies the model, agent loop, tools and permissions.](assets/orchestration.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/orchestration-dark.svg">
+  <img src="assets/orchestration.svg" alt="Three layers. You, the Product Owner, give a goal to the orchestration layer: scrum-skill gives the main session its steps, scrum-dashboard checks the records before work may go on, and the .scrum records hold the stories and proof you can read. The main session starts four kinds of agent, each with its own brief: a plan checker, builders, a story checker and a result checker. Underneath, Claude Code or Codex supplies the model, agent loop, tools and permissions.">
+</picture>
 
 scrum-skill is an orchestration layer. Claude Code or Codex still supplies the model, runs the
 agents and asks for your permission. The skill decides what happens on top of that: which
@@ -34,7 +37,10 @@ same [working rules](skills/scrum-skill/references/working-rules.md), so that se
 agents don't drift: settle the problem first, keep the work small and self-explanatory, fix
 causes rather than symptoms, and count nothing as done until its checks pass.
 
-![The main session reads what your goal contains, picks from nine role profiles and gives each builder a story and its role. The profiles are engineering, QA, design, security, AI and data, operations, domain review, legal counsel and privacy counsel.](assets/team.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/team-dark.svg">
+  <img src="assets/team.svg" alt="The main session reads what your goal contains, picks from nine role profiles and gives each builder a story and its role. The profiles are engineering, QA, design, security, AI and data, operations, domain review, legal counsel and privacy counsel.">
+</picture>
 
 The nine [role profiles](skills/scrum-skill/assets/profiles) come with the skill. A website with
 sign-in, for example, gets engineering, QA, design and security.
@@ -50,7 +56,10 @@ work becomes a story for the next Sprint.
 
 ## How the loop improves itself
 
-![Story cards go from the backlog to Sprint Planning, then to a plan check by another agent. The records command sends gaps back to planning and otherwise lets the build start. Each finished story is used by another agent, which saves proof; a failed story goes back to Build. When all stories are settled, the whole result is checked from a clean copy, then reviewed. New and returned stories go to the backlog, and the retrospective makes one to three changes to how the team works for the next Sprint. The run ends when the goal is met or a limit is reached.](assets/sprint-loop.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/sprint-loop-dark.svg">
+  <img src="assets/sprint-loop.svg" alt="Story cards go from the backlog to Sprint Planning, then to a plan check by another agent. The records command sends gaps back to planning and otherwise lets the build start. Each finished story is used by another agent, which saves proof; a failed story goes back to Build. When all stories are settled, the whole result is checked from a clean copy, then reviewed. New and returned stories go to the backlog, and the retrospective makes one to three changes to how the team works for the next Sprint. The run ends when the goal is met or a limit is reached.">
+</picture>
 
 Each retrospective looks at what failed, came back or caused rework. It then changes the
 rules, role profiles, Definition of Done or checks that the next Sprint uses. The next
@@ -61,7 +70,10 @@ a Sprint finishes nothing, or when everything left needs your decision.
 
 ## The life of one story
 
-![A story card with acceptance criteria gets test cases from the plan checker once the plan passes. One agent builds it and another checks it. If it fails once, it goes back to Build. If it fails twice, it is returned to the backlog with no points and is split or rewritten. If it passes, the records command looks for saved proof before the story counts as Done, and its points reach the burndown when the Sprint closes. Its test cases are run again at every later close.](assets/story-life.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/story-life-dark.svg">
+  <img src="assets/story-life.svg" alt="A story card with acceptance criteria gets test cases from the plan checker once the plan passes. One agent builds it and another checks it. If it fails once, it goes back to Build. If it fails twice, it is returned to the backlog with no points and is split or rewritten. If it passes, the records command looks for saved proof before the story counts as Done, and its points reach the burndown when the Sprint closes. Its test cases are run again at every later close.">
+</picture>
 
 The test cases come from the acceptance criteria before anything is built, so a builder can't
 shape them to fit the result. A story that fails twice goes back to the backlog, so it can't
