@@ -213,7 +213,7 @@ def card_gaps(card, points):
     elif points is None or size != f"{points:g}":
         gaps.append("the same points as metrics.json")
     story, _, criteria = card.partition("Acceptance criteria")
-    if not re.search(r"\bAs an? .+?\bI want .+?\bso that\b", story.replace("*", ""), re.DOTALL | re.IGNORECASE):
+    if not re.search(r"\bAs .+?\bI want .+?\bso that\b", story.replace("*", ""), re.DOTALL | re.IGNORECASE):
         gaps.append('"As a ..., I want to ..., so that ..."')
     if len(re.findall(r"^\d+[.)] +\S", criteria, re.MULTILINE)) < FEWEST_CRITERIA:
         gaps.append(f"at least {FEWEST_CRITERIA} numbered acceptance criteria")

@@ -232,6 +232,12 @@ class RecordsPageTests(unittest.TestCase):
             self.write('sprints/SPRINT-01-PLAN-CHECK.md', f'# Sprint 1 plan check\n\n{verdict}\n')
         return self.run_cli()
 
+    def test_story_may_name_its_person_with_any_word(self):
+        for person in ('the coordinator', 'any visitor'):
+            with self.subTest(person=person):
+                result = self.plan_first_sprint(['ready'], card=CARD.replace('a member', person))
+                self.assertIn('plan is ready to build', result.stdout)
+
     def test_checked_plan_that_leaves_stories_for_later_is_ready_to_build(self):
         result = self.plan_first_sprint(['in_progress', 'in_progress', 'backlog', 'backlog'], '## Verdict: **Pass** - every need is carried')
         self.assertEqual(0, result.returncode, result.stdout)
