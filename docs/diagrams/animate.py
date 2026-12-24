@@ -4,11 +4,13 @@ from pathlib import Path
 
 SECONDS_PER_STEP = 0.9
 STEPS = {
-    "orchestration": "goal criteria brief verify write progress",
+    "orchestration": "guide+goal checkplan gate read brief+run verify whole progress",
     "sprint-loop": (
-        "select start check fix check close inspect+adapt improve apply "
-        "start check close finish"
+        "select submit pass gaps submit pass start check fix check close "
+        "inspect more+adapt improve apply select submit pass start check "
+        "close inspect finish"
     ),
+    "team": "ask assign",
 }
 
 

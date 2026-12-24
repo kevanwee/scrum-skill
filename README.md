@@ -13,13 +13,31 @@ to the burndown chart, on one page.
 
 ## Who does what
 
-![You give a goal to the main session, which acts as Scrum Master. It sends criteria to the agents who write tests and design before the build, stories and rules to builders, and built stories to a checker who never built them. Results go into the Scrum records, which report progress back to you after each Sprint.](assets/orchestration.svg)
+![Three layers. You, the Product Owner, give a goal to the orchestration layer: scrum-skill gives the main session its steps, scrum-dashboard checks the records before work may go on, and the .scrum records hold the stories and proof you can read. The main session starts four kinds of agent, each with its own brief: a plan checker, builders, a story checker and a result checker. Underneath, Claude Code or Codex supplies the model, agent loop, tools and permissions.](assets/orchestration.svg)
 
-The main session is the orchestration layer. It plans, starts agents and keeps the records,
-but does not build the stories itself. The agents are one team of Developers and follow the
+scrum-skill is an orchestration layer. Claude Code or Codex still supplies the model, runs the
+agents and asks for your permission. The skill decides what happens on top of that: which
+agent starts next, what it is told, and what must be on record before work goes on.
+
+| Part | What it does |
+| --- | --- |
+| `scrum-skill` | Turns your goal into story cards and runs the Sprints |
+| `scrum-dashboard` | Checks the records for gaps and makes the page you read |
+| Plan checker | Compares the plan with your words before anything is built |
+| Builders | Build one story each, with the role profiles it needs |
+| Story checker | Uses a finished story it did not build, and saves proof |
+| Result checker | Uses the whole result from a clean copy at the end of each Sprint |
+
+The main session acts as Scrum Master. It plans, starts agents and keeps the records, but does
+not build the stories itself. The agents are one team of Developers and follow the
 same [working rules](skills/scrum-skill/references/working-rules.md), so that separate
 agents don't drift: settle the problem first, keep the work small and self-explanatory, fix
 causes rather than symptoms, and count nothing as done until its checks pass.
+
+![The main session reads what your goal contains, picks from nine role profiles and gives each builder a story and its role. The profiles are engineering, QA, design, security, AI and data, operations, domain review, legal counsel and privacy counsel.](assets/team.svg)
+
+The nine [role profiles](skills/scrum-skill/assets/profiles) come with the skill. A website with
+sign-in, for example, gets engineering, QA, design and security.
 
 Before anything is built, an agent that will not build it compares the plan with your exact
 words and looks for ways it could be followed and still let you down. Building starts only
@@ -32,7 +50,7 @@ work becomes a story for the next Sprint.
 
 ## How the loop improves itself
 
-![Stories go from the backlog to Sprint Planning, Build, Verify and Sprint Review. A story that fails verification goes back to Build. If there is more to do, the retrospective makes one to three changes to how the team works, and those feed the next Sprint Planning. The run ends when the goal is met or a limit is reached.](assets/sprint-loop.svg)
+![Story cards go from the backlog to Sprint Planning, then to a plan check by another agent. The records command sends gaps back to planning and otherwise lets the build start. Each finished story is used by another agent, which saves proof; a failed story goes back to Build. When all stories are settled, the whole result is checked from a clean copy, then reviewed. New and returned stories go to the backlog, and the retrospective makes one to three changes to how the team works for the next Sprint. The run ends when the goal is met or a limit is reached.](assets/sprint-loop.svg)
 
 Each retrospective looks at what failed, came back or caused rework. It then changes the
 rules, role profiles, Definition of Done or checks that the next Sprint uses. The next
