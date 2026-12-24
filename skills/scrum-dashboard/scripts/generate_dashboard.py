@@ -254,16 +254,16 @@ def plan_problems(data, records):
     return sprint, problems
 
 
-def evidence_rows(evidence):
+def table_rows(body, column):
     rows, header = [], None
-    for line in evidence.splitlines():
+    for line in body.splitlines():
         if not line.strip().startswith("|"):
             header = None
             continue
         cells = [cell.strip(" *`") for cell in line.strip().strip("|").split("|")]
         if header is None:
             header = cells
-        elif "Observed result" in header and set("".join(cells)) - set("-: "):
+        elif column in header and set("".join(cells)) - set("-: "):
             rows.append(dict(zip(header, cells)))
     return rows
 
@@ -286,17 +286,26 @@ def evidence_gaps(row, root):
     return gaps
 
 
+def done_on_a_board(records):
+    return [row["ID"] for record in records if re.fullmatch(r"sprints/SPRINT-\d+\.md", record["path"])
+            for row in table_rows(record["body"], "State") if row.get("State", "").lower() == "done"]
+
+
 def unchecked_stories(data, records, root):
     evidence = next((record["body"] for record in records if record["path"] == "EVIDENCE.md"), "")
     if not evidence:
         return []
-    rows = evidence_rows(evidence)
+    rows = table_rows(evidence, "Observed result")
+    screens = has_screens(root.resolve().parent)
     done = [item["id"] for sprint in data["sprints"] if sprint["state"] == "completed"
             for item in sprint.get("velocity_items", []) if item["dod_met"]]
     problems = []
-    for story in done:
+    for story in dict.fromkeys(done + done_on_a_board(records)):
         own = [row for row in rows if row.get("Story") == story]
         gaps = sorted({gap for row in own for gap in evidence_gaps(row, root)}) if own else ["no test cases"]
+        proof = [file for row in own for file in saved_proof(row.get("Proof", ""), root)]
+        if screens and not any(file.suffix.lower() in IMAGES for file in proof):
+            gaps.append("no saved screenshot of its screen")
         if gaps:
             problems.append(f"{story} ({', '.join(gaps)})")
     return problems

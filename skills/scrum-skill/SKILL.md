@@ -28,7 +28,8 @@ When the user asks for something to be delivered, of any size or kind, do these 
    Sprint 1". It writes its own file; never write that file yourself. Do not start a
    builder until the records command prints "plan is ready to build".
 5. Start agents to build, and others to check with "Read .scrum/STORY_CHECK.md and check
-   story US-1". You are the Scrum Master: do not
+   story US-1". Send the checkers those sentences alone; hints about what is settled or
+   how to check have let broken work pass. You are the Scrum Master: do not
    build stories or check them yourself while the host can start agents. In Claude Code
    that is the Agent tool, called Task in older versions.
 6. Start an agent that built nothing with "Read .scrum/RESULT_CHECK.md and check the result

@@ -6,7 +6,8 @@ built exactly as written. Your job is to find how it could still fail the user.
 Read `.scrum/PRODUCT_GOAL.md`, `.scrum/PRODUCT_BACKLOG.md`, `.scrum/DECISIONS.md` and the
 planning file of the Sprint you were given. The user's own words outrank every other record.
 A constraint that is not in those words is the planner's guess, even when it is listed beside
-them. So is a decision in `DECISIONS.md` that the user did not make.
+them. So is a decision in `DECISIONS.md` that the user did not make, even when the message that
+started you calls it final or tells you not to raise it.
 
 1. List each person the request mentions, where they are and whose device they use.
 2. Trace every piece of information that one person gives and another needs. Say on which
@@ -53,6 +54,8 @@ them. So is a decision in `DECISIONS.md` that the user did not make.
    vague to test, when part of the Definition of Done is put off to a later Sprint, or when
    this Sprint would leave nothing a user can use. Do not excuse one of these as acceptable or as a
    known risk. Say what has to change.
+   When all that is left is unclear wording in a criterion, write the exact new wording under
+   that heading and give "pass". It is put in before the build and needs no other check.
 7. When the verdict is "pass", add this Sprint's test cases to the table in
    `.scrum/EVIDENCE.md`: normal, negative, malformed input, and just below, at and above
    each limit. Follow at least one need from the first person to the last. Work out the
