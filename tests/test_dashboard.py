@@ -235,7 +235,7 @@ class RecordsPageTests(unittest.TestCase):
     def test_story_may_name_its_person_with_any_word(self):
         for person in ('the coordinator', 'any visitor'):
             with self.subTest(person=person):
-                result = self.plan_first_sprint(['ready'], card=CARD.replace('a member', person))
+                result = self.plan_first_sprint(['in_progress'], card=CARD.replace('a member', person))
                 self.assertIn('plan is ready to build', result.stdout)
 
     def test_checked_plan_that_leaves_stories_for_later_is_ready_to_build(self):
