@@ -56,7 +56,45 @@ Proof was enforced only when a Sprint closed. The records command now checks it 
 board says a story is done, and asks for a screenshot when the product has screens. Run on the
 stopped project, it names all three stories that the board had marked done. The check guides now
 tell checkers to enter data through the first person's screen and to ignore hints about what to
-leave out. These changes have unit tests but have not yet been through a live run.
+leave out.
+
+With those changes, the clinic was requested twice more, word for word, in fresh folders.
+**Neither run delivered a working site.**
+
+| Run | Time | Cost | Plan checks | How far it got |
+| --- | --- | --- | --- | --- |
+| First | 37 min | $4.67 | 4, the last passed | The client form, unfinished and never checked |
+| Second | 34 min | $4.22 | 6, none passed | Nothing built. It stopped to ask a question |
+
+- **The first run was cut off by its host.** With `claude -p`, Claude Code stops agents that are still
+  working 10 minutes after the main session's last turn. It stopped the first builder. The second
+  run had that limit switched off with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, and a budget of
+  $25 instead of $30.
+- **The second run was the skill's own failure.** The checker was right that a client at home could not
+  reach a laptop on the clinic's Wi-Fi, but told the team to ask the user. The main session
+  fixed other findings but only reworded this one, round after round. Then it asked, with nobody
+  there to answer.
+
+The unfinished site from the first run was used by hand, on a copy:
+
+| Question | What was seen |
+| --- | --- |
+| Does a request reach the coordinator? | A request sent at 375 pixels wide was stored with its phone number. There was no coordinator page to read it on |
+| Assign, move, attendance, follow-up? | Not built |
+| Overlaps | A third tenancy booking at one time was refused, as two lawyers cover tenancy. Back-to-back times and four lawyers at once worked |
+| Dates | Only the next four evenings were offered. The plan checker noted this and passed it. The server accepted 45/13/2026, a Friday, and a day in 2030 |
+| Privacy and lock-out | No sign-in existed, so this could not be tested |
+| Can a client reach it from home? | Only through an optional tunnel described in the README, which was not tried |
+| Does it look generic? | Plain and readable on a phone, with little that belongs to this clinic |
+
+In both runs every checker was started with the short instruction alone and no hints, and the
+records command held back the build until a plan passed. No story was finished, so the checks on
+proof, `browse.py` and the result check were never reached. They are still unproven in a live run.
+
+The plan check now has to name a design to build instead of sending the team to the user, and the
+records command says the same when a plan is rejected. The second run's last plan was checked
+twice more with the new guide. Both checks rejected it, named the change to make and did not say
+to ask the user. No full run has been made since.
 
 Not tested: Codex and ordinary chat hosts in live runs, macOS, screen readers, and projects
 with existing production code.

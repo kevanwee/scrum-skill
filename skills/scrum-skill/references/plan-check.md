@@ -54,6 +54,9 @@ started you calls it final or tells you not to raise it.
    vague to test, when part of the Definition of Done is put off to a later Sprint, or when
    this Sprint would leave nothing a user can use. Do not excuse one of these as acceptable or as a
    known risk. Say what has to change.
+   Never make the plan wait for the user. When their words allow two readings, name the
+   design that serves every person in the request, within its limits, as the change needed. A
+   plan that builds that design and records it as an assumption has settled the question.
    When all that is left is unclear wording in a criterion, write the exact new wording under
    that heading and give "pass". It is put in before the build and needs no other check.
 7. When the verdict is "pass", add this Sprint's test cases to the table in

@@ -291,6 +291,12 @@ class RecordsPageTests(unittest.TestCase):
                 self.assertIn('SPRINT-01-PLAN-CHECK.md', result.stdout)
                 self.assertNotIn('ready to build', result.stdout.replace('not ready to build', ''))
 
+    def test_rejected_plan_is_settled_without_waiting_for_an_answer(self):
+        result = self.plan_first_sprint(['in_progress', 'backlog'], 'Verdict: change needed')
+        self.assertIn('do not stop to ask the user', result.stdout)
+        guide = ' '.join((ROOT / 'skills/scrum-skill/references/plan-check.md').read_text(encoding='utf-8').split())
+        self.assertIn('Never make the plan wait for the user', guide)
+
     def test_plan_without_the_original_request_is_not_ready(self):
         result = self.plan_first_sprint(['in_progress'], request="The user's request, word for word:\n")
         self.assertEqual(1, result.returncode)

@@ -75,7 +75,9 @@ a meeting or a person who was not asked a question.
    wording in and go on. Fix it by changing the design, never by deciding that the user
    meant less, and never by putting off part of the Definition of Done: a story that needs
    sign-in to protect people's details includes it or waits for it. When a request has two readings, build the one that gives every sentence a
-   purpose, and tell the user which one you chose. For something with a screen, the design agent writes a short
+   purpose, and tell the user which one you chose. Once planning has started, do not stop to ask:
+   there may be nobody to answer. If the same need is rejected twice, better wording will not
+   settle it. Change what gets built. For something with a screen, the design agent writes a short
    design brief before the first screen is built. Mark the Sprint active and run the
    [records command](#figures-and-the-records-page). Start no builder until it prints
    "plan is ready to build".
