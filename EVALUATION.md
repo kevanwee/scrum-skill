@@ -1,5 +1,59 @@
 # Evaluation record
 
+## Update - 0.6.0
+
+The skill now runs a goal through repeated agent Sprints. It was tested with real Claude Code
+sessions (`claude -p`, Claude Sonnet 4.6) given plain requests, and each result was then used
+by hand. All organisations and data were invented. Each row is one run, so times and costs
+are examples, not averages.
+
+| Request | Time | Cost | What happened |
+| --- | --- | --- | --- |
+| CSV summary tool, version 0.5.1 | 5.9 min | $0.78 | No agents. Crashed on uneven rows |
+| CSV summary tool, early 0.6.0 | 10.8 min | $1.41 | Separate builders and checkers, 54 tests, uneven rows handled. Byte-order marks and empty numbers were not |
+| Tool library website, early 0.6.0 | 16.3 min | $2.18 | Two Sprints, all stories done. Overdue days were wrong: 23 instead of 16 |
+| Legal memo with web research | 16.6 min | $2.58 | The checker caught a case recorded with the opposite outcome. The memo was far longer than the two pages asked for, and the check passed it |
+| Clinic booking website, before the last checks | 64 min | $14.67 | Three Sprints, 7 stories, 62 passing tests, reported complete. **The main screen had never loaded in a browser** |
+
+The clinic run is the most useful result. The checkers had read the code and recorded "PASS (by
+inspection)", although the instructions told them not to. Bookings also stopped after four
+fixed dates, the tests had overwritten the sign-in PIN, and the coordinator could not see the
+phone numbers that clients had to give. These changes followed:
+
+- A story counts as done only when each test case has an observed result, a checker and a saved
+  screenshot or output. The records command enforces this.
+- An agent that built nothing uses the whole result at the end of every Sprint.
+- `browse.py` drives an installed browser, so opening a page takes less work than avoiding it.
+
+The unchanged clinic website was then checked again without hints:
+
+| Check | Found the dead screen | Also found |
+| --- | --- | --- |
+| Result check, without the browser tool | No, reported it as working | Dates run out, no instructions |
+| Result check, with it | Yes, with the cause | Dates run out, PIN overwritten |
+| Story check, without it | No, passed the story | - |
+| Story check, with it | Yes, failed the story | - |
+
+Even the better check did not report the missing phone numbers, or that any visitor could lock
+the coordinator out. A passed check is not a guarantee.
+
+Writing the full first backlog for the clinic took 18 minutes and $2.35 before anything was
+built, including three rounds of plan checking. The plan that passed still let clients book
+only from the clinic's own Wi-Fi. The plan check was changed, and then rejected that plan in
+both of two attempts.
+
+A full rebuild of the clinic with every change above stopped at a usage limit after about an
+hour and $15.96, before its first Sprint closed. It showed two weaknesses that remain:
+
+- The main session had the plan checked again and again, and told later checkers which decisions
+  not to question, including the Wi-Fi limit. That plan passed.
+- Several story checkers again recorded results from reading the code, with no saved proof, and
+  the board marked those stories done. The run stopped before the records command could be
+  tested on them at the close.
+
+Not tested: Codex and ordinary chat hosts in live runs, macOS, screen readers, and projects
+with existing production code.
+
 ## Update - 0.5.1
 
 Full release packaging adds listing descriptions, publisher credit, capability labels,
