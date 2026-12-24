@@ -50,7 +50,7 @@ words and looks for ways it could be followed and still let you down. Building s
 when that check is on record.
 
 No story counts as done until a different agent has used it and saved a screenshot or output
-that shows it working. At the end of each Sprint, an agent that built nothing starts the whole
+that shows it working. The records command checks this as soon as a story is marked done. At the end of each Sprint, an agent that built nothing starts the whole
 result from a clean copy and uses it as each person in your request would. Whatever doesn't
 work becomes a story for the next Sprint.
 

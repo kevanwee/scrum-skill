@@ -69,8 +69,10 @@ a meeting or a person who was not asked a question.
    story card it names. Then start an agent that will not build, with "Read .scrum/PLAN_CHECK.md
    and check the plan of Sprint N". It compares the plan with the user's own words, writes
    its verdict to `SPRINT-NN-PLAN-CHECK.md`, and once the plan passes writes the test cases
-   in `EVIDENCE.md`. Only that agent writes those. If it asks for a change, fix the plan and
-   have it checked again. Fix it by changing the design, never by deciding that the user
+   in `EVIDENCE.md`. Only that agent writes those. Start it with that sentence and nothing else: telling it what
+   is settled or what not to raise makes the check worthless. If it asks for a change, fix the
+   plan and have it checked again. If it passes with new wording for a criterion, put the
+   wording in and go on. Fix it by changing the design, never by deciding that the user
    meant less, and never by putting off part of the Definition of Done: a story that needs
    sign-in to protect people's details includes it or waits for it. When a request has two readings, build the one that gives every sentence a
    purpose, and tell the user which one you chose. For something with a screen, the design agent writes a short
@@ -83,12 +85,15 @@ a meeting or a person who was not asked a question.
    update the board, get it checked and start whatever it unblocked. Do not wait for the
    whole batch, and do not build faster than the checkers can keep up.
 5. **Verify.** Start an agent that did not build the story, with "Read
-   .scrum/STORY_CHECK.md and check story US-N". It runs the result, records what it
-   observed in `EVIDENCE.md` and changes nothing else but tests. Pass: Done. Fail: one
+   .scrum/STORY_CHECK.md and check story US-N". Add nothing about how
+   to check. It runs the result, records what it
+   observed in `EVIDENCE.md` and changes nothing else but tests. Pass: mark the story done on
+   the board and run the [records command](#figures-and-the-records-page). If the command says
+   nobody showed it working, it is not Done: have it checked again. Fail: one
    failed attempt, and the findings go back to a builder. Whoever makes a fix, even a
    one-line one, someone else rechecks it. Never loosen a test case or criterion to match
    what was built; that is a question for the review. Screens are checked by the design
-   role as well, in a browser when the host has one.
+   role as well, in a browser with `.scrum/browse.py`.
 6. **Close.** The Sprint closes when every story is Done or returned. First run the
    project's checks and earlier Sprints' test cases on the integrated result. A break
    there reopens the story that caused it. Returned stories earn no points.

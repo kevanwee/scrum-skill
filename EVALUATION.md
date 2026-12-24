@@ -43,13 +43,20 @@ only from the clinic's own Wi-Fi. The plan check was changed, and then rejected 
 both of two attempts.
 
 A full rebuild of the clinic with every change above stopped at a usage limit after about an
-hour and $15.96, before its first Sprint closed. It showed two weaknesses that remain:
+hour and $15.96, before its first Sprint closed. The unfinished site was then used by hand:
 
-- The main session had the plan checked again and again, and told later checkers which decisions
-  not to question, including the Wi-Fi limit. That plan passed.
-- Several story checkers again recorded results from reading the code, with no saved proof, and
-  the board marked those stories done. The run stopped before the records command could be
-  tested on them at the close.
+- **The first request sent through the client form made the coordinator's page fail, and it stayed
+  down.** The form saved requests without an ID that the schedule needs. Both stories had been
+  passed from reading the code and from sample data that did have IDs.
+- An evening could hold only one appointment at each time, although three lawyers were available.
+- The plan was checked 12 times in 40 minutes. The main session told later checkers which
+  decisions not to question, including the Wi-Fi limit, and that plan passed.
+
+Proof was enforced only when a Sprint closed. The records command now checks it as soon as the
+board says a story is done, and asks for a screenshot when the product has screens. Run on the
+stopped project, it names all three stories that the board had marked done. The check guides now
+tell checkers to enter data through the first person's screen and to ignore hints about what to
+leave out. These changes have unit tests but have not yet been through a live run.
 
 Not tested: Codex and ordinary chat hosts in live runs, macOS, screen readers, and projects
 with existing production code.

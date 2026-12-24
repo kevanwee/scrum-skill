@@ -238,6 +238,19 @@ class RecordsPageTests(unittest.TestCase):
                 result = self.plan_first_sprint(['in_progress'], card=CARD.replace('a member', person))
                 self.assertIn('plan is ready to build', result.stdout)
 
+    def test_story_marked_done_on_the_open_board_needs_proof_at_once(self):
+        self.plan_first_sprint(['in_progress'])
+        self.write('EVIDENCE.md', '| Story | Test case | Observed result | Checked by, at revision | Proof |\n'
+                                  '| --- | --- | --- | --- | --- |\n'
+                                  '| US-1 | late tool | 16 days overdue | checker | by inspection of app.py |\n')
+        for state, code in (('verifying', 0), ('done', 1), ('Done', 1), ('**done**', 1)):
+            with self.subTest(state=state):
+                self.write('sprints/SPRINT-01.md', '# Sprint 1\n\nState: active.\n\n| ID | Story | State |\n'
+                                                   f'| --- | --- | --- |\n| US-1 | Borrow | {state} |\n')
+                result = self.run_cli()
+                self.assertEqual(code, result.returncode, result.stdout)
+                self.assertEqual(bool(code), 'US-1 (no saved proof)' in result.stdout, result.stdout)
+
     def test_checked_plan_that_leaves_stories_for_later_is_ready_to_build(self):
         result = self.plan_first_sprint(['in_progress', 'in_progress', 'backlog', 'backlog'], '## Verdict: **Pass** - every need is carried')
         self.assertEqual(0, result.returncode, result.stdout)
@@ -336,11 +349,13 @@ class RecordsPageTests(unittest.TestCase):
     def test_result_with_screens_needs_a_screenshot(self):
         (self.records.parent / 'public').mkdir()
         (self.records.parent / 'public/index.html').write_text('<p>x</p>')
-        result = self.close_first_sprint(SEEN)
+        self.assertIn('US-1 (no saved screenshot of its screen)', self.close_first_sprint(SEEN).stdout)
+        self.write('evidence/home.png', 'image')
+        seen = SEEN + '| US-1 | home | list shown | checker | evidence/home.png |\n'
+        result = self.close_first_sprint(seen)
         self.assertEqual(1, result.returncode)
         self.assertIn('names no saved screenshot', result.stdout)
-        self.write('evidence/home.png', 'image')
-        result = self.close_first_sprint(SEEN, result_check='| Client | home.png |\nVerdict: pass\n')
+        result = self.close_first_sprint(seen, result_check='| Client | home.png |\nVerdict: pass\n')
         self.assertEqual(0, result.returncode, result.stdout)
 
     def test_pages_of_other_packages_are_not_screens(self):
