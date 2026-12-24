@@ -6,13 +6,15 @@ built exactly as written. Your job is to find how it could still fail the user.
 Read `.scrum/PRODUCT_GOAL.md`, `.scrum/PRODUCT_BACKLOG.md`, `.scrum/DECISIONS.md` and the
 planning file of the Sprint you were given. The user's own words outrank every other record.
 A constraint that is not in those words is the planner's guess, even when it is listed beside
-them.
+them. So is a decision in `DECISIONS.md` that the user did not make.
 
 1. List each person the request mentions, where they are and whose device they use.
 2. Trace every piece of information that one person gives and another needs. Say on which
    device it is entered, where the planned design physically stores it, on which device it is
    read, and what carries it from one to the other. "A story covers it" is not an answer.
    If nothing in the plan carries it, the need is not met.
+   Then read the request sentence by sentence. A decision that leaves any sentence with no
+   purpose has narrowed the request instead of meeting it. Name the sentence.
 3. Name every need that no story covers.
 4. Name every limit or assumption the user did not set, and what it costs them.
 5. Name every story that no user could use when it is finished, because it is only a layer,
@@ -38,7 +40,7 @@ them.
    ```
 
    Give "change needed" when the whole backlog would not meet a need in the request, when
-   information has nothing to carry it, when a story is only a layer, or when this Sprint
+   information has nothing to carry it, when a decision narrows the request, when a story is only a layer, or when this Sprint
    would leave nothing a user can use. Do not excuse one of these as acceptable or as a
    known risk. Say what has to change.
 7. When the verdict is "pass", add this Sprint's test cases to the table in

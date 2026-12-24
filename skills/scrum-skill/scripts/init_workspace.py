@@ -177,7 +177,9 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                                  "- Evidence is recorded in EVIDENCE.md, including any check that could not run.\n\n"
                                  "Add the standards this product needs. A check that could not run leaves the story unfinished.\n\n"
                                  "Source merge, stakeholder acceptance, deployment and release are separate states.\n",
-        "DECISIONS.md": "# Decisions\n\n| ID | Question | Accountable person | Actual decision/source/date | Status |\n"
+        "DECISIONS.md": "# Decisions\n\nWrite agents as the decider unless the user decided it, and then quote the user's words.\n"
+                        "What agents concluded from the request is an assumption, not the user's decision.\n\n"
+                        "| ID | Question | Decided by | Actual decision/source/date | Status |\n"
                         "| --- | --- | --- | --- | --- |\n",
         "IMPEDIMENTS.md": "# Impediments\n\n| ID | Observed obstacle | Goal impact | Owner | Next action | Status |\n"
                           "| --- | --- | --- | --- | --- | --- |\n",

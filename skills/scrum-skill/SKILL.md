@@ -1,6 +1,6 @@
 ---
 name: scrum-skill
-description: Run a project as an agentic Scrum loop. Breaks a goal into user stories, assigns them to agents, verifies the work, then reviews, retrospects and starts the next Sprint until the goal is met. Sprints close when their work is finished, not on a date. Use when the user wants a goal delivered with Scrum, sprints, user stories or a team of agents, or wants to set up, resume, plan, review or retrospect such a project. Not for generic task lists or claims of human/legal approval.
+description: Run a project as an agentic Scrum loop. Breaks a goal into user stories, assigns them to agents, verifies the work, then reviews, retrospects and starts the next Sprint until the goal is met. Sprints close when their work is finished, not on a date. Use when the user wants a goal delivered with Scrum, sprints, user stories or a team of agents, or wants to set up, resume, plan, review or retrospect such a project. Not for generic task lists or claims of human/legal approval. Call it with no arguments unless the user typed some; it works from the user's own message, so do not restate, summarise or extend the request.
 license: MIT
 ---
 
@@ -19,8 +19,10 @@ When the user asks for something to be delivered, of any size or kind, do these 
    the procedure; this file is only the overview.
 2. Create the records with [init_workspace.py](scripts/init_workspace.py). Do not write
    your own versions or rename its files: the records page reads them by name.
-3. Copy the user's own message into `PRODUCT_GOAL.md` word for word, not the arguments this
-   skill was called with, which may be your summary of it. Then plan Sprint 1.
+3. Copy the user's own message from the conversation into `PRODUCT_GOAL.md` word for word.
+   If this skill was called with arguments, compare them with that message. Whatever they
+   add, such as a technology, a limit or a feature, is a guess you made while calling it.
+   Leave it out of the request and do not plan from it. Then plan Sprint 1.
 4. Start an agent with the instruction "Read .scrum/PLAN_CHECK.md and check the plan of
    Sprint 1". It writes its own file; never write that file yourself. Do not start a
    builder until the records command prints "plan is ready to build".

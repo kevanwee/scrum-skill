@@ -67,7 +67,9 @@ a meeting or a person who was not asked a question.
    and check the plan of Sprint N". It compares the plan with the user's own words, writes
    its verdict to `SPRINT-NN-PLAN-CHECK.md`, and once the plan passes writes the test cases
    in `EVIDENCE.md`. Only that agent writes those. If it asks for a change, fix the plan and
-   have it checked again. For something with a screen, the design agent writes a short
+   have it checked again. Fix it by changing the design, never by deciding that the user
+   meant less. When a request has two readings, build the one that gives every sentence a
+   purpose, and tell the user which one you chose. For something with a screen, the design agent writes a short
    design brief before the first screen is built. Mark the Sprint active and run the
    [records command](#figures-and-the-records-page). Start no builder until it prints
    "plan is ready to build".
