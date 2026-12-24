@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Harbour Street Legal Clinic — Free Legal Advice{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Welcome to Harbour Street Legal Clinic</h1>
+
+<p class="home-intro">
+  Harbour Street Legal Clinic offers free, confidential legal advice to anyone who needs it.
+  Our volunteer lawyers cover tenancy, employment, family and debt matters.
+  The clinic runs every Tuesday and Thursday evening from 6:30 pm to 9:00 pm.
+</p>
+
+<div class="home-cta">
+  <a href="{{ url_for('book') }}" class="btn btn-primary">Request an appointment</a>
+</div>
+{% endblock %}

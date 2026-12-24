@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Request an Appointment — Harbour Street Legal Clinic{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Request an appointment</h1>
+
+{% if errors %}
+<div class="alert alert-error" id="form-top" role="alert">
+  Please correct the errors below to continue.
+</div>
+{% endif %}
+
+{% if errors.slot == 'That slot was just taken — please choose another' %}
+<div class="alert alert-error" role="alert">
+  That slot was just taken — please choose another.
+</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('book') }}" novalidate>
+
+  <div class="field-group{% if errors.first_name %} field-error{% endif %}">
+    <label class="field-label" for="first_name">First name</label>
+    <input class="field-input" type="text" id="first_name" name="first_name"
+           value="{{ form_data.get('first_name', '') }}" required autocomplete="given-name">
+    {% if errors.first_name %}
+    <span class="field-error-msg" role="alert">{{ errors.first_name }}</span>
+    {% endif %}
+  </div>
+
+  <div class="field-group{% if errors.contact %} field-error{% endif %}">
+    <label class="field-label" for="contact">Contact number</label>
+    <input class="field-input" type="tel" id="contact" name="contact"
+           value="{{ form_data.get('contact', '') }}" required autocomplete="tel"
+           placeholder="e.g. 07700 900123">
+    {% if errors.contact %}
+    <span class="field-error-msg" role="alert">{{ errors.contact }}</span>
+    {% endif %}
+  </div>
+
+  <div class="field-group{% if errors.topic %} field-error{% endif %}">
+    <label class="field-label" for="topic">Which topic best fits your issue?</label>
+    <select class="field-select" id="topic" name="topic" required>
+      <option value="">— choose a topic —</option>
+      {% for t in topics %}
+      <option value="{{ t }}" {% if form_data.get('topic', topic) == t %}selected{% endif %}>
+        {{ topic_labels[t] }}
+      </option>
+      {% endfor %}
+    </select>
+    {% if errors.topic %}
+    <span class="field-error-msg" role="alert">{{ errors.topic }}</span>
+    {% endif %}
+  </div>
+
+  <div class="field-group{% if errors.description %} field-error{% endif %}">
+    <label class="field-label" for="description">
+      Brief description of your issue
+      <span class="field-hint">(max 200 characters)</span>
+    </label>
+    <textarea class="field-textarea" id="description" name="description"
+              maxlength="200" required>{{ form_data.get('description', '') }}</textarea>
+    <span class="char-count" id="desc-count" aria-live="polite">200 characters remaining</span>
+    {% if errors.description %}
+    <span class="field-error-msg" role="alert">{{ errors.description }}</span>
+    {% endif %}
+  </div>
+
+  <div class="field-group{% if errors.slot %} field-error{% endif %}" id="slot-field-group">
+    <div id="slot-list" {% if not (slots_data or topic) %}hidden{% endif %}>
+      {% if slots_data %}
+      <fieldset class="slot-fieldset">
+        <legend class="field-label">Choose an available slot</legend>
+        {% for date_group in slots_data.dates %}
+        <div class="slot-date-group">
+          <h3 class="slot-date-group__label">{{ date_group.label }}</h3>
+          <div class="slot-options">
+            {% for s in date_group.slots %}
+            <label class="slot-option{% if not s.available %} slot-option--full{% endif %}">
+              <input type="radio" name="slot" value="{{ s.value }}"
+                     {% if not s.available %}disabled{% endif %}
+                     {% if form_data.get('slot') == s.value %}checked{% endif %}>
+              <span class="slot-option__label">
+                {{ s.label }}{% if not s.available %} — Full{% endif %}
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+        {% if slots_data.all_full %}
+        <p class="slot-no-availability">
+          No slots are available right now — please call the clinic to be added to a waiting list.
+        </p>
+        {% endif %}
+      </fieldset>
+      {% endif %}
+    </div>
+    {% if errors.slot and errors.slot != 'That slot was just taken — please choose another' %}
+    <span class="field-error-msg" role="alert">{{ errors.slot }}</span>
+    {% endif %}
+  </div>
+
+  <noscript>
+    <div class="noscript-hint">
+      <button type="submit" name="show_slots" value="1" class="btn btn-secondary">
+        Show available slots for this topic
+      </button>
+    </div>
+  </noscript>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Request this appointment</button>
+  </div>
+
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Confirmed — Harbour Street Legal Clinic{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Your appointment is confirmed</h1>
+
+<div class="confirm-box">
+  <p class="confirm-box__detail">
+    Thank you, <strong>{{ booking.first_name }}</strong>.
+  </p>
+  <p class="confirm-box__detail">
+    Your appointment is booked for<br>
+    <strong>{{ booking.slot_date_label }} at {{ booking.slot_time_label }}</strong>.
+  </p>
+  <p class="confirm-box__ref-label">Your reference code</p>
+  <p class="confirm-box__ref" aria-label="Reference code: {{ booking.reference_code }}">
+    {{ booking.reference_code }}
+  </p>
+  <p class="confirm-box__note">
+    Please note this code and bring it with you on the evening.
+    Our team will call your name when your slot is ready.
+  </p>
+</div>
+
+<p class="confirm-back">
+  <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to home</a>
+</p>
+{% endblock %}

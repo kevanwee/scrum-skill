@@ -1,0 +1,26 @@
+# Test cases and evidence
+
+Write the test cases before the story is built. Kinds: normal, negative, boundary.
+Proof is the path of a screenshot or saved output in `evidence/` that shows the observed result.
+
+| Story | Criterion | Test case | Kind | Expected | Observed result | Checked by, at revision | Proof | Limitation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| US-1 | 2 | Submit form with all required fields filled, slot selected | Normal | Booking saved; confirmation page shows client's first name, the slot date written as a full date and time (e.g. "Tuesday 3 January 2027 at 7:00 pm"), and a reference code of exactly 6 characters using uppercase letters and digits only (e.g. "HB3K9Z") | | | | |
+| US-1 | 5 | Submit form with first name field left blank | Negative | First-name field is highlighted; "Please fill in this field" appears next to it; page does not scroll away from the error | | | | |
+| US-1 | 5 | Submit form with contact number field left blank | Negative | Contact-number field is highlighted; "Please fill in this field" appears next to it; page does not scroll away from the error | | | | |
+| US-1 | 5 | Submit form with no slot selected | Negative | Slot field or its container is highlighted; "Please fill in this field" (or equivalent) appears; page does not scroll away from the error | | | | |
+| US-1 | 3 | Select a topic for which every slot on the next 4 Tue/Thu evenings is fully booked | Negative | All slots shown as "Full"; note below reads: "No slots are available right now — please call the clinic to be added to a waiting list." | | | | |
+| US-1 | 3 | Change topic after selecting a slot | Normal | Slot list refreshes to show availability for the new topic; the previously selected slot is cleared | | | | |
+| US-1 | 2 | Enter a description of exactly 200 characters | Boundary (at limit) | Character countdown shows 0 remaining; form accepts the description; submission succeeds | | | | |
+| US-1 | 2 | Attempt to enter a 201st character in the description field | Boundary (above limit) | The 201st character is blocked; the field holds exactly 200 characters; countdown does not go below 0 | | | | |
+| US-1 | 6 | Two clients submit the same slot within the same second | Boundary / race | First submission: booking saved, confirmation shown. Second submission: form shows "That slot was just taken — please choose another"; re-displays available slots for the client's chosen topic; topic, name, contact number and description the second client entered are retained | | | | |
+| US-1 | 9 | Start `python app.py` when port 5000 is free | Normal | Terminal prints "Harbour Street Legal Clinic is running at http://localhost:5000 — on the local network use http://[LAN IP]:5000"; app is reachable from another device on the same network at that LAN address | | | | |
+| US-1 | 9 | Start `python app.py` when port 5000 is already in use | Negative | Terminal prints "Port 5000 is already in use — try: python app.py --port 5001"; process exits cleanly with no stack trace | | | | |
+| US-1 | 10 | Delete the database file and run `python app.py` from a clean state | Normal | Database file is created automatically; app starts without manual setup; coordinator view shows 4 made-up lawyers and 6 made-up past appointments; no real people's names or contact details appear anywhere | | | | |
+| US-2 | 1 | Visit /coordinator and enter the wrong passcode | Negative | Page shows "Incorrect passcode"; passcode field is cleared; coordinator is not logged in | | | | |
+| US-2 | 1 | Visit /coordinator and enter the correct passcode "clinic2025" | Normal | Coordinator dashboard loads and shows the appointment list | | | | |
+| US-2 | 2, 3 | Log in and view a Tuesday evening that has 3 bookings at 6:30 pm, 7:00 pm and 8:00 pm | Normal | Rows appear in ascending time order: 6:30 pm first, then 7:00 pm, then 8:00 pm; each row shows time slot, client first name, client contact number, topic, lawyer assigned (or "Unassigned"), and attendance status ("Not yet") | | | | |
+| US-2 | 6 | Select an evening with no bookings | Negative | Page shows "No appointments booked for this evening." | | | | |
+| US-2 | 8 | Make a coordinator request; then wait exactly 4 hours without further requests and navigate to /coordinator | Boundary (at limit) | Passcode screen is shown, not the dashboard; session has expired | | | | |
+| US-2 | 8 | Make a coordinator request at 3 h 59 min after the previous one; then navigate again 3 minutes later | Boundary (just below, then reset) | Request at 3 h 59 min resets the timer; navigation 3 minutes later (4 h 02 min from the original request, but only 3 min from the last) succeeds and shows the dashboard | | | | |
+| US-1 → US-2 | End-to-end: client books Tenancy slot; coordinator sees it | Client at home submits booking: name "Maria", contact "07700 900123", topic "Tenancy", description "Being evicted and don't know my rights", slot Tuesday 3 January 2027 7:00 pm. Next Tuesday coordinator logs in and views that evening. | Normal (end-to-end) | Confirmation page shows: "Maria", "Tuesday 3 January 2027 at 7:00 pm", a 6-character uppercase alphanumeric reference. Coordinator dashboard row shows: 7:00 pm \| Maria \| 07700 900123 \| Tenancy \| Unassigned \| Not yet | | | | |

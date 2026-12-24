@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Harbour Street Legal Clinic",
+    "goal": "Appointment booking and coordinator management site for a volunteer legal clinic",
+    "data_kind": "project"
+  },
+  "baseline": {
+    "scope_points": 31,
+    "unestimated_count": 0
+  },
+  "backlog": [
+    {"id": "US-1", "title": "Client submits an appointment request", "points": 7, "status": "backlog", "dod_met": false},
+    {"id": "US-2", "title": "Coordinator logs in and sees the evening at a glance", "points": 5, "status": "backlog", "dod_met": false},
+    {"id": "US-3", "title": "Double-booking is prevented for the same lawyer", "points": 3, "status": "backlog", "dod_met": false},
+    {"id": "US-4", "title": "Coordinator assigns a lawyer and moves an appointment", "points": 5, "status": "backlog", "dod_met": false},
+    {"id": "US-5", "title": "Coordinator marks attendance and adds a follow-up note", "points": 3, "status": "backlog", "dod_met": false},
+    {"id": "US-6", "title": "Coordinator sees a follow-up summary", "points": 3, "status": "backlog", "dod_met": false},
+    {"id": "US-7", "title": "Clinic brand, accessible design, and multilingual hint", "points": 5, "status": "backlog", "dod_met": false}
+  ],
+  "sprints": []
+}
