@@ -8,6 +8,8 @@ agents, has different agents check the work, then reviews, improves how it works
 the next Sprint. It carries on until the goal is met. Sprints end when their work is
 finished, so nothing waits for a date.
 
+**[See it work](https://kevanwee.github.io/scrum-skill/)**: step through an example Sprint on the website.
+
 You stay the Product Owner. You can read every Scrum artefact, from the Definition of Done
 to the burndown chart, on one page.
 
