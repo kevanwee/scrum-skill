@@ -65,7 +65,8 @@ a meeting or a person who was not asked a question.
    build, and hold the risky action for the user's approval. The Goal does not change
    during the Sprint; new ideas go to the backlog. Read the last retrospective and list the
    changes applied.
-3. **Check the plan.** Start an agent that will not build, with "Read .scrum/PLAN_CHECK.md
+3. **Check the plan.** Run the [records command](#figures-and-the-records-page) and fix any
+   story card it names. Then start an agent that will not build, with "Read .scrum/PLAN_CHECK.md
    and check the plan of Sprint N". It compares the plan with the user's own words, writes
    its verdict to `SPRINT-NN-PLAN-CHECK.md`, and once the plan passes writes the test cases
    in `EVIDENCE.md`. Only that agent writes those. If it asks for a change, fix the plan and

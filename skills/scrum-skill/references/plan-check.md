@@ -12,7 +12,10 @@ them. So is a decision in `DECISIONS.md` that the user did not make.
 2. Trace every piece of information that one person gives and another needs. Say on which
    device it is entered, where the planned design physically stores it, on which device it is
    read, and what carries it from one to the other. "A story covers it" is not an answer.
-   If nothing in the plan carries it, the need is not met.
+   If nothing in the plan carries it, the need is not met. Test the carrier from where the
+   person really is when they need it: at home, at work or on the move, on their own
+   connection. An address that opens only on the same Wi-Fi does not reach them, and an
+   assumption that they are on it narrows the request.
    Then read the request sentence by sentence. A decision that leaves any sentence with no
    purpose has narrowed the request instead of meeting it. Name the sentence.
 3. Name every need that no story covers.
@@ -22,7 +25,8 @@ them. So is a decision in `DECISIONS.md` that the user did not make.
    contradict each other.
 4. Name every limit or assumption the user did not set, and what it costs them.
 5. Name every story that no user could use when it is finished, because it is only a layer,
-   a test suite or a document about the others. Say which story it belongs in.
+   a test suite, setup or a document about the others. Calling it a technical task does not
+   change that. Say which story it belongs in.
 6. Write the result to `.scrum/sprints/SPRINT-NN-PLAN-CHECK.md`, with the Sprint's number and
    these headings:
 
@@ -34,8 +38,8 @@ them. So is a decision in `DECISIONS.md` that the user did not make.
    | Person | Where, and on whose device | What they need |
    | --- | --- | --- |
 
-   | Information | Entered on | Stored in | Read on | Carried by |
-   | --- | --- | --- | --- | --- |
+   | Information | Entered on, and where that person is | Stored in | Read on, and where that person is | Carried by | Works from there? |
+   | --- | --- | --- | --- | --- | --- |
 
    Needs the plan misses:
    Criteria that are vague, missing or contradictory:

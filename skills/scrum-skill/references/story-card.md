@@ -41,7 +41,9 @@ This is the most demanding part of the work, and everyone who builds or checks r
    how they arrive, what they enter, what they see, what they wait for, what they do when
    something changes, and what another person does with the result.
 2. Turn each thing a person can do into a story. Cover every need in the request, including
-   the ones planned for later Sprints. Do not leave a later story as a title or one line.
+   the ones planned for later Sprints. Do not leave a later story as a title or one line. Setup, sample data
+   and database work are not cards: they are tasks inside the first story that needs them,
+   and that story's points include them.
 3. Write the acceptance criteria so that two people testing separately would agree on pass or
    fail. Between them, cover what applies:
    - what is entered, its exact format, and which parts are required;
