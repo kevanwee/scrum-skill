@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "The life of one story, from criteria to Done or returned",
+    "locale": "en",
+    "output": "story-life.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 3,
+    "origin": [
+      50,
+      80
+    ],
+    "cellW": 176,
+    "cellH": 72,
+    "gapX": 130,
+    "gapY": 84
+  },
+  "components": [
+    {
+      "id": "card",
+      "type": "database",
+      "icon": "doc",
+      "label": "Story card",
+      "sublabel": "Acceptance criteria",
+      "row": 0,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "cases",
+      "type": "cloud",
+      "icon": "edit",
+      "label": "Test cases",
+      "sublabel": "By the plan checker",
+      "row": 0,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "build",
+      "type": "cloud",
+      "icon": "bot",
+      "label": "Build",
+      "sublabel": "One agent, one story",
+      "row": 0,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "returned",
+      "type": "database",
+      "icon": "sync",
+      "label": "Returned",
+      "sublabel": "No points earned",
+      "row": 1,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "check",
+      "type": "cloud",
+      "icon": "search",
+      "label": "Story check",
+      "sublabel": "By another agent",
+      "row": 1,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "points",
+      "type": "frontend",
+      "icon": "chart",
+      "label": "Burndown",
+      "sublabel": "Points counted",
+      "row": 2,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "done",
+      "type": "external",
+      "icon": "success",
+      "label": "Done",
+      "sublabel": "Meets the DoD",
+      "row": 2,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "icon": "lock",
+      "label": "Records command",
+      "sublabel": "Is proof saved?",
+      "row": 2,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "write",
+      "from": "card",
+      "to": "cases",
+      "label": "Plan passes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "brief",
+      "from": "cases",
+      "to": "build",
+      "label": "In the Sprint",
+      "variant": "emphasis"
+    },
+    {
+      "id": "finish",
+      "from": "build",
+      "to": "check",
+      "label": "Built",
+      "variant": "emphasis"
+    },
+    {
+      "id": "retry",
+      "from": "check",
+      "to": "build",
+      "label": "Fails once",
+      "variant": "dashed"
+    },
+    {
+      "id": "giveup",
+      "from": "check",
+      "to": "returned",
+      "label": "Fails twice",
+      "variant": "dashed"
+    },
+    {
+      "id": "rewrite",
+      "from": "returned",
+      "to": "card",
+      "label": "Split or rewritten",
+      "variant": "dashed"
+    },
+    {
+      "id": "pass",
+      "from": "check",
+      "to": "gate",
+      "label": "Passes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "noproof",
+      "from": "gate",
+      "to": "check",
+      "label": "No proof",
+      "variant": "dashed"
+    },
+    {
+      "id": "accept",
+      "from": "gate",
+      "to": "done",
+      "label": "Proof saved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "count",
+      "from": "done",
+      "to": "points",
+      "label": "At Sprint close",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rerun",
+      "from": "done",
+      "to": "check",
+      "label": "Rerun every close",
+      "variant": "dashed"
+    }
+  ]
+}

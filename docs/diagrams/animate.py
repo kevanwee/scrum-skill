@@ -11,6 +11,10 @@ STEPS = {
         "close inspect finish"
     ),
     "team": "ask assign",
+    "story-life": (
+        "write brief finish retry finish pass accept count rerun "
+        "retry finish giveup rewrite"
+    ),
 }
 
 

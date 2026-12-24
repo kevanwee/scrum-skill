@@ -56,9 +56,17 @@ Each retrospective looks at what failed, came back or caused rework. It then cha
 rules, role profiles, Definition of Done or checks that the next Sprint uses. The next
 retrospective asks whether the change helped.
 
-A story that fails its checks twice is split or goes back to the backlog, so it can't block
-the others. The run stops when the goal is met, after 5 Sprints (you can change this), when
+The run stops when the goal is met, after 5 Sprints (you can change this), when
 a Sprint finishes nothing, or when everything left needs your decision.
+
+## The life of one story
+
+![A story card with acceptance criteria gets test cases from the plan checker once the plan passes. One agent builds it and another checks it. If it fails once, it goes back to Build. If it fails twice, it is returned to the backlog with no points and is split or rewritten. If it passes, the records command looks for saved proof before the story counts as Done, and its points reach the burndown when the Sprint closes. Its test cases are run again at every later close.](assets/story-life.svg)
+
+The test cases come from the acceptance criteria before anything is built, so a builder can't
+shape them to fit the result. A story that fails twice goes back to the backlog, so it can't
+block the others. Later Sprints rerun the test cases of finished stories, and a break reopens
+the story that caused it.
 
 ## Install
 
