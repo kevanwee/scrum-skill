@@ -26,6 +26,7 @@ SINGLE_SPRINT_STORIES = 3
 PRIORITIES = ("high", "medium", "low")
 FEWEST_CRITERIA = 3
 SCREENS = (".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".ejs", ".hbs", ".jinja", ".jinja2")
+IMAGES = (".png", ".jpg", ".jpeg", ".webp")
 NOT_THE_PRODUCT = ("node_modules", "venv", "dist", "build", "coverage")
 
 
@@ -267,6 +268,12 @@ def evidence_rows(evidence):
     return rows
 
 
+def saved_proof(text, root):
+    names = re.findall(r"(?:evidence/)?([\w./-]*\w\.\w+)", text)
+    files = [root / "evidence" / name for name in names]
+    return [file for file in files if file.is_file() and file.stat().st_size]
+
+
 def evidence_gaps(row, root):
     gaps = []
     observed = row.get("Observed result", "")
@@ -274,8 +281,7 @@ def evidence_gaps(row, root):
         gaps.append("no observed result")
     if not row.get("Checked by, at revision"):
         gaps.append("no checker")
-    proofs = re.findall(r"evidence/[\w./-]*\w", row.get("Proof", ""))
-    if not proofs or not all((root / proof).is_file() and (root / proof).stat().st_size for proof in proofs):
+    if not saved_proof(row.get("Proof", ""), root):
         gaps.append("no saved proof")
     return gaps
 
@@ -313,8 +319,8 @@ def result_problem(data, records, root):
     if body is None:
         return (f'no {path}; start an agent with the instruction '
                 f'"Read .scrum/RESULT_CHECK.md and check the result of Sprint {closed}"')
-    shots = re.findall(r"evidence/[\w./-]+\.(?:png|jpe?g|webp)", body)
-    if has_screens(root.resolve().parent) and not any((root / shot).is_file() for shot in shots):
+    shots = [file for file in saved_proof(body, root) if file.suffix.lower() in IMAGES]
+    if has_screens(root.resolve().parent) and not shots:
         return (f"{path} names no saved screenshot, but the result has screens; "
                 "use them with .scrum/browse.py, which needs only an installed Chrome or Edge")
     if not PASSED.search(body) and all(item["status"] == "done" for item in data["backlog"]):

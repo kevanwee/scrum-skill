@@ -23,14 +23,16 @@ before step 5. If you need them to get started, that is your first finding.
    For other work, open the file or run the command. `curl` and calling a function show that
    the server works, not that a person can use it: the coordinator's page may still be blank. Carry one real
    example all the way through: what the first person entered must be there, complete and
-   usable, when the last person needs it. If the result promises something, such as a call
+   usable, when the last person needs it. For each thing entered, name the screen where the
+   person who needs it reads it. If the result promises something, such as a call
    or a message, check that someone has what they need to do it.
 3. **Look at every screen**, after signing in where needed, with `--width 375` and `--width 1280`, or every page of a document.
    Save a screenshot of each and look at it. Judge it against what the user asked for
    in look, length and language.
 4. **Come back later, and be a stranger.** Restart it. Ask what happens next week and next
    month: dates that run out, lists that fill up, settings nobody can change. Then try what
-   someone without permission could see, change or block for others.
+   someone without permission could see, change or block for others. For example, enter a
+   wrong password several times, then see whether the owner can still sign in.
 5. Read the request once more, sentence by sentence, and say for each whether you saw it
    work.
 6. Name the screenshots and output in the Proof column, and write

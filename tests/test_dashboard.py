@@ -334,7 +334,7 @@ class RecordsPageTests(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertIn('names no saved screenshot', result.stdout)
         self.write('evidence/home.png', 'image')
-        result = self.close_first_sprint(SEEN, result_check='| Client | evidence/home.png |\nVerdict: pass\n')
+        result = self.close_first_sprint(SEEN, result_check='| Client | home.png |\nVerdict: pass\n')
         self.assertEqual(0, result.returncode, result.stdout)
 
     def test_pages_of_other_packages_are_not_screens(self):

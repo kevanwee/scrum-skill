@@ -32,5 +32,5 @@ Read the story in `.scrum/PRODUCT_BACKLOG.md`, its rows in `.scrum/EVIDENCE.md`,
    that now checks less, fails the story unless its criterion changed.
 5. Check the change against the working rules and the Definition of Done.
 
-Change only `.scrum/EVIDENCE.md`, `.scrum/evidence/` and the project's tests. Do not fix what you find. Report
+Change only `.scrum/EVIDENCE.md`, `.scrum/evidence/` and the project's tests. Stop the programs you started. Do not fix what you find. Report
 pass or fail, each finding with how to repeat it, and anything you could not run.
