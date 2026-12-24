@@ -192,6 +192,9 @@ commitments and the inspect-and-adapt cycle stay the same. We call this Scrum-in
 
 - Agents checking agents catches many mistakes, but not all. Look at the result yourself.
 - More agents use more of your plan or budget than a single session does.
+- For an unattended run with `claude -p`, set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`.
+  Otherwise Claude Code stops agents that are still working 10 minutes after the main
+  session's last turn.
 - [What was tested, and what was not](EVALUATION.md).
 
 ## Contribute

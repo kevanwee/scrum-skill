@@ -416,6 +416,8 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
           <tr><th scope="row">Legal memo with web research</th><td>16.6 min</td><td>$2.58</td><td>The checker caught a case recorded with the opposite outcome. The memo was far over its two pages, and the check passed it.</td></tr>
           <tr><th scope="row">Clinic booking website, before the last checks</th><td>64 min</td><td>$14.67</td><td>Reported complete with 62 passing tests. The main screen had never loaded in a browser.</td></tr>
           <tr><th scope="row">Clinic booking website, rebuilt with more checks</th><td>About 60 min</td><td>$15.96</td><td>Stopped at a usage limit before Sprint 1 closed. The first real request made the coordinator’s page fail.</td></tr>
+          <tr><th scope="row">The same clinic, with the latest checks, first run</th><td>37 min</td><td>$4.67</td><td>No working site. Claude Code stopped the first builder while it was still working.</td></tr>
+          <tr><th scope="row">The same clinic, with the latest checks, second run</th><td>34 min</td><td>$4.22</td><td>Nothing built. Six plans were rejected, then it stopped to ask a question.</td></tr>
         </tbody>
       </table>
     </div>
@@ -427,12 +429,14 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
           <li>An agent that built nothing uses the whole result at the end of every Sprint.</li>
           <li>Checkers got a small tool that drives an installed browser. With it, both checks found the dead clinic screen. Without it, both had missed it.</li>
           <li>Proof is checked as soon as a story is marked done, not when the Sprint closes.</li>
+          <li>A plan checker must name a design to build. It may no longer hold the plan until the user answers.</li>
         </ul>
       </div>
       <div>
         <h3>What is not proven</h3>
         <ul>
-          <li>The latest checks have unit tests but have not yet been through a live run.</li>
+          <li>No live run with the latest checks has delivered a working website. Neither run finished a story, so the checks on proof were never reached.</li>
+          <li>The change to the plan check was tried on one stuck plan, twice, but not in a full run.</li>
           <li>Codex and ordinary chat hosts have not been tested in live runs. Neither have macOS, screen readers or projects with existing production code.</li>
           <li>Even the better check missed that clients’ phone numbers never reached the coordinator, and that any visitor could lock the coordinator out.</li>
         </ul>

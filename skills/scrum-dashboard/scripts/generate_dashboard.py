@@ -240,7 +240,9 @@ def plan_problems(data, records):
         problems.append(f"no {check}; start an agent with the instruction "
                         f'"Read .scrum/PLAN_CHECK.md and check the plan of Sprint {sprint}"')
     elif not PASSED.search(bodies[check]):
-        problems.append(f'{check} does not say "Verdict: pass"; change the plan and have it checked again')
+        problems.append(f'{check} does not say "Verdict: pass"; change the plan and have it checked again. If it turns on what '
+                        'the user meant, do not stop to ask the user: plan for the reading that serves every person in the '
+                        'request, record it as an assumption and put the question in the Sprint report')
     if not bodies.get("PRODUCT_GOAL.md", "").partition(REQUEST)[2].strip(" :*\n"):
         problems.append(f'"{REQUEST}" is blank in PRODUCT_GOAL.md')
     if not data["backlog"]:
