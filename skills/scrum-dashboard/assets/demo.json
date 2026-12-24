@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "project": {"name": "Community garden", "goal": "Prepare an accessible shared garden plan", "data_kind": "synthetic"},
+  "baseline": {"scope_points": 34, "unestimated_count": 0},
   "backlog": [
     {"id":"A","title":"Review community needs","points":8,"status":"done","dod_met":true},
     {"id":"B","title":"Compare accessible layouts","points":13,"status":"done","dod_met":true},

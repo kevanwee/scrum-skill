@@ -4,12 +4,12 @@ This is review-ready material; no external community posting is implied.
 
 ## Suggested announcement
 
-scrum-skill is an MIT-licensed Scrum coordination skill for Codex and Claude Code.
-It helps create goals, backlog and team profiles, plan small slices, track evidence,
-inspect outcomes and leave a reliable handoff. Humans retain product decisions;
-agent notes do not manufacture Scrum events or legal sign-off.
+scrum-skill is an MIT-licensed agentic loop for Claude Code and Codex. Give it a goal: it
+writes the user stories, assigns them to agents, has other agents check the work, and applies
+what each retrospective finds before the next Sprint. Sprints end when the work is done, not
+on a date. You stay the Product Owner and can read every artefact on one offline page.
 
-Try the invented inventory example and offline Sprint-burndown dashboard, inspect the Mermaid explanations, and contribute
+Try it on a small idea of your own, and contribute
 a reproducible workflow improvement: https://github.com/kevanwee/scrum-skill
 
 Host activation and external dependency availability vary. Package tests are not

@@ -1,6 +1,6 @@
 ---
 name: scrum-dashboard
-description: Generate an offline interactive Scrum project dashboard with sprint burndown, changing scope, velocity and dated timeline from explicit local project records or a labeled synthetic demo.
+description: Generate one offline page showing a Scrum project's burndown, velocity and backlog beside its Definition of Done, Sprint planning, boards, reviews and retrospectives, from local records or a labeled synthetic demo. Use when the user wants to see Sprint progress, a burndown chart or their Scrum artifacts in one place.
 ---
 
 # Scrum dashboard
@@ -21,15 +21,23 @@ closed Sprints and DoD-complete frozen items.
 Preserve historical snapshots independently of current backlog edits, and make additions,
 removals and re-estimation visible. Do not award partial points or compare teams by points.
 
-For a practical standalone HTML dashboard, run the bundled Python 3.10+ helper:
+For a workspace made by `scrum-skill`, build the full page with the bundled Python 3.10+
+helper. It reads `metrics.json` and the Markdown records, writes
+`.scrum/dashboard/index.html`, and names any record it could not find:
+
+```sh
+python <skill-path>/scripts/generate_dashboard.py --records .scrum
+```
+
+Run it again to refresh: it replaces only a page it made. For charts alone:
 
 ```sh
 python <skill-path>/scripts/generate_dashboard.py --demo --output .scrum/dashboard/demo.html
 python <skill-path>/scripts/generate_dashboard.py --input .scrum/dashboard/data.json --output .scrum/dashboard/project.html
 ```
 
-Outputs are created exclusively: choose a new filename to refresh; no silent overwrite.
-The generator reads only the explicit input file. The dashboard has no server, fetch,
+With `--input` or `--demo`, choose a new filename each time; no silent overwrite.
+The generator reads only the input file, or the records folder it is given. The dashboard has no server, fetch,
 CDN, telemetry, third-party libraries or installation requirement. It embeds all supplied
 data, so sharing the HTML shares that data. Do not commit real project exports.
 

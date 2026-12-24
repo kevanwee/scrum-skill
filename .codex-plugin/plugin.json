@@ -1,18 +1,18 @@
 {
   "name": "scrum-skill",
-  "version": "0.5.1",
-  "description": "Project-neutral Scrum coordination, artifacts and adaptable AI teammates.",
+  "version": "0.6.0",
+  "description": "An agentic loop that delivers a goal in Scrum Sprints, with agents that build, check and improve.",
   "license": "MIT",
   "skills": "./skills/",
   "interface": {
     "displayName": "Scrum Skill",
-    "shortDescription": "Plan sprints with AI teammates",
+    "shortDescription": "Deliver goals in agent Sprints",
     "category": "Productivity",
     "websiteURL": "https://github.com/kevanwee/scrum-skill",
-    "longDescription": "A Scrum Guide-faithful orchestration layer for project teams using Codex or Claude Code. Create or resume local Scrum records, refine stories, prepare planning and reviews, coordinate specialist guidance, verify evidence and leave handoffs. Includes an offline Sprint-based project burndown dashboard with scope changes, velocity, progress and dated timelines. Human accountabilities, agreement and release decisions remain explicit. No MCP server, hooks, telemetry, automatic deployment or upstream skill/library source is bundled. Native installed host activation and manual accessibility testing remain follow-ups.",
+    "longDescription": "Give a goal and the skill splits it into user stories, assigns them to agents, has different agents check the work, then reviews, applies what the retrospective found and starts the next Sprint until the goal is met. Sprints end when their work is finished, not on a date. All Scrum artefacts, including the Definition of Done, planning, reviews, retrospectives and burndown, appear on one offline page. You stay the Product Owner: pushing, deploying, messaging and spending still need your permission. No MCP server, hooks or telemetry.",
     "developerName": "Kevan Wee",
     "capabilities": [
-      "Scrum planning",
+      "Agentic Sprint loop",
       "Backlog refinement",
       "Evidence and handoffs",
       "Sprint dashboard"
@@ -23,9 +23,9 @@
       "./assets/dashboard-demo.png"
     ],
     "defaultPrompt": [
-      "Set up Scrum records and propose a first usable Sprint for this project.",
-      "Resume from the latest handoff and reconcile project evidence.",
-      "Create an offline dashboard from explicit Sprint snapshots."
+      "Take this idea to a finished, tested result in Sprints.",
+      "Resume the Scrum project and carry on to the goal.",
+      "Show me the burndown and every Scrum record on one page."
     ]
   },
   "author": {

@@ -16,8 +16,11 @@ python scripts/validate_package.py
 python -m unittest discover -s tests -v
 ```
 
-For Mermaid changes, extract README fences and render with the pinned development
-CLI; retain evidence, not screenshots or node_modules in commits. A metadata validator
+The README diagrams come from `docs/diagrams/*.json`. After a change, run archify's
+`finalize architecture` on the file, export the light and dark SVGs, then add the moving dot to each
+with `python docs/diagrams/animate.py <exported.svg> assets/<name>.svg` (`<name>-dark.svg` for the dark
+one) and look at them. The README shows the one that matches the reader's theme. The order of the
+steps is in that script. The dot is off for readers who ask for reduced motion. A metadata validator
 cannot prove runtime invocation or Scrum facilitation behavior. State evaluation scope.
 
 Scrum Master or QA reviews/merges after required checks. Human/project acceptance and

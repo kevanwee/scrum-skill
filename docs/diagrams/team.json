@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "The team is picked from what the goal contains",
+    "locale": "en",
+    "output": "team.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 3,
+    "origin": [
+      50,
+      80
+    ],
+    "cellW": 176,
+    "cellH": 72,
+    "gapX": 110,
+    "gapY": 64
+  },
+  "components": [
+    {
+      "id": "goal",
+      "type": "external",
+      "icon": "person",
+      "label": "Your goal",
+      "sublabel": "What it contains",
+      "row": 0,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "main",
+      "type": "backend",
+      "icon": "brain",
+      "label": "Main session",
+      "sublabel": "Picks the team",
+      "row": 0,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "brief",
+      "type": "cloud",
+      "icon": "bot",
+      "label": "Builder",
+      "sublabel": "Story, rules, profile",
+      "row": 0,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "engineering",
+      "type": "frontend",
+      "icon": "tool",
+      "label": "Engineering",
+      "sublabel": "Any software",
+      "row": 1,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "qa",
+      "type": "frontend",
+      "icon": "search",
+      "label": "QA",
+      "sublabel": "Software, documents",
+      "row": 1,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "design",
+      "type": "frontend",
+      "icon": "edit",
+      "label": "Design",
+      "sublabel": "Anything on screen",
+      "row": 1,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "security",
+      "type": "frontend",
+      "icon": "lock",
+      "label": "Security",
+      "sublabel": "Sign-in, personal data",
+      "row": 2,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "ai",
+      "type": "frontend",
+      "icon": "brain",
+      "label": "AI and data",
+      "sublabel": "A model inside",
+      "row": 2,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "operations",
+      "type": "frontend",
+      "icon": "sync",
+      "label": "Operations",
+      "sublabel": "Hosting, backups",
+      "row": 2,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "domain-reviewer",
+      "type": "frontend",
+      "icon": "eye",
+      "label": "Domain review",
+      "sublabel": "Research, documents",
+      "row": 3,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "legal-counsel",
+      "type": "frontend",
+      "icon": "doc",
+      "label": "Legal counsel",
+      "sublabel": "Legal documents",
+      "row": 3,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "privacy-counsel",
+      "type": "frontend",
+      "icon": "person",
+      "label": "Privacy counsel",
+      "sublabel": "PDPA, GDPR",
+      "row": 3,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Nine role profiles: the main session picks the ones the goal needs",
+      "wraps": [
+        "engineering",
+        "qa",
+        "design",
+        "security",
+        "ai",
+        "operations",
+        "domain-reviewer",
+        "legal-counsel",
+        "privacy-counsel"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ask",
+      "from": "goal",
+      "to": "main",
+      "label": "Goal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "assign",
+      "from": "main",
+      "to": "brief",
+      "label": "Story, role",
+      "variant": "emphasis"
+    }
+  ]
+}

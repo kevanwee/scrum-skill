@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "scrum-skill is the layer between your goal and the agents",
+    "locale": "en",
+    "output": "orchestration.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 4,
+    "origin": [
+      50,
+      80
+    ],
+    "cellW": 176,
+    "cellH": 72,
+    "gapX": 84,
+    "gapY": 110
+  },
+  "components": [
+    {
+      "id": "you",
+      "type": "external",
+      "icon": "person",
+      "label": "You",
+      "sublabel": "Product Owner",
+      "row": 0,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "skill",
+      "type": "frontend",
+      "icon": "bookmark",
+      "label": "scrum-skill",
+      "sublabel": "Loop, briefs, roles",
+      "row": 1,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "main",
+      "type": "backend",
+      "icon": "brain",
+      "label": "Main session",
+      "sublabel": "Scrum Master",
+      "row": 1,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "dash",
+      "type": "frontend",
+      "icon": "chart",
+      "label": "scrum-dashboard",
+      "sublabel": "Gates, records page",
+      "row": 1,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "records",
+      "type": "database",
+      "icon": "doc",
+      "label": ".scrum/ records",
+      "sublabel": "Stories, proof, DoD",
+      "row": 1,
+      "col": 3,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "cloud",
+      "icon": "search",
+      "label": "Plan checker",
+      "sublabel": "PLAN_CHECK.md",
+      "row": 2,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "build",
+      "type": "cloud",
+      "icon": "bot",
+      "label": "Builders",
+      "sublabel": "WORKING_RULES.md",
+      "row": 2,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "story",
+      "type": "cloud",
+      "icon": "search",
+      "label": "Story checker",
+      "sublabel": "STORY_CHECK.md",
+      "row": 2,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "result",
+      "type": "cloud",
+      "icon": "eye",
+      "label": "Result checker",
+      "sublabel": "RESULT_CHECK.md",
+      "row": 2,
+      "col": 3,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "model",
+      "type": "security",
+      "icon": "brain",
+      "label": "Model",
+      "sublabel": "Claude or GPT",
+      "row": 3,
+      "col": 0,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "security",
+      "icon": "sync",
+      "label": "Agent loop",
+      "sublabel": "Starts each agent",
+      "row": 3,
+      "col": 1,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "security",
+      "icon": "tool",
+      "label": "Tools",
+      "sublabel": "Files, shell, browser",
+      "row": 3,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "perm",
+      "type": "security",
+      "icon": "lock",
+      "label": "Permissions",
+      "sublabel": "Yours to grant",
+      "row": 3,
+      "col": 3,
+      "size": [
+        176,
+        72
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Orchestration layer: scrum-skill",
+      "wraps": [
+        "skill",
+        "main",
+        "dash",
+        "records"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Agents it starts, each with its own brief",
+      "wraps": [
+        "plan",
+        "build",
+        "story",
+        "result"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Host: Claude Code or Codex runs all of it",
+      "wraps": [
+        "model",
+        "loop",
+        "tools",
+        "perm"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "goal",
+      "from": "you",
+      "to": "main",
+      "label": "Goal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "guide",
+      "from": "skill",
+      "to": "main",
+      "label": "Steps",
+      "variant": "emphasis"
+    },
+    {
+      "id": "checkplan",
+      "from": "main",
+      "to": "plan",
+      "label": "1. Plan"
+    },
+    {
+      "id": "brief",
+      "from": "main",
+      "to": "build",
+      "label": "2. Story",
+      "variant": "emphasis"
+    },
+    {
+      "id": "verify",
+      "from": "main",
+      "to": "story",
+      "label": "3. Built"
+    },
+    {
+      "id": "whole",
+      "from": "main",
+      "to": "result",
+      "label": "4. Whole result"
+    },
+    {
+      "id": "gate",
+      "from": "main",
+      "to": "dash",
+      "label": "Ready?",
+      "variant": "emphasis"
+    },
+    {
+      "id": "read",
+      "from": "dash",
+      "to": "records",
+      "label": "Reads",
+      "variant": "emphasis"
+    },
+    {
+      "id": "run",
+      "from": "loop",
+      "to": "build",
+      "label": "Runs"
+    },
+    {
+      "id": "progress",
+      "from": "records",
+      "to": "you",
+      "label": "Progress and proof",
+      "fromSide": "top",
+      "toSide": "right"
+    }
+  ]
+}

@@ -1,290 +1,205 @@
-# scrum-skill - Scrum coordination for Codex and Claude Code
+# scrum-skill: an agentic loop that works in Sprints
 
 [![Package checks](https://github.com/kevanwee/scrum-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/kevanwee/scrum-skill/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/github/license/kevanwee/scrum-skill)](LICENSE)
-[![Version](https://img.shields.io/github/v/tag/kevanwee/scrum-skill)](https://github.com/kevanwee/scrum-skill/tags)
 
+Give Claude Code or Codex a goal. The skill splits it into user stories, hands them to
+agents, has different agents check the work, then reviews, improves how it works and starts
+the next Sprint. It carries on until the goal is met. Sprints end when their work is
+finished, so nothing waits for a date.
 
-> An experiment in applying Scrum principles with AI teammates. A human remains accountable for product decisions.
+You stay the Product Owner. You can read every Scrum artefact, from the Definition of Done
+to the burndown chart, on one page.
 
-A project-neutral skill for **Codex and Claude Code**. Invoke it to create or resume a Scrum workspace, refine a backlog, plan and deliver a bounded slice, inspect outcomes, improve the process and leave a reliable handoff.
+## Who does what
 
-The human Product Owner can work in any domain. Engineering, QA, design, security and domain reviewers are selected for the project. Legal counsel, specific models, frontend packages and vendor plugins are **optional**, not built-in requirements.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/orchestration-dark.svg">
+  <img src="assets/orchestration.svg" alt="Three layers. You, the Product Owner, give a goal to the orchestration layer: scrum-skill gives the main session its steps, scrum-dashboard checks the records before work may go on, and the .scrum records hold the stories and proof you can read. The main session starts four kinds of agent, each with its own brief: a plan checker, builders, a story checker and a result checker. Underneath, Claude Code or Codex supplies the model, agent loop, tools and permissions.">
+</picture>
 
-Version **0.5.1** · MIT · Two skills: [`scrum-skill`](skills/scrum-skill/SKILL.md) and [`scrum-dashboard`](skills/scrum-dashboard/SKILL.md). No bundled MCP server, lifecycle hook, telemetry or automatic cross-project synchronization. The optional workspace helper uses Python 3.10+ and the standard library.
+scrum-skill is an orchestration layer. Claude Code or Codex still supplies the model, runs the
+agents and asks for your permission. The skill decides what happens on top of that: which
+agent starts next, what it is told, and what must be on record before work goes on.
 
-## See what it creates
+| Part | What it does |
+| --- | --- |
+| `scrum-skill` | Turns your goal into story cards and runs the Sprints |
+| `scrum-dashboard` | Checks the records for gaps and makes the page you read |
+| Plan checker | Compares the plan with your words before anything is built |
+| Builders | Build one story each, with the role profiles it needs |
+| Story checker | Uses a finished story it did not build, and saves proof |
+| Result checker | Uses the whole result from a clean copy at the end of each Sprint |
 
-![Goal and generated Scrum workspace overview](assets/social-preview.png)
+The main session acts as Scrum Master. It plans, starts agents and keeps the records, but does
+not build the stories itself. The agents are one team of Developers and follow the
+same [working rules](skills/scrum-skill/references/working-rules.md), so that separate
+agents don't drift: settle the problem first, keep the work small and self-explanatory, fix
+causes rather than symptoms, and count nothing as done until its checks pass.
 
-[Run the inventory example](examples/inventory/README.md) to see real scaffold output.
-The image summarizes that helper output; it is not a native-host execution screenshot.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/team-dark.svg">
+  <img src="assets/team.svg" alt="The main session reads what your goal contains, picks from nine role profiles and gives each builder a story and its role. The profiles are engineering, QA, design, security, AI and data, operations, domain review, legal counsel and privacy counsel.">
+</picture>
 
-[Release and marketplace submission guide](docs/DISTRIBUTION.md) explains the plugin,
-standalone skills and directory routes.
+The nine [role profiles](skills/scrum-skill/assets/profiles) come with the skill. A website with
+sign-in, for example, gets engineering, QA, design and security.
 
-## Start here
+Before anything is built, an agent that will not build it compares the plan with your exact
+words and looks for ways it could be followed and still let you down. Building starts only
+when that check is on record.
 
-Choose **one** installation route to avoid duplicate skill names.
+No story counts as done until a different agent has used it and saved a screenshot or output
+that shows it working. At the end of each Sprint, an agent that built nothing starts the whole
+result from a clean copy and uses it as each person in your request would. Whatever doesn't
+work becomes a story for the next Sprint.
 
-### Codex plugin
+## How the loop improves itself
 
-```sh
-codex plugin marketplace add kevanwee/scrum-skill --ref v0.5.1
-codex plugin add scrum-skill@scrum-skills
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/sprint-loop-dark.svg">
+  <img src="assets/sprint-loop.svg" alt="Story cards go from the backlog to Sprint Planning, then to a plan check by another agent. The records command sends gaps back to planning and otherwise lets the build start. Each finished story is used by another agent, which saves proof; a failed story goes back to Build. When all stories are settled, the whole result is checked from a clean copy, then reviewed. New and returned stories go to the backlog, and the retrospective makes one to three changes to how the team works for the next Sprint. The run ends when the goal is met or a limit is reached.">
+</picture>
 
-Reload/start a session if needed, then invoke:
+Each retrospective looks at what failed, came back or caused rework. It then changes the
+rules, role profiles, Definition of Done or checks that the next Sprint uses. The next
+retrospective asks whether the change helped.
 
-```text
-$scrum-skill Set up Scrum for this project. I am the Product Owner.
-Our goal is a small inventory app. Use engineering, QA and design agents
-where available. Create the artifacts and propose the first usable slice.
-```
+The run stops when the goal is met, after 5 Sprints (you can change this), when
+a Sprint finishes nothing, or when everything left needs your decision.
 
-The repo catalog is a distribution source, not an official OpenAI directory listing. Host/plugin availability varies by surface. See [official package/catalog guidance](https://developers.openai.com/plugins/build/plugins).
+## The life of one story
 
-### Claude Code plugin
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/story-life-dark.svg">
+  <img src="assets/story-life.svg" alt="A story card with acceptance criteria gets test cases from the plan checker once the plan passes. One agent builds it and another checks it. If it fails once, it goes back to Build. If it fails twice, it is returned to the backlog with no points and is split or rewritten. If it passes, the records command looks for saved proof before the story counts as Done, and its points reach the burndown when the Sprint closes. Its test cases are run again at every later close.">
+</picture>
+
+The test cases come from the acceptance criteria before anything is built, so a builder can't
+shape them to fit the result. A story that fails twice goes back to the backlog, so it can't
+block the others. Later Sprints rerun the test cases of finished stories, and a break reopens
+the story that caused it.
+
+## Install
+
+Choose one route, so that you don't end up with two copies of the skill.
+
+**Claude Code**
 
 ```sh
 claude plugin marketplace add kevanwee/scrum-skill
 claude plugin install scrum-skill@scrum-skills
 ```
 
-Reload/start a session if needed. Plugin skills use a namespace:
+**Codex**
 
-```text
-/scrum-skill:scrum-skill Set up Scrum for this project and propose a first Sprint.
+```sh
+codex plugin marketplace add kevanwee/scrum-skill
+codex plugin add scrum-skill@scrum-skills
 ```
 
-For local development after cloning, `claude --plugin-dir /path/to/scrum-skill` loads the plugin for that session. See [Claude plugin guidance](https://code.claude.com/docs/en/plugins) for supported surfaces, scopes and trust settings.
+**Skill folders only:** copy `skills/scrum-skill/` and `skills/scrum-dashboard/` into your
+project's `.claude/skills/` or `.agents/skills/`.
 
-### Direct skill folder
+You need Python 3.10 or later for the helper scripts. There is nothing else to install.
+Checking a website also needs Chrome, Edge or Chromium on the computer.
+Start a new session afterwards.
 
-Install just `skills/scrum-skill/` if you do not need a plugin catalog. For Codex, ask `$skill-installer` to install that path from this repository at `v0.5.1`, or copy it into your project's `.agents/skills/scrum-skill/`. For Claude Code, copy it into `.claude/skills/scrum-skill/` and invoke `/scrum-skill`. Preserve its scripts, references and assets. Do not overwrite an existing installation without reviewing the change.
+## Use it
 
-Skills-only installation does not register a plugin, hooks or an agent runtime. See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills). This repo publishes compatible metadata; it does not install anything into your account automatically.
-
-## What you can ask
-
-Use explicit modes or a role-specific request; a bare call opens a guided wizard.
+Describe what you want in plain words:
 
 ```text
-$scrum-skill wizard
-$scrum-skill setup --goal "Staff can inspect stock changes" --roles engineering,qa,design
-$scrum-skill resume
+Use scrum to build a website for our neighbourhood tool library, from idea to finished.
+Use scrum to finish this feature. Stop after two Sprints so I can look.
+Resume the scrum project and carry on.
+```
+
+Or name a mode, with `/scrum-skill:scrum-skill` in the Claude Code plugin and `$scrum-skill`
+in Codex:
+
+```text
+$scrum-skill run --goal "Staff can inspect stock changes" --max-sprints 3
 $scrum-skill plan
-$scrum-skill deliver --target US-7
-$scrum-skill role design plan --target apps/web
-$scrum-skill role legal-counsel review --target docs/architecture
 $scrum-skill role qa review --target .github/workflows/ci.yml
 ```
 
-[Invocation guide](skills/scrum-skill/references/invocation.md) explains modes, role aliases,
-the guided wizard and the optional intent resolver. These argument routes use one
-canonical skill; they do not register separate workers or automatically run tools.
-Natural-language requests continue to work:
+The [invocation guide](skills/scrum-skill/references/invocation.md) lists every mode and role.
 
-```text
-$scrum-skill Resume from the project's latest handoff and reconcile the actual state.
-$scrum-skill Refine these stories, identify evidence gaps and plan the next Sprint.
-$scrum-skill Plan and start the next authorized slice; coordinate specialists and verify it.
-$scrum-skill Prepare a Sprint Review using actual results and separate unfinished work.
-$scrum-skill Run a retrospective and propose a few measurable improvements.
-```
+### What it suits
 
-Use `/scrum-skill:scrum-skill` for the plugin version in Claude Code. Setup/planning creates artifacts; it does not by itself authorize implementation, pushes, deployment or messages. If your host cannot delegate, the coordinator works sequentially and records that mode.
+- **Software, from idea to working result.** This is the main use. Claude Code and Codex can
+  start agents, run the tests and open what they built.
+- **Documents and research.** Stories become things the reader needs, and test cases become
+  questions to answer and sources to confirm. Legal and other professional work still needs
+  a qualified person to review it.
+- **Ordinary chats.** Without agents the same steps run one after another, and the records
+  say that nobody independent checked the work.
+- **Not for one-step tasks.** Scrum adds little there, and the skill will say so.
 
-## Project dashboard and estimation
+A run may edit files and run checks inside your project. It still asks before it pushes,
+deploys, sends messages, spends money or deletes your work.
 
-The plugin includes an offline dashboard skill. Direct folder installations must also
-copy `skills/scrum-dashboard/` into the host's skill directory to use it.
+## What you can read
 
-```text
-$scrum-skill dashboard
-$scrum-dashboard Generate a local dashboard from .scrum/metrics.json.
-```
+Everything is in a `.scrum/` folder in your project, which Git ignores by default. Open
+`.scrum/dashboard/index.html` for the single page, or start from `.scrum/README.md`.
 
-Claude plugin: `/scrum-skill:scrum-dashboard`. The dashboard shows **project burndown
-by Sprint**, completed Sprint velocity, changing backlog scope, progress and a dated
-Gantt timeline. It has no daily chart or separate burnup. Missing dates, estimates and
-history remain visible; agent speed does not invent a two-week calendar.
+| Artefact | What it tells you |
+| --- | --- |
+| Product Goal and Product Backlog | What you are aiming for, and a card for each user story: title, priority and points, the story, then its acceptance criteria. The whole first backlog is written before Sprint 1 |
+| Definition of Done | What must be true before any story counts as finished |
+| Sprint Planning | The Sprint Goal, the stories chosen and the changes carried over from the last retrospective |
+| Sprint board | Who is doing what, and which stories are to do, being built, being checked, done or returned |
+| Test cases and evidence | How each acceptance criterion was tested, by whom and with what result, with a screenshot or saved output |
+| Sprint Review | What works now, what came back and what changed in the backlog |
+| Result check | What happened when an agent that built nothing used the whole result |
+| Sprint Retrospective | What went well, what didn't and what was changed because of it |
+| Burndown and velocity | Points left after each Sprint, and points finished in it |
 
-[Dashboard schema and commands](skills/scrum-dashboard/references/schema.md) explain
-how to supply snapshots. New workspaces start with an empty `metrics.json`; the helper
-does not infer history from Markdown. Generate a labeled synthetic demo with:
+![Example records page with an invented project: burndown, velocity and backlog](assets/dashboard-demo.png)
+
+The page works offline. It contains all the records it shows, so sharing the file shares
+them. Agents' estimates and events are labelled as theirs; the skill never records a person
+as attending or approving something unless they did.
+
+To see the page with invented data:
 
 ```sh
 python skills/scrum-dashboard/scripts/generate_dashboard.py --demo --output demo.html
 ```
 
-[Preview the synthetic dashboard](assets/dashboard-demo.png).
+## Roles
 
-Open the resulting HTML locally. It needs no server or external libraries and embeds
-all input data, so sharing it shares that data.
+The skill picks the specialists a goal needs: engineering, QA, design, security, AI,
+operations, domain review, and optional legal and privacy counsel. Each has a
+[short profile](skills/scrum-skill/references/roles.md) that you can edit in
+`.scrum/roles/`. Anything with a screen gets a designer, who writes a short design brief
+before the first screen is built and checks the screens afterwards. The profiles work as they
+are. Some can also use [other skills or libraries](skills/scrum-skill/references/first-run-imports.md)
+if you choose to add them.
 
-Stories now have explicit point/estimate-state fields and an estimate decision ledger.
-[Estimation and Planning Poker](skills/scrum-skill/references/estimation.md) cover actual
-participants, private votes, discussion and agreement, provisional agent estimates,
-capacity, unfinished work and frozen historical velocity. Points and Planning Poker
-are supporting practices, not mandatory Scrum rules.
+## How this differs from the Scrum Guide
 
-[Project lifecycle guide](skills/scrum-skill/references/project-lifecycle.md) connects
-discovery, refinement, delivery, reviews, releases and operational handover.
-[Workflow review](docs/WORKFLOW_REVIEW.md) records coverage and remaining limits.
+The Scrum Guide gives Sprints a fixed length and holds events between people. Here a Sprint
+ends when its stories are done or returned, and agents run the events. The goals, artefacts,
+commitments and the inspect-and-adapt cycle stay the same. We call this Scrum-informed; see
+[sources](SOURCES.md).
 
-## Scrum at a glance
+## Limits
 
-Scrum uses transparency, inspection and adaptation to work toward a Product Goal. These diagrams summarize the framework; [source attribution and packaging references](SOURCES.md) distinguish Scrum rules from this package's AI/project conventions. Using only selected practices is **Scrum-informed**, not a claim of full Scrum implementation or certification.
+- Agents checking agents catches many mistakes, but not all. Look at the result yourself.
+- More agents use more of your plan or budget than a single session does.
+- [What was tested, and what was not](EVALUATION.md).
 
-```mermaid
-flowchart TB
-  Goal["Product Goal"] --> PB["Ordered Product Backlog"]
-  PB --> Plan["Sprint Planning: why, what, how"]
-  Plan --> SB["Sprint Goal and Sprint Backlog"]
-  SB --> Work["Developers build, verify and adapt"]
-  Daily["Daily Scrum: inspect Goal progress"] --> Work
-  Work --> Quality{"Meets shared Definition of Done?"}
-  Quality -->|Yes| Inc["Usable integrated Increment"]
-  Quality -->|No| Active{"Sprint still active?"}
-  Active -->|Yes: adapt and continue| Work
-  Active -->|No: unfinished at Sprint end| PB
-  Inc --> Review["Sprint Review: inspect product and adapt backlog"]
-  Review --> PB
-  Review --> Retro["Retrospective: improve quality and effectiveness"]
-  Retro --> Plan
-  Inc -.->|When release policy permits| Delivery["Delivery; Review is not a release gate"]
-```
-
-One active Sprint, fixed length of one month or less. The team chooses a useful cadence; two weeks is a starting convention. The Developers own their plan and estimates. A timebox ending does not turn unfinished work into a Done Increment.
-
-## Who does what?
-
-```mermaid
-flowchart LR
-  subgraph Team["One Scrum Team — no sub-teams or internal hierarchy"]
-    direction LR
-    PO["One Product Owner<br/>Value, Product Goal and backlog order"]
-    Dev["Developers<br/>Decide who, when and how<br/>Engineering, QA, design and other skills"]
-    SM["One Scrum Master<br/>Scrum practice and team effectiveness"]
-    PO <-->|"Goal, priorities and tradeoffs / feasibility and feedback"| Dev
-    SM ---|"Coach self-management; help remove impediments"| Dev
-    SM ---|"Support goals, backlog and stakeholder collaboration"| PO
-  end
-```
-
-The Product Owner is one person; the Scrum Master serves the whole team. Developers own their plan, estimates and implementation choices. Layout and connecting lines express collaboration, not reporting authority. AI workers assist these accountabilities; a generated profile is not a human appointment, stakeholder participation or regulated professional sign-off. This package deliberately keeps a human accountable for product decisions.
-
-### Predefined behavior guides
-
-Legal Counsel reviews platform/design choices, flags legal risk and advises on defensible options and safeguards. Privacy counsel focuses on applicable data-handling requirements. Their output guides product/design decisions; source-backed human judgment remains necessary.
-
-Identify the Product Owner and Scrum Master from actual instructions or project records. Skill invocation does not appoint anyone. If either is unknown, record it as unresolved and call the current setup Scrum-informed. The optional helper accepts `--product-owner` and `--scrum-master` for identities already supplied; neither proves appointment, participation or full Scrum implementation.
-
-Read [accountability guides](skills/scrum-skill/references/accountabilities.md) for Product Owner, Scrum Master and Developers behavior and decision boundaries. [Role selection](skills/scrum-skill/references/roles.md) links presets for engineering, QA, UI/UX, security, optional Legal Counsel and PDPA/GDPR Counsel, AI/data, operations and domain review. Each preset describes its contribution, working approach, evidence and boundaries. Specialisms share one Definition of Done and collaborate throughout delivery.
-
-Setup copies selected presets into `.scrum/roles/`; unknown role names use the adaptable template. Existing profiles are preserved. These are portable instructions, not automatically registered agents. For example: `--specialists engineering,qa,design,security`; ask a delegated worker to read its profile, the shared DoD and its bounded task when delegation is authorized.
-
-### External skills and libraries
-
-On a clean run, the [first-run setup](skills/scrum-skill/references/first-run-imports.md) identifies the selected team's required imports, presents concrete commands and scope, and verifies availability after installation. Legal roles select LQ bundles; web design selects taste/minimalist/redesign, Impeccable and applicable GSAP/Lenis libraries. Full LQ catalog import is an explicit option. Required missing tools keep the affected workflow unready until imported or an explicit fallback is chosen.
-
-scrum-skill contains original instructions, profiles and a workspace helper. It does not vendor LQ, taste-skill, Impeccable, GSAP or Lenis source, install those dependencies, or register specialist agents. The [routing protocol](skills/scrum-skill/references/dependency-routing.md) requires resolving actual host availability, loading the selected skill and recording what ran or was unavailable. Source links alone are not executable integration. GSAP and Lenis are application libraries, not agent skills.
-
-## Artifacts and commitments
-
-
-```mermaid
-flowchart TB
-  PB["Product Backlog: ordered work and refinement"] --> PG["Commitment: Product Goal"]
-  SB["Sprint Backlog: selected work and adaptable plan"] --> SG["Commitment: Sprint Goal"]
-  INC["Increment: usable integrated outcome"] --> DOD["Commitment: Definition of Done"]
-  AC["Supporting practice: item acceptance criteria<br/>Not a formal Scrum artifact"] -.->|Behavior to verify| INC
-  Evidence["Supporting practice: revision-specific evidence<br/>Not a formal Scrum artifact"] -.->|Quality to demonstrate| DOD
-```
-
-Acceptance criteria describe each item's behavior. The Definition of Done describes shared product quality. Acceptance criteria and evidence maps are supporting practices, not additional formal Scrum artifacts. CI, architecture, accessibility, security/privacy and domain review are chosen for the actual project. Local tests, mocks and coverage do not establish every integration or human decision.
-
-## Events are different conversations
-
-| Event | Inspect/adapt | Record actual participation or label preparation |
-| --- | --- | --- |
-| Sprint Planning | Why this Sprint matters, what is feasible, how to deliver | Goal, selected items, capacity/uncertainty and plan |
-| Daily Scrum | Progress toward the Goal and the Developers' next plan | Evidence, plan changes and impediments |
-| Sprint Review | Product outcome, real stakeholder feedback and backlog order | Done results; unfinished work listed separately |
-| Retrospective | Collaboration, tools, quality and assumptions | Owned improvements with observable success measures |
-
-Review is not merely a demo; retrospective is not product acceptance. Async agent notes help prepare events but do not prove a human ceremony occurred. Never fabricate attendance, velocity, passed tests or approval.
-
-## What one invocation sets up
-
-```mermaid
-flowchart TB
-  Invoke["Invoke skill with project outcome"] --> Inspect["Inspect instructions, repo and existing state"]
-  Inspect --> Existing{"Existing Scrum records?"}
-  Existing -->|Yes| Resume["Resume and reconcile; preserve decisions"]
-  Existing -->|No| Init["Create adaptable local workspace"]
-  Resume --> Refine["Refine Goal, team, quality and first slice"]
-  Init --> Refine
-  Refine --> Scope{"Delivery requested and authorized?"}
-  Scope -->|No| Artifacts["Reviewable plan and open questions"]
-  Scope -->|Yes| Deliver["Bounded build, verification and integration"]
-  Artifacts --> Handoff["Evidence-linked handoff and next action"]
-  Deliver --> Handoff
-```
-
-The optional helper creates these records, all initially **proposed/preparatory**:
-
-```text
-project/
-  AGENTS.md                 Preserved; a small marked resume pointer is appended
-  CLAUDE.md                 Preserved; the same pointer is appended
-  .gitignore                Preserved; .scrum/ ignored by default
-  .scrum/
-    workspace.json          Skill version and project configuration
-    TEAM.md, roles/         Adaptable specialist profiles
-    ACCOUNTABILITIES.md     Product Owner, Scrum Master and Developers behavior
-    PRODUCT_GOAL.md, PRODUCT_BACKLOG.md, DEFINITION_OF_DONE.md
-    DECISIONS.md, IMPEDIMENTS.md, EVIDENCE.md
-    sprints/                Forecast, planning, review and retrospective
-    handoffs/INITIAL.md, handoffs/LATEST.md
-    MASTER_PROMPT.md         Fresh-session resume instructions
-```
-
-For a manual setup preview from a clone:
-
-```sh
-python skills/scrum-skill/scripts/init_workspace.py --root /path/to/project --name inventory --goal "Staff can track stock changes" --specialists engineering,qa,design --dry-run
-```
-
-Run without `--dry-run` only when you intend setup. Use `--specialists none` for a sequential generalist. Existing records are not overwritten; malformed pointer blocks, conflicting project identity and path escapes fail before writes. Choose an explicit `--start-date YYYY-MM-DD` in the project's timezone when dates matter. The helper does not run tests, create a Git repo, push, spawn agents or deploy; the skill guides authorized work afterward.
-
-## Improve it from real projects
-
-```mermaid
-flowchart TB
-  Observe["Observed project friction"] --> Sanitize["Generalize; keep private facts local"]
-  Sanitize --> Repro["Invented minimal reproduction"]
-  Repro --> Change["Narrow skill or template change"]
-  Change --> Review["Scrum Master or QA review"]
-  Review --> Check["Behavior and package checks"]
-  Check --> Version["Versioned release"]
-  Version --> Adopt["Consumer reviews migration; no silent sync"]
-```
-
-Keep one canonical skill under `skills/scrum-skill`. Both host manifests and catalogs point to it; there are no generated copies to drift. A project's domain safeguard or tool choice becomes an optional profile, not a universal rule. See [maintenance guidance](skills/scrum-skill/references/maintenance.md) and [contributing](CONTRIBUTING.md).
-
-## Validation and limits
+## Contribute
 
 ```sh
 python scripts/validate_package.py
 python -m unittest discover -s tests -v
-claude plugin validate .claude-plugin/plugin.json
-claude plugin validate .claude-plugin/marketplace.json
 ```
 
-Package tests check manifest paths/versions, references and helper behavior. They do not certify facilitation quality or claim a live installed session on every host. The [evaluation record](EVALUATION.md) describes what was actually exercised. Mermaid README sources are rendered during authoring to catch syntax/layout failures. No supplied PDFs or project-specific backlog content is part of this repo.
+See [contributing](CONTRIBUTING.md). The diagrams are made with
+[archify](https://github.com/tt-a1i/archify) from the files in `docs/diagrams/`.
 
-## Credits and contributions
-
-Created by **Kevan Wee and contributors**, licensed under MIT. See [contributing](CONTRIBUTING.md) and [help-wanted issues](https://github.com/kevanwee/scrum-skill/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22).
+Created by Kevan Wee and contributors. MIT licence.

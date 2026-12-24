@@ -7,11 +7,11 @@
     {
       "name": "scrum-skill",
       "source": "./",
-      "description": "Project-neutral Scrum coordination, artifacts and adaptable AI teammates.",
+      "description": "An agentic loop that delivers a goal in Scrum Sprints, with agents that build, check and improve.",
       "strict": true
     }
   ],
   "metadata": {
-    "description": "Project-neutral Scrum skills for human-led AI teams."
+    "description": "An agentic loop using Scrum, and one page to read its records."
   }
 }

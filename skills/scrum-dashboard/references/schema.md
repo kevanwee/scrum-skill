@@ -4,6 +4,8 @@ JSON contains `schema_version: 1`, `project`, `backlog`, and ordered `sprints`.
 The generator validates types, IDs, finite nonnegative estimates and ISO dates.
 
 - `project`: `name`, `goal`, `data_kind` (`project` or `synthetic`).
+- Optional `baseline`: `scope_points` and `unestimated_count` before Sprint 1. It gives the
+  burndown its starting point, and Sprint 1 `scope_changes` must reconcile with it.
 - `backlog`: current items with unique `id`, `title`, `points` (number or null),
   `status` (`backlog`, `in_progress`, `done`) and boolean `dod_met`. Done requires DoD.
 - `sprints`: unique `id`, `label`, `state` (`planned`, `active`, `completed`);
@@ -31,7 +33,7 @@ Remaining known points equals snapshot scope minus completed; it can rise when s
 is added. Removing an item does not imply completing it. Keep completed work in cumulative
 scope if using a cumulative completion metric. Split/new estimates need recorded decisions.
 
-Use Developers' actual agreed estimates. If using planning poker, prepare criteria and
+Use Developers' actual agreed estimates, or agent estimates labelled as such in the ledger. If using planning poker, prepare criteria and
 reference stories, obtain independently chosen votes, discuss disagreement, re-vote and
 record the agreed estimate/participants and unresolved questions. Do not invent votes.
 Preserve estimate changes in the project's decision/history records. Gantt is supporting

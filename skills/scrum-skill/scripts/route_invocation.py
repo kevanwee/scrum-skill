@@ -8,7 +8,7 @@ import re
 import shlex
 import sys
 
-MODES = {"wizard", "setup", "resume", "plan", "deliver", "review", "retro", "doctor", "dashboard"}
+MODES = {"wizard", "setup", "run", "resume", "plan", "deliver", "review", "retro", "doctor", "dashboard"}
 ALIASES = {
     "scrum-master": "scrum-master", "sm": "scrum-master",
     "engineering": "engineering", "engineer": "engineering", "software-engineer": "engineering",
@@ -71,9 +71,12 @@ def resolve(request: str) -> dict:
         return {"mode": mode, "role": role, "request": request,
                 "intent_resolution_required": True, "executes_actions": False}
     parser = Parser(add_help=False, allow_abbrev=False)
-    for field in ("goal", "target", "project", "roles", "cadence", "profile"):
+    for field in ("goal", "target", "project", "roles", "profile"):
         parser.add_argument("--" + field)
+    parser.add_argument("--max-sprints", type=int)
     options = vars(parser.parse_args(tokens))
+    if options["max_sprints"] is not None and options["max_sprints"] < 1:
+        raise ValueError("max-sprints must be a positive whole number")
     if options["roles"] is not None:
         roles = [part.strip() for part in options["roles"].split(",")]
         if any(not re.fullmatch(r"[a-z][a-z0-9-]{0,47}", item) for item in roles) or len(set(roles)) != len(roles):

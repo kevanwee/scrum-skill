@@ -7,14 +7,13 @@ Python 3.10+; stdlib only. No network, Git, hooks or package installation.
 from __future__ import annotations
 
 import argparse
-import calendar
 import json
 import re
-from datetime import date, timedelta
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
 VERSION = json.loads((SKILL / "assets/version.json").read_text(encoding="utf-8"))["version"]
+DEFAULT_MAX_SPRINTS = 5
 START = "<!-- scrum-skill:begin -->"
 END = "<!-- scrum-skill:end -->"
 POINTER = f"""{START}
@@ -76,8 +75,8 @@ def append_block(existing: str, block: str) -> str:
     return existing + separator + block
 
 
-def plan(root: Path, name: str, goal: str, roles: list[str], start: date,
-         sprint_days: int, product_owner: str | None = None,
+def plan(root: Path, name: str, goal: str, roles: list[str],
+         max_sprints: int = DEFAULT_MAX_SPRINTS, product_owner: str | None = None,
          scrum_master: str | None = None) -> dict[Path, str]:
     """Preflight every destination, then return only necessary writes."""
     root = root.resolve()
@@ -85,8 +84,8 @@ def plan(root: Path, name: str, goal: str, roles: list[str], start: date,
         raise ValueError("project root must be an existing directory")
     if not name.strip() or not goal.strip():
         raise ValueError("project name and goal must be non-empty")
-    if not 1 <= sprint_days <= 31:
-        raise ValueError("sprint-days must be between 1 and 31")
+    if max_sprints < 1:
+        raise ValueError("max-sprints must be a positive whole number")
     product_owner, scrum_master = identity(product_owner), identity(scrum_master)
     state_dir = root / ".scrum"
     ensure_inside(root, state_dir)
@@ -96,99 +95,129 @@ def plan(root: Path, name: str, goal: str, roles: list[str], start: date,
         prior = json.loads(manifest.read_text(encoding="utf-8"))
         if prior.get("project_name") != name:
             raise ValueError("existing Scrum workspace belongs to a different project name")
-        # Resumption preserves the existing Goal, roles, dates, version and decisions.
+        # Resumption preserves the existing Goal, roles, limit, version and decisions.
         try:
             goal = prior["product_goal"]
             roles = specialists(",".join(prior["specialists"])) if prior["specialists"] else []
-            start = date.fromisoformat(prior["forecast_start"])
-            sprint_days = prior["sprint_days"]
+            max_sprints = prior.get("max_sprints", DEFAULT_MAX_SPRINTS)
             product_owner = identity(prior.get("product_owner"))
             scrum_master = identity(prior.get("scrum_master"))
-            if not isinstance(goal, str) or not goal.strip() or not isinstance(sprint_days, int):
+            if not isinstance(goal, str) or not goal.strip() or not isinstance(max_sprints, int) or max_sprints < 1:
                 raise ValueError("invalid existing workspace metadata")
         except (KeyError, TypeError) as error:
             raise ValueError("invalid existing workspace metadata") from error
-    if not 1 <= sprint_days <= 31:
-        raise ValueError("sprint-days must be between 1 and 31")
-    next_month, next_year = (start.month % 12) + 1, start.year + (start.month == 12)
-    limit = date(next_year, next_month,
-                 min(start.day, calendar.monthrange(next_year, next_month)[1]))
-    if start + timedelta(days=sprint_days) > limit:
-        raise ValueError("chosen Sprint would exceed one calendar month")
-    end = start + timedelta(days=sprint_days - 1)
-
     state = {"skill_version": VERSION, "project_name": name, "product_goal": goal,
              "product_owner": product_owner, "scrum_master": scrum_master,
              "accountabilities": "identified" if product_owner and scrum_master else "unresolved",
-             "framework_status": "Scrum-informed preparation; actual constitution/events not established",
-             "specialists": roles, "sprint_days": sprint_days,
-             "forecast_start": start.isoformat(), "forecast_end": end.isoformat(),
+             "framework_status": "Scrum-informed; Sprints close on completed work, not on a date",
+             "specialists": roles, "max_sprints": max_sprints,
              "state": "proposed", "authorization": "setup only; use actual user instructions"}
     team = "\n".join(f"- {role}: adaptable specialist profile in roles/{role}.md" for role in roles)
     artifacts = {
         "workspace.json": json.dumps(state, indent=2) + "\n",
-        "PRODUCT_GOAL.md": f"# Product Goal\n\n{goal}\n\nState: user-supplied direction; scope/refinement pending.\n",
+        "PRODUCT_GOAL.md": f"# Product Goal\n\n{goal}\n\nState: user-supplied direction; scope/refinement pending.\n\n"
+                           "The user's request, word for word:\n",
+        "README.md": "# Start here\n\n"
+                     "Open `dashboard/index.html` in a browser to see everything below on one page, with the burndown chart.\n"
+                     "It is made when Sprint 1 starts and refreshed when each Sprint closes.\n\n"
+                     "| To see | Open |\n| --- | --- |\n"
+                     "| What we are trying to achieve | [Product Goal](PRODUCT_GOAL.md) |\n"
+                     "| Everything still to do, in order | [Product Backlog](PRODUCT_BACKLOG.md) |\n"
+                     "| When a story counts as finished | [Definition of Done](DEFINITION_OF_DONE.md) |\n"
+                     "| What this Sprint will deliver and why | [Sprint 1 planning](sprints/SPRINT-01-PLANNING.md) |\n"
+                     "| Who is doing what now | [Sprint 1 board](sprints/SPRINT-01.md) |\n"
+                     "| What got finished | [Sprint 1 review](sprints/SPRINT-01-REVIEW.md) |\n"
+                     "| What we changed about how we work | [Sprint 1 retrospective](sprints/SPRINT-01-RETROSPECTIVE.md) |\n"
+                     "| Work left after each Sprint | [Burndown figures](SCOPE_HISTORY.md) |\n"
+                     "| How each story was tested | [Test cases and evidence](EVIDENCE.md) |\n"
+                     "| The rules every agent works by | [Working rules](WORKING_RULES.md) |\n"
+                     "| Where things stand | [Latest handoff](handoffs/LATEST.md) |\n\n"
+                     "Later Sprints have the same four files in `sprints/`, numbered 02, 03 and so on.\n",
         "TEAM.md": "# Proposed team agreement\n\nTarget: one Scrum Team; no sub-teams or internal hierarchy.\n"
                    f"Product Owner: {product_owner or 'unresolved'}; accountable for value, Product Goal and backlog management.\n"
                    f"Scrum Master: {scrum_master or 'unresolved'}; accountable for team effectiveness and establishing Scrum.\n"
                    "Developers: cross-functional; own plan/estimates and decide who does what, when and how.\n"
-                   "Mode: Scrum-informed preparation; identities do not establish actual constitution/events.\n"
-                   "AI assists; it does not hold or fabricate human Scrum accountability.\n"
+                   "Mode: Scrum-informed agent Sprints; each closes when its stories are Done or returned.\n"
+                   f"Sprint limit for the run: {max_sprints}.\n"
+                   "Agents facilitate and deliver; product decisions stay with the Product Owner.\n"
                    "Read ACCOUNTABILITIES.md; profiles are skills within Developers, not separate teams.\n\n"
                    + (team or "- Sequential generalist mode; no spawned agents claimed.") +
                    "\n\nProfile selection is configurable; no legal qualification or vendor tool is required.\n",
         "PRODUCT_BACKLOG.md": "# Ordered Product Backlog\n\nState: refinement pending; no accepted items or estimates invented.\n\n"
-                              "| Order | ID | User outcome | Confirmation | Story points (number/null) | Estimate state/method | Uncertainty | Evidence | State |\n"
-                              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-                              "\nUse ESTIMATES.md for actual estimate provenance; no points are assigned automatically.\n",
-        "ESTIMATES.md": "# Estimate decisions\n\nStory points are optional relative estimates, not hours.\n"
+                              "| Order | ID | Title | Priority | Points | State | Sprint |\n"
+                              "| --- | --- | --- | --- | --- | --- | --- |\n"
+                              "\nStates: backlog, selected, done. See ESTIMATES.md for who sized each story and how.\n\n"
+                              "## Story cards\n\n"
+                              "Write every story in the format in STORY_CARD.md, including those for later Sprints.\n",
+        "ESTIMATES.md": "# Estimate decisions\n\nStory points are relative sizes, not hours: 1, 2, 3, 5, 8, 13. Split a story above 8.\n"
                         "Planning Poker: clarify, vote privately, reveal together, discuss differences, re-vote.\n"
-                        "Record actual participants/votes/decision; AI proposals are not team agreement.\n\n"
-                        "| Item ID | Points (number/null) | Unestimated/proposed/agreed | Method | Actual participants and decision source | Date | Uncertainty/reference |\n"
+                        "Record actual participants/votes/decision; agent estimates are labelled agent-estimated.\n\n"
+                        "| Item ID | Points (number/null) | Unestimated/agent-estimated/agreed | Method | Actual participants and decision source | Date | Uncertainty/reference |\n"
                         "| --- | --- | --- | --- | --- | --- | --- |\n",
         "SCOPE_HISTORY.md": "# Scope and Sprint snapshots\n\nNo historical snapshots or velocity invented.\n"
                             "Record added/removed/re-estimated points and stable item IDs at each Sprint snapshot.\n"
                             "Freeze DoD-complete items/points when a Sprint closes; unfinished items earn no partial points.\n"
                             "Do not change closed history when current estimates change. Retired split parents are excluded.\n"
-                            "metrics.json is an explicit dashboard input, not an automatic Markdown synchronization.\n",
+                            "metrics.json holds the same figures for the burndown chart; update both together.\n\n"
+                            "| Checkpoint | Total points | Done | Remaining | Unestimated stories | Velocity | Added / removed / re-estimated |\n"
+                            "| --- | --- | --- | --- | --- | --- | --- |\n",
         "metrics.json": json.dumps({"schema_version": 1,
                                     "project": {"name": name, "goal": goal, "data_kind": "project"},
                                     "backlog": [], "sprints": []}, indent=2) + "\n",
         "DEFINITION_OF_DONE.md": "# Shared Definition of Done\n\nState: proposed; tailor to product and organization standards.\n\n"
-                                 "- Observable acceptance outcomes and usable integrated behavior.\n"
-                                 "- Applicable project tests/checks and required reviews evidenced at exact revision.\n"
-                                 "- Documentation, recoverability and handoff appropriate to scope.\n"
-                                 "- Unavailable checks and unresolved quality requirements remain unfinished.\n\n"
+                                 "A story is Done when all of these are true:\n\n"
+                                 "- Every acceptance criterion is met.\n"
+                                 "- Its test cases were written before the build and pass, including negative and boundary cases.\n"
+                                 "- Someone other than its builder checked it.\n"
+                                 "- It works together with everything already Done, and earlier Sprints' test cases still pass.\n"
+                                 "- It follows WORKING_RULES.md.\n"
+                                 "- The project's own checks and required reviews pass.\n"
+                                 "- Documentation affected by the change is up to date, and explains how it works in plain words.\n"
+                                 "- Evidence is recorded in EVIDENCE.md, including any check that could not run.\n\n"
+                                 "Add the standards this product needs. A check that could not run leaves the story unfinished.\n\n"
                                  "Source merge, stakeholder acceptance, deployment and release are separate states.\n",
-        "DECISIONS.md": "# Decisions\n\n| ID | Question | Accountable person | Actual decision/source/date | Status |\n"
+        "DECISIONS.md": "# Decisions\n\nWrite agents as the decider unless the user decided it, and then quote the user's words.\n"
+                        "What agents concluded from the request is an assumption, not the user's decision.\n\n"
+                        "| ID | Question | Decided by | Actual decision/source/date | Status |\n"
                         "| --- | --- | --- | --- | --- |\n",
         "IMPEDIMENTS.md": "# Impediments\n\n| ID | Observed obstacle | Goal impact | Owner | Next action | Status |\n"
                           "| --- | --- | --- | --- | --- | --- |\n",
-        "EVIDENCE.md": "# Evidence map\n\n| Item/criterion | Required evidence | Revision/environment | Observed result | Limitation |\n"
-                       "| --- | --- | --- | --- | --- |\n",
-        "sprints/SPRINT-01.md": f"# Sprint 1 forecast\n\nForecast: {start} to {end}; not an agreed planning event.\n"
-                                "Sprint Goal: proposed during refinement; none accepted yet.\n"
-                                "Selected items and Developers' plan: pending.\n\n"
-                                "Record why, what, how, actual capacity and DoD before treating this as an active Sprint.\n",
-        "sprints/SPRINT-01-PLANNING.md": "# Sprint Planning preparation\n\nState: preparation only; no attendees or agreement invented.\n"
-                                         "Record Product/Sprint Goal, selected outcomes, delivery plan, forecasts/risks and actual decision evidence.\n",
-        "sprints/SPRINT-01-REVIEW.md": "# Sprint Review preparation\n\nState: not held; no Done Increment or stakeholder feedback claimed.\n"
-                                      "Inspect Done outcomes/quality evidence, real feedback and backlog adaptations; at Sprint end, unfinished items return to the backlog.\n",
-        "sprints/SPRINT-01-RETROSPECTIVE.md": "# Retrospective preparation\n\nState: not held.\n"
-                                             "Inspect what helped/hindered, assumptions, quality/collaboration and a few owned measurable improvements.\n",
+        "EVIDENCE.md": "# Test cases and evidence\n\nWrite the test cases before the story is built. Kinds: normal, negative, boundary.\n"
+                       "Proof is the path of a screenshot or saved output in `evidence/` that shows the observed result.\n\n"
+                       "| Story | Criterion | Test case | Kind | Expected | Observed result | Checked by, at revision | Proof | Limitation |\n"
+                       "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n",
+        "sprints/SPRINT-01.md": "# Sprint 1\n\nState: planned (planned/active/closed). Closes when every story is Done or returned.\n"
+                                "Sprint Goal:\n\n"
+                                "| ID | Story | Points | Role | Owned files | Depends on | State | Failed attempts | Evidence or return reason |\n"
+                                "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
+                                "\nStory states: todo, building, verifying, done, returned.\n",
+        "sprints/SPRINT-01-PLANNING.md": "# Sprint 1 planning\n\nState: not run.\nRun by:\n\n"
+                                         "Retro changes applied from the previous Sprint:\nWhy this Goal:\nStories selected, with points:\nOrder and parallel work:\nRisks:\n",
+        "sprints/SPRINT-01-REVIEW.md": "# Sprint 1 review\n\nState: not run.\nRun by:\n\n"
+                                      "Working result checked, and how:\nProgress toward the Product Goal:\n"
+                                      "Done:\nReturned, with reasons:\nBacklog changes:\nProduct Owner feedback (only if actually given):\n",
+        "sprints/SPRINT-01-RETROSPECTIVE.md": "# Sprint 1 retrospective\n\nState: not run.\nRun by:\n\n"
+                                             "Did the previous changes help:\nWhat went well:\nWhat slowed or broke work, with evidence:\n\n"
+                                             "| Change for next Sprint | File changed | How we will know it helped |\n| --- | --- | --- |\n",
         "handoffs/INITIAL.md": "# Initialization handoff\n\nCreated local records from the user's setup inputs.\n"
                                "No implementation, tests, stakeholder ceremony, release or Git publication performed by this helper.\n\n"
                                "Next: inspect existing project instructions and refine Goal, team, backlog and DoD.\n",
         "handoffs/LATEST.md": "# Latest checkpoint\n\nWorkspace initialized; planning is proposed, no work claimed Done.\n"
                               "Read INITIAL.md, ../TEAM.md, ../PRODUCT_GOAL.md, ../PRODUCT_BACKLOG.md and ../MASTER_PROMPT.md.\n",
         "MASTER_PROMPT.md": "# Fresh-session entrypoint\n\nRead project AGENTS.md and this workspace's TEAM, Goal, backlog, DoD and handoffs/LATEST.\n"
-                            "Read ACCOUNTABILITIES.md and selected role profiles when taking on work.\n"
+                            "Read WORKING_RULES.md, ACCOUNTABILITIES.md and selected role profiles when taking on work.\n"
                             "Read ESTIMATES.md and SCOPE_HISTORY.md when estimating or inspecting project metrics.\n"
                             "Inspect actual files/revision/evidence before resuming. Reconcile stale status rather than reinitializing.\n"
                             "Respect user/project permissions; do not infer agreement, test success or human judgment.\n"
-                            "Refine the first usable slice and start it only when delivery is requested.\n",
+                            "If a run was requested, continue the Sprint loop from the open Sprint; otherwise refine the next slice.\n",
     }
     artifacts["ACCOUNTABILITIES.md"] = read_guide(SKILL / "references/accountabilities.md")
+    artifacts["WORKING_RULES.md"] = read_guide(SKILL / "references/working-rules.md")
+    artifacts["PLAN_CHECK.md"] = read_guide(SKILL / "references/plan-check.md")
+    artifacts["browse.py"] = read_guide(SKILL / "scripts/browse.py")
+    artifacts["RESULT_CHECK.md"] = read_guide(SKILL / "references/result-check.md")
+    artifacts["STORY_CARD.md"] = read_guide(SKILL / "references/story-card.md")
+    artifacts["STORY_CHECK.md"] = read_guide(SKILL / "references/story-check.md")
     profile = read_guide(SKILL / "assets/role-profile.md")
     for role in roles:
         preset = SKILL / "assets/profiles" / f"{role}.md"
@@ -242,15 +271,14 @@ def main() -> int:
     parser.add_argument("--name", required=True)
     parser.add_argument("--goal", required=True)
     parser.add_argument("--specialists", default="engineering,qa")
-    parser.add_argument("--start-date", type=date.fromisoformat, default=date.today())
-    parser.add_argument("--sprint-days", type=int, default=14)
+    parser.add_argument("--max-sprints", type=int, default=DEFAULT_MAX_SPRINTS)
     parser.add_argument("--product-owner", help="Human already identified by user/project; otherwise unresolved")
     parser.add_argument("--scrum-master", help="Person already identified by user/project; otherwise unresolved")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
         writes = plan(args.root, args.name, args.goal, specialists(args.specialists),
-                      args.start_date, args.sprint_days, args.product_owner, args.scrum_master)
+                      args.max_sprints, args.product_owner, args.scrum_master)
         if not args.dry_run:
             apply(writes)
         verb = "Would write" if args.dry_run else "Wrote"
