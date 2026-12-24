@@ -45,5 +45,7 @@ instructions win where they differ.
   story and can show the output or the source you opened. Memory is not evidence.
 - The project's check command must succeed before you hand a story back. Return its output,
   including failures and anything you could not run.
+- Tests use their own data and settings. Running them must leave what the user will run, such
+  as its database, passwords and configuration, exactly as it was.
 - When the same correction comes up twice, the retrospective turns it into a lint rule, a
   compiler flag, a test or a Definition of Done item. Do not just add another rule here.

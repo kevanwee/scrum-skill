@@ -25,6 +25,11 @@ Before anything is built, an agent that will not build it compares the plan with
 words and looks for ways it could be followed and still let you down. Building starts only
 when that check is on record.
 
+No story counts as done until a different agent has used it and saved a screenshot or output
+that shows it working. At the end of each Sprint, an agent that built nothing starts the whole
+result from a clean copy and uses it as each person in your request would. Whatever doesn't
+work becomes a story for the next Sprint.
+
 ## How the loop improves itself
 
 ![Stories go from the backlog to Sprint Planning, Build, Verify and Sprint Review. A story that fails verification goes back to Build. If there is more to do, the retrospective makes one to three changes to how the team works, and those feed the next Sprint Planning. The run ends when the goal is met or a limit is reached.](assets/sprint-loop.svg)
@@ -58,7 +63,8 @@ codex plugin add scrum-skill@scrum-skills
 **Skill folders only:** copy `skills/scrum-skill/` and `skills/scrum-dashboard/` into your
 project's `.claude/skills/` or `.agents/skills/`.
 
-You need Python 3.10 or later for the two helper scripts. There is nothing else to install.
+You need Python 3.10 or later for the helper scripts. There is nothing else to install.
+Checking a website also needs Chrome, Edge or Chromium on the computer.
 Start a new session afterwards.
 
 ## Use it
@@ -107,8 +113,9 @@ Everything is in a `.scrum/` folder in your project, which Git ignores by defaul
 | Definition of Done | What must be true before any story counts as finished |
 | Sprint Planning | The Sprint Goal, the stories chosen and the changes carried over from the last retrospective |
 | Sprint board | Who is doing what, and which stories are to do, being built, being checked, done or returned |
-| Test cases and evidence | How each acceptance criterion was tested, by whom and with what result |
+| Test cases and evidence | How each acceptance criterion was tested, by whom and with what result, with a screenshot or saved output |
 | Sprint Review | What works now, what came back and what changed in the backlog |
+| Result check | What happened when an agent that built nothing used the whole result |
 | Sprint Retrospective | What went well, what didn't and what was changed because of it |
 | Burndown and velocity | Points left after each Sprint, and points finished in it |
 

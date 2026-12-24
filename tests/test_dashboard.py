@@ -146,6 +146,9 @@ so that I can use it at home.
 """
 
 
+SEEN = '| US-1 | late tool | 16 days overdue | checker | `evidence/US-1.txt` |\n'
+
+
 class RecordsPageTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -209,6 +212,7 @@ class RecordsPageTests(unittest.TestCase):
         for sprint in ('01', '02'):
             for suffix in ('', '-PLANNING', '-REVIEW', '-RETROSPECTIVE'):
                 self.write(f'sprints/SPRINT-{sprint}{suffix}.md', 'State: closed.\n')
+        self.write('sprints/SPRINT-02-RESULT-CHECK.md', 'Verdict: pass\n')
         result = self.run_cli()
         self.assertEqual(0, result.returncode, result.stdout)
         self.assertEqual([], self.embedded()['unfinished'])
@@ -277,34 +281,74 @@ class RecordsPageTests(unittest.TestCase):
         result = self.plan_first_sprint(['in_progress'], planning='State: not run.\n')
         self.assertNotIn('ready to build', result.stdout)
 
-    def close_first_sprint(self, rows):
+    def close_first_sprint(self, rows, header='Proof', result_check='Verdict: pass\n', left=()):
         for suffix in ('', '-PLANNING', '-REVIEW', '-RETROSPECTIVE'):
             self.write(f'sprints/SPRINT-01{suffix}.md', 'State: closed.\n')
         done = {'id': 'US-1', 'points': 1, 'dod_met': True}
         self.write('metrics.json', json.dumps({
             'schema_version': 1, 'project': {'name': 'P', 'goal': 'G', 'data_kind': 'project'},
-            'backlog': [{**done, 'title': 'T', 'status': 'done'}],
+            'backlog': [{**done, 'title': 'T', 'status': 'done'}, *left],
             'sprints': [{'id': 'S1', 'label': 'Sprint 1', 'state': 'completed',
                          'snapshot': {'scope_points': 1, 'completed_points': 1, 'unestimated_count': 0},
                          'velocity_items': [done]}]}))
-        self.write('EVIDENCE.md', '| Story | Test case | Observed result | Checked by, at revision |\n'
-                                  '| --- | --- | --- | --- |\n' + rows)
+        self.write('EVIDENCE.md', f'| Story | Test case | Observed result | Checked by, at revision | {header} |\n'
+                                  '| --- | --- | --- | --- | --- |\n' + rows)
+        (self.records / 'evidence').mkdir(exist_ok=True)
+        self.write('evidence/US-1.txt', '16 days overdue')
+        self.write('evidence/empty.txt', '')
+        if result_check:
+            self.write('sprints/SPRINT-01-RESULT-CHECK.md', result_check)
         return self.run_cli()
 
-    def test_story_done_with_every_case_observed_passes_the_check(self):
-        result = self.close_first_sprint('| US-1 | late tool | 16 days overdue | checker |\n')
+    def test_story_done_with_every_case_shown_working_passes_the_check(self):
+        notes = '\n| Case | Notes |\n| --- | --- |\n| US-1 | summary |\n'
+        result = self.close_first_sprint(SEEN + notes)
         self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn('sprints/SPRINT-01-RESULT-CHECK.md', [r['path'] for r in self.embedded()['records']])
 
-    def test_story_done_without_observed_results_fails_the_check(self):
-        seen = '| US-1 | late tool | 16 days overdue | checker |\n'
-        renamed = '| Case | Result |\n| --- | --- |\n'
-        for rows in ('', seen + '| US-1 | today | | |\n', seen + '| US-1 | today | not run: no browser | checker |\n'):
+    def test_story_done_without_every_case_shown_working_fails_the_check(self):
+        for rows, gap in (('', 'no test cases'), (SEEN + '| US-1 | today | | | |\n', 'no observed result'),
+                          (SEEN + '| US-1 | today | not run: no browser | checker | evidence/US-1.txt |\n', 'no observed result'),
+                          (SEEN + '| US-1 | today | PASS (by inspection) | checker | evidence/US-1.txt |\n', 'no observed result'),
+                          (SEEN + '| US-1 | today | 0 days | | evidence/US-1.txt |\n', 'no checker'),
+                          (SEEN + '| US-1 | today | 0 days | checker | |\n', 'no saved proof'),
+                          (SEEN + '| US-1 | today | 0 days | checker | evidence/absent.png |\n', 'no saved proof'),
+                          (SEEN + '| US-1 | today | 0 days | checker | evidence/empty.txt |\n', 'no saved proof')):
             with self.subTest(rows=rows):
                 result = self.close_first_sprint(rows)
                 self.assertEqual(1, result.returncode)
-                self.assertIn('US-1', result.stdout)
-        self.write('EVIDENCE.md', renamed)
-        self.assertEqual(1, self.run_cli().returncode)
+                self.assertIn(gap, result.stdout.partition('US-1 (')[2])
+
+    def test_evidence_without_a_proof_column_fails_the_check(self):
+        self.assertIn('no saved proof', self.close_first_sprint(SEEN, header='Notes').stdout)
+
+    def test_closed_sprint_needs_a_check_of_the_whole_result(self):
+        result = self.close_first_sprint(SEEN, result_check=None)
+        self.assertEqual(1, result.returncode)
+        self.assertIn('SPRINT-01-RESULT-CHECK.md', result.stdout)
+
+    def test_result_with_screens_needs_a_screenshot(self):
+        (self.records.parent / 'public').mkdir()
+        (self.records.parent / 'public/index.html').write_text('<p>x</p>')
+        result = self.close_first_sprint(SEEN)
+        self.assertEqual(1, result.returncode)
+        self.assertIn('names no saved screenshot', result.stdout)
+        self.write('evidence/home.png', 'image')
+        result = self.close_first_sprint(SEEN, result_check='| Client | evidence/home.png |\nVerdict: pass\n')
+        self.assertEqual(0, result.returncode, result.stdout)
+
+    def test_pages_of_other_packages_are_not_screens(self):
+        (self.records.parent / 'node_modules').mkdir()
+        (self.records.parent / 'node_modules/index.html').write_text('<p>x</p>')
+        self.assertEqual(0, self.close_first_sprint(SEEN).returncode)
+
+    def test_failed_result_check_needs_its_problems_in_the_backlog(self):
+        result = self.close_first_sprint(SEEN, result_check='Verdict: change needed\n')
+        self.assertEqual(1, result.returncode)
+        self.assertIn('add its problems as stories', result.stdout)
+        fix = {'id': 'US-2', 'title': 'F', 'points': 1, 'status': 'backlog', 'dod_met': False}
+        result = self.close_first_sprint(SEEN, result_check='Verdict: change needed\n', left=[fix])
+        self.assertEqual(0, result.returncode, result.stdout)
 
     def test_refresh_replaces_its_own_page(self):
         self.run_cli()

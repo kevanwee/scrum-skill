@@ -180,7 +180,9 @@ class WorkspaceTests(unittest.TestCase):
             (skill / "assets/profiles/qa.md").write_bytes(body)
             (skill / "assets/role-profile.md").write_text("# [specialism]\n")
             (skill / "references/accountabilities.md").write_text("# Accountabilities\n")
-            for guide in ("working-rules", "plan-check", "story-card", "story-check"):
+            (skill / "scripts").mkdir()
+            (skill / "scripts/browse.py").write_text("")
+            for guide in ("working-rules", "plan-check", "result-check", "story-card", "story-check"):
                 (skill / f"references/{guide}.md").write_text("# Guide\n")
             with patch.object(workspace, "SKILL", skill):
                 workspace.apply(self.plan(roles=["qa"]))

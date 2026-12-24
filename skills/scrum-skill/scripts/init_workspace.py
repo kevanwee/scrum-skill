@@ -182,9 +182,10 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                         "| --- | --- | --- | --- | --- |\n",
         "IMPEDIMENTS.md": "# Impediments\n\n| ID | Observed obstacle | Goal impact | Owner | Next action | Status |\n"
                           "| --- | --- | --- | --- | --- | --- |\n",
-        "EVIDENCE.md": "# Test cases and evidence\n\nWrite the test cases before the story is built. Kinds: normal, negative, boundary.\n\n"
-                       "| Story | Criterion | Test case | Kind | Expected | Observed result | Checked by, at revision | Limitation |\n"
-                       "| --- | --- | --- | --- | --- | --- | --- | --- |\n",
+        "EVIDENCE.md": "# Test cases and evidence\n\nWrite the test cases before the story is built. Kinds: normal, negative, boundary.\n"
+                       "Proof is the path of a screenshot or saved output in `evidence/` that shows the observed result.\n\n"
+                       "| Story | Criterion | Test case | Kind | Expected | Observed result | Checked by, at revision | Proof | Limitation |\n"
+                       "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n",
         "sprints/SPRINT-01.md": "# Sprint 1\n\nState: planned (planned/active/closed). Closes when every story is Done or returned.\n"
                                 "Sprint Goal:\n\n"
                                 "| ID | Story | Points | Role | Owned files | Depends on | State | Failed attempts | Evidence or return reason |\n"
@@ -213,6 +214,8 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
     artifacts["ACCOUNTABILITIES.md"] = read_guide(SKILL / "references/accountabilities.md")
     artifacts["WORKING_RULES.md"] = read_guide(SKILL / "references/working-rules.md")
     artifacts["PLAN_CHECK.md"] = read_guide(SKILL / "references/plan-check.md")
+    artifacts["browse.py"] = read_guide(SKILL / "scripts/browse.py")
+    artifacts["RESULT_CHECK.md"] = read_guide(SKILL / "references/result-check.md")
     artifacts["STORY_CARD.md"] = read_guide(SKILL / "references/story-card.md")
     artifacts["STORY_CHECK.md"] = read_guide(SKILL / "references/story-check.md")
     profile = read_guide(SKILL / "assets/role-profile.md")

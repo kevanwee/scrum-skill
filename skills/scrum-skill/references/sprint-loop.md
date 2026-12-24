@@ -92,14 +92,19 @@ a meeting or a person who was not asked a question.
 6. **Close.** The Sprint closes when every story is Done or returned. First run the
    project's checks and earlier Sprints' test cases on the integrated result. A break
    there reopens the story that caused it. Returned stories earn no points.
-7. **Review.** Use the working result as each person in the request would, and compare it
-   with the Product Goal. Add, drop and reorder backlog items. Freeze the Sprint's figures
+7. **Review.** Start an agent that built nothing in this Sprint, with "Read
+   .scrum/RESULT_CHECK.md and check the result of Sprint N". It starts the result from a
+   clean copy, uses it as each person in the request would and writes
+   `SPRINT-NN-RESULT-CHECK.md`. Turn each problem it finds into a story card, ordered by how
+   much it hurts the user. The Product Goal is met only when nothing is left in the backlog
+   and this check says pass. If the Sprint limit comes first, tell the user what does not
+   work. Add, drop and reorder backlog items. Freeze the Sprint's figures
    in `SCOPE_HISTORY.md` and `metrics.json`.
 8. **Retrospective.** From the Sprint's evidence (failed attempts, returned stories,
    conflicts, rework), record what went well and what did not. Choose one to three changes
    and make each one now, in the working rules, role profile, Definition of Done or
    project check it concerns. Prefer a change that a test or check enforces over a written
-   reminder. Product ideas go to the backlog; they are not process changes. If nothing
+   reminder. A change must make the result better, never a check easier to pass. Product ideas go to the backlog; they are not process changes. If nothing
    went wrong, say so instead of inventing a change.
 9. **Continue.** Fill in the board, planning, review and retrospective files and the
    observed results in `EVIDENCE.md`; saying it in the conversation does not count.
@@ -139,7 +144,7 @@ python <scrum-dashboard skill>/scripts/generate_dashboard.py --records .scrum
 It writes `.scrum/dashboard/index.html`, refuses figures that do not add up, says whether
 the open Sprint's plan is ready to build, and names any record that is missing or, once a
 Sprint is completed, still blank. It also names stories counted as Done with no observed
-result. Do the work it asks for rather than editing the records until it goes quiet. If the
+result or no saved proof, and a closed Sprint whose whole result was not checked. Do the work it asks for rather than editing the records until it goes quiet. If the
 skill is not installed, say so and point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
 
 ## Keep moving

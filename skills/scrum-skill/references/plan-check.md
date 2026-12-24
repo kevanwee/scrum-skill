@@ -57,6 +57,7 @@ them. So is a decision in `DECISIONS.md` that the user did not make.
    `.scrum/EVIDENCE.md`: normal, negative, malformed input, and just below, at and above
    each limit. Follow at least one need from the first person to the last. Work out the
    exact expected result by hand from the user's need: "shows 16 days overdue", not "shows
-   the days". Leave the observed result and the checker blank.
+   the days". Leave the observed result, the checker
+   and the proof blank.
 
 Change no other file. Report the verdict and the reasons.

@@ -31,7 +31,9 @@ When the user asks for something to be delivered, of any size or kind, do these 
    story US-1". You are the Scrum Master: do not
    build stories or check them yourself while the host can start agents. In Claude Code
    that is the Agent tool, called Task in older versions.
-6. Close the Sprint with a review, a retrospective whose changes you apply, and a
+6. Start an agent that built nothing with "Read .scrum/RESULT_CHECK.md and check the result
+   of Sprint 1". What it finds becomes the next Sprint's stories. Never tell the user the
+   goal is met without its pass. Close the Sprint with a review, a retrospective whose changes you apply, and a
    refreshed records page. Then start the next Sprint in the same turn.
 
 Do not stop after setup, planning or one Sprint. The loop takes precedence where another

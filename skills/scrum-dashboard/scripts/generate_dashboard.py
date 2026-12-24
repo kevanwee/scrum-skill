@@ -3,6 +3,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import os
 import re
 from pathlib import Path
 
@@ -17,9 +18,15 @@ PROJECT_RECORDS = (("PRODUCT_GOAL.md", "Product Goal"), ("DEFINITION_OF_DONE.md"
                    ("TEAM.md", "Team"), ("handoffs/LATEST.md", "Latest handoff"))
 REQUEST = "The user's request, word for word"
 PLAN_CHECK = "-PLAN-CHECK"
+RESULT_CHECK = "-RESULT-CHECK"
+PASSED = re.compile(r"^\W*Verdict\W*pass\b(?!, or change)", re.MULTILINE | re.IGNORECASE)
+UNOBSERVED = re.compile(r"^not run|\bby inspection\b|\bby reading\b|\bcode review\b", re.IGNORECASE)
+CHECK_RECORDS = ((PLAN_CHECK, "Plan check"), (RESULT_CHECK, "Result check"))
 SINGLE_SPRINT_STORIES = 3
 PRIORITIES = ("high", "medium", "low")
 FEWEST_CRITERIA = 3
+SCREENS = (".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".ejs", ".hbs", ".jinja", ".jinja2")
+NOT_THE_PRODUCT = ("node_modules", "venv", "dist", "build", "coverage")
 
 
 def number(value, name, signed=False):
@@ -174,8 +181,9 @@ def read_records(root):
     boards.sort(key=lambda stem: int(stem.split("-")[1]), reverse=True)
     wanted = [(f"sprints/{stem}{suffix}.md", title, f"Sprint {int(stem.split('-')[1])}")
               for stem in boards for suffix, title in SPRINT_RECORDS]
-    wanted += [(f"sprints/{stem}{PLAN_CHECK}.md", "Plan check", f"Sprint {int(stem.split('-')[1])}")
-               for stem in boards if (root / f"sprints/{stem}{PLAN_CHECK}.md").is_file()]
+    wanted += [(f"sprints/{stem}{suffix}.md", title, f"Sprint {int(stem.split('-')[1])}")
+               for stem in boards for suffix, title in CHECK_RECORDS
+               if (root / f"sprints/{stem}{suffix}.md").is_file()]
     wanted.sort(key=lambda record: -int(record[2].split()[1]))
     wanted += [(path, title, "Project") for path, title in PROJECT_RECORDS]
     records, missing = [], []
@@ -230,7 +238,7 @@ def plan_problems(data, records):
     if check not in bodies:
         problems.append(f"no {check}; start an agent with the instruction "
                         f'"Read .scrum/PLAN_CHECK.md and check the plan of Sprint {sprint}"')
-    elif not re.search(r"^\W*Verdict\W*pass\b(?!, or change)", bodies[check], re.MULTILINE | re.IGNORECASE):
+    elif not PASSED.search(bodies[check]):
         problems.append(f'{check} does not say "Verdict: pass"; change the plan and have it checked again')
     if not bodies.get("PRODUCT_GOAL.md", "").partition(REQUEST)[2].strip(" :*\n"):
         problems.append(f'"{REQUEST}" is blank in PRODUCT_GOAL.md')
@@ -245,19 +253,73 @@ def plan_problems(data, records):
     return sprint, problems
 
 
-def unchecked_stories(data, records):
+def evidence_rows(evidence):
+    rows, header = [], None
+    for line in evidence.splitlines():
+        if not line.strip().startswith("|"):
+            header = None
+            continue
+        cells = [cell.strip(" *`") for cell in line.strip().strip("|").split("|")]
+        if header is None:
+            header = cells
+        elif "Observed result" in header and set("".join(cells)) - set("-: "):
+            rows.append(dict(zip(header, cells)))
+    return rows
+
+
+def evidence_gaps(row, root):
+    gaps = []
+    observed = row.get("Observed result", "")
+    if not observed or UNOBSERVED.search(observed):
+        gaps.append("no observed result")
+    if not row.get("Checked by, at revision"):
+        gaps.append("no checker")
+    proofs = re.findall(r"evidence/[\w./-]*\w", row.get("Proof", ""))
+    if not proofs or not all((root / proof).is_file() and (root / proof).stat().st_size for proof in proofs):
+        gaps.append("no saved proof")
+    return gaps
+
+
+def unchecked_stories(data, records, root):
     evidence = next((record["body"] for record in records if record["path"] == "EVIDENCE.md"), "")
-    rows = [[cell.strip(" *`") for cell in line.strip().strip("|").split("|")]
-            for line in evidence.splitlines() if line.strip().startswith("|")]
-    header = next((row for row in rows if "Observed result" in row), None)
+    if not evidence:
+        return []
+    rows = evidence_rows(evidence)
     done = [item["id"] for sprint in data["sprints"] if sprint["state"] == "completed"
             for item in sprint.get("velocity_items", []) if item["dod_met"]]
-    if header is None:
-        return done if evidence else []
-    observed = header.index("Observed result")
-    results = {story: [row[observed:observed + 2] for row in rows if row[0] == story] for story in done}
-    return [story for story, cells in results.items()
-            if not cells or any(len(pair) < 2 or not all(pair) or pair[0].lower().startswith("not run") for pair in cells)]
+    problems = []
+    for story in done:
+        own = [row for row in rows if row.get("Story") == story]
+        gaps = sorted({gap for row in own for gap in evidence_gaps(row, root)}) if own else ["no test cases"]
+        if gaps:
+            problems.append(f"{story} ({', '.join(gaps)})")
+    return problems
+
+
+def has_screens(project):
+    for _, folders, files in os.walk(project):
+        folders[:] = [name for name in folders if not name.startswith(".") and name not in NOT_THE_PRODUCT]
+        if any(name.lower().endswith(SCREENS) for name in files):
+            return True
+    return False
+
+
+def result_problem(data, records, root):
+    closed = sum(sprint["state"] == "completed" for sprint in data["sprints"])
+    if not closed:
+        return None
+    path = f"sprints/SPRINT-{closed:02}{RESULT_CHECK}.md"
+    body = next((record["body"] for record in records if record["path"] == path), None)
+    if body is None:
+        return (f'no {path}; start an agent with the instruction '
+                f'"Read .scrum/RESULT_CHECK.md and check the result of Sprint {closed}"')
+    shots = re.findall(r"evidence/[\w./-]+\.(?:png|jpe?g|webp)", body)
+    if has_screens(root.resolve().parent) and not any((root / shot).is_file() for shot in shots):
+        return (f"{path} names no saved screenshot, but the result has screens; "
+                "use them with .scrum/browse.py, which needs only an installed Chrome or Edge")
+    if not PASSED.search(body) and all(item["status"] == "done" for item in data["backlog"]):
+        return f"{path} does not say \"Verdict: pass\" and the backlog is empty; add its problems as stories"
+    return None
 
 
 def unfinished_records(data, records):
@@ -312,10 +374,13 @@ def main():
         print("Closed Sprint with blank or missing records: " + ", ".join(unfinished))
         return 1
     if args.records:
-        unchecked = unchecked_stories(data, records)
+        unchecked = unchecked_stories(data, records, args.records)
         if unchecked:
-            print("Counted as Done without an observed result and checker for every test case in EVIDENCE.md: "
-                  + ", ".join(unchecked))
+            print("Counted as Done, but EVIDENCE.md has test cases that nobody showed working: " + "; ".join(unchecked))
+            return 1
+        problem = result_problem(data, records, args.records)
+        if problem:
+            print(f"The whole result has not passed a check: {problem}")
             return 1
         sprint, problems = plan_problems(data, records)
         if problems:
