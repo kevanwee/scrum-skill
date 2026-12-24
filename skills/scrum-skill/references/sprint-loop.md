@@ -51,8 +51,10 @@ a meeting or a person who was not asked a question.
    is something a user can do when it is finished, through every layer it needs. "The
    backend", "the tests" and "the README" are not stories; they are part of each one. Each
    fits one agent, leaves something that works and is small enough to review properly.
-   Detail only the next Sprint or so; leave later work as one-line epics. Size stories
-   in points (1, 2, 3, 5, 8; split anything larger) and tailor the Definition of Done.
+   Write every story as a card in the format in [STORY_CARD.md](story-card.md): title,
+   priority and points, the user story, then the acceptance criteria. Before Sprint 1, write
+   full cards for everything the request needs, including later Sprints. In later Sprints,
+   correct the cards from what you learned and add new ones. Tailor the Definition of Done.
    List what you assumed that the user did not say, and do not invent limits or numbers
    without marking them as assumptions.
 2. **Plan.** Set one Sprint Goal: the smallest result the user could use. Select only the
@@ -68,7 +70,8 @@ a meeting or a person who was not asked a question.
    its verdict to `SPRINT-NN-PLAN-CHECK.md`, and once the plan passes writes the test cases
    in `EVIDENCE.md`. Only that agent writes those. If it asks for a change, fix the plan and
    have it checked again. Fix it by changing the design, never by deciding that the user
-   meant less. When a request has two readings, build the one that gives every sentence a
+   meant less, and never by putting off part of the Definition of Done: a story that needs
+   sign-in to protect people's details includes it or waits for it. When a request has two readings, build the one that gives every sentence a
    purpose, and tell the user which one you chose. For something with a screen, the design agent writes a short
    design brief before the first screen is built. Mark the Sprint active and run the
    [records command](#figures-and-the-records-page). Start no builder until it prints

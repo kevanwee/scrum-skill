@@ -22,7 +22,8 @@ When the user asks for something to be delivered, of any size or kind, do these 
 3. Copy the user's own message from the conversation into `PRODUCT_GOAL.md` word for word.
    If this skill was called with arguments, compare them with that message. Whatever they
    add, such as a technology, a limit or a feature, is a guess you made while calling it.
-   Leave it out of the request and do not plan from it. Then plan Sprint 1.
+   Leave it out of the request and do not plan from it. Then write the whole first backlog
+   as cards in the format in `.scrum/STORY_CARD.md`, and plan Sprint 1.
 4. Start an agent with the instruction "Read .scrum/PLAN_CHECK.md and check the plan of
    Sprint 1". It writes its own file; never write that file yourself. Do not start a
    builder until the records command prints "plan is ready to build".

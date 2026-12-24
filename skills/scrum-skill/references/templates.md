@@ -6,14 +6,14 @@ chosen record directory. Fields labelled proposed/pending are not approvals.
 ## Product and Sprint backlog
 
 Product Goal: future outcome, user and boundary. State and decision provenance.
-Ordered items: ID, user value, conversation/source, acceptance criteria, estimate by
-Developers, dependencies/uncertainty and evidence plan. Preserve existing item IDs.
+Ordered items, each with a card in the [story card format](story-card.md): title, priority and
+points, user story, acceptance criteria, origin, dependencies and assumptions. Preserve existing item IDs.
 Sprint backlog: one Goal (why), selected items (what), delivery tasks (how),
 owned files, dependencies, failed attempts, current plan and next integration action.
 
 ## Story
 
-As a [abstract user role], I want [action], so that [outcome].
+Use the [story card format](story-card.md). Also keep, where they help:
 Conversation: actual clarification, assumptions and responsible decision-maker.
 Confirmation: observable happy/negative/boundary scenarios, evidence and scope.
 Estimate/uncertainty: Developers' forecast, labelled agent-estimated when agents made it.

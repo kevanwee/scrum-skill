@@ -103,7 +103,7 @@ Everything is in a `.scrum/` folder in your project, which Git ignores by defaul
 
 | Artefact | What it tells you |
 | --- | --- |
-| Product Goal and Product Backlog | What you are aiming for, and the ordered user stories with acceptance criteria and points |
+| Product Goal and Product Backlog | What you are aiming for, and a card for each user story: title, priority and points, the story, then its acceptance criteria. The whole first backlog is written before Sprint 1 |
 | Definition of Done | What must be true before any story counts as finished |
 | Sprint Planning | The Sprint Goal, the stories chosen and the changes carried over from the last retrospective |
 | Sprint board | Who is doing what, and which stories are to do, being built, being checked, done or returned |

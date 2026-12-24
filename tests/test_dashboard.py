@@ -127,6 +127,25 @@ class DashboardTests(unittest.TestCase):
                 dashboard.validate(self.data)
 
 
+CARD = """### US-N
+
+| Title | Priority | Points |
+| --- | --- | --- |
+| Borrow a tool | High | 1 |
+
+**User story**
+
+As a member, I want to borrow a tool,
+so that I can use it at home.
+
+**Acceptance criteria**
+
+1. An available tool has a "Borrow" button.
+2. A wrong number shows a message.
+3. A borrowed tool shows "On loan".
+"""
+
+
 class RecordsPageTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -195,12 +214,15 @@ class RecordsPageTests(unittest.TestCase):
         self.assertEqual([], self.embedded()['unfinished'])
 
     def plan_first_sprint(self, statuses, verdict='Verdict: pass',
-                          request="The user's request, word for word:\n\nFix bookings\n", planning='State: active.\n'):
+                          request="The user's request, word for word:\n\nFix bookings\n", planning='State: active.\n',
+                          card=CARD):
         metrics = {'schema_version': 1, 'project': {'name': 'P', 'goal': 'G', 'data_kind': 'project'}, 'sprints': [],
                    'backlog': [{'id': f'US-{n}', 'title': 'T', 'points': 1, 'status': status, 'dod_met': False}
                                for n, status in enumerate(statuses, 1)]}
         self.write('metrics.json', json.dumps(metrics))
         self.write('PRODUCT_GOAL.md', request)
+        self.write('PRODUCT_BACKLOG.md', '## Story cards\n\n' + '\n'.join(
+            card.replace('US-N', item['id']) for item in metrics['backlog']))
         self.write('sprints/SPRINT-01-PLANNING.md', planning)
         if verdict:
             self.write('sprints/SPRINT-01-PLAN-CHECK.md', f'# Sprint 1 plan check\n\n{verdict}\n')
@@ -214,6 +236,24 @@ class RecordsPageTests(unittest.TestCase):
 
     def test_small_goal_may_use_one_sprint(self):
         self.assertIn('is ready to build', self.plan_first_sprint(['in_progress'] * 3).stdout)
+
+    def test_plan_with_an_incomplete_story_card_is_not_ready(self):
+        for changed, gap in ((CARD.replace('High', 'Urgent'), 'Priority'), (CARD.replace('| 1 |', '| 5 |'), 'metrics.json'),
+                             (CARD.replace('so that', 'and'), 'so that'), (CARD.replace('3. ', ''), 'acceptance criteria'),
+                             ('- US-N: borrow a tool\n', 'Title, Priority')):
+            with self.subTest(gap=gap):
+                result = self.plan_first_sprint(['in_progress', 'backlog'], card=changed)
+                self.assertEqual(1, result.returncode)
+                self.assertIn(gap, result.stdout.partition('US-2 needs')[2])
+
+    def test_documented_story_card_example_passes_the_check(self):
+        guide = (ROOT / 'skills/scrum-skill/references/story-card.md').read_text(encoding='utf-8')
+        example = guide.split('```text\n')[1].split('```')[0]
+        self.assertEqual([], dashboard.card_gaps(example, 3))
+
+    def test_card_is_not_confused_with_an_id_that_starts_the_same(self):
+        cards = dashboard.story_cards('### US-10\nten\n### US-1\none\n', ['US-1', 'US-10'])
+        self.assertEqual({'US-10': '\nten\n', 'US-1': '\none\n'}, cards)
 
     def test_plan_that_takes_the_whole_backlog_is_not_ready(self):
         result = self.plan_first_sprint(['in_progress'] * 4)

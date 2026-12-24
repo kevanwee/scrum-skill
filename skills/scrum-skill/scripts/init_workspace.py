@@ -144,12 +144,11 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                    + (team or "- Sequential generalist mode; no spawned agents claimed.") +
                    "\n\nProfile selection is configurable; no legal qualification or vendor tool is required.\n",
         "PRODUCT_BACKLOG.md": "# Ordered Product Backlog\n\nState: refinement pending; no accepted items or estimates invented.\n\n"
-                              "| Order | ID | Title | Story points | State | Sprint |\n"
-                              "| --- | --- | --- | --- | --- | --- |\n"
+                              "| Order | ID | Title | Priority | Points | State | Sprint |\n"
+                              "| --- | --- | --- | --- | --- | --- | --- |\n"
                               "\nStates: backlog, selected, done. See ESTIMATES.md for who sized each story and how.\n\n"
                               "## Story cards\n\n"
-                              "Give each story a heading with its ID and title, then: As a, I want, so that;\n"
-                              "numbered acceptance criteria; dependencies; assumptions. Keep far-off work as one-line epics.\n",
+                              "Write every story in the format in STORY_CARD.md, including those for later Sprints.\n",
         "ESTIMATES.md": "# Estimate decisions\n\nStory points are relative sizes, not hours: 1, 2, 3, 5, 8, 13. Split a story above 8.\n"
                         "Planning Poker: clarify, vote privately, reveal together, discuss differences, re-vote.\n"
                         "Record actual participants/votes/decision; agent estimates are labelled agent-estimated.\n\n"
@@ -214,6 +213,7 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
     artifacts["ACCOUNTABILITIES.md"] = read_guide(SKILL / "references/accountabilities.md")
     artifacts["WORKING_RULES.md"] = read_guide(SKILL / "references/working-rules.md")
     artifacts["PLAN_CHECK.md"] = read_guide(SKILL / "references/plan-check.md")
+    artifacts["STORY_CARD.md"] = read_guide(SKILL / "references/story-card.md")
     artifacts["STORY_CHECK.md"] = read_guide(SKILL / "references/story-check.md")
     profile = read_guide(SKILL / "assets/role-profile.md")
     for role in roles:

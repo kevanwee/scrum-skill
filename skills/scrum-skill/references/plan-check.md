@@ -16,6 +16,10 @@ them. So is a decision in `DECISIONS.md` that the user did not make.
    Then read the request sentence by sentence. A decision that leaves any sentence with no
    purpose has narrowed the request instead of meeting it. Name the sentence.
 3. Name every need that no story covers.
+   Then read every story card, for all Sprints, against `.scrum/STORY_CARD.md`. Name each
+   criterion that two testers could judge differently, and each story that does not say what
+   happens with wrong input, at its limits or when something fails. Name criteria that
+   contradict each other.
 4. Name every limit or assumption the user did not set, and what it costs them.
 5. Name every story that no user could use when it is finished, because it is only a layer,
    a test suite or a document about the others. Say which story it belongs in.
@@ -34,14 +38,16 @@ them. So is a decision in `DECISIONS.md` that the user did not make.
    | --- | --- | --- | --- | --- |
 
    Needs the plan misses:
+   Criteria that are vague, missing or contradictory:
    Limits the user did not set:
    Stories that are only a layer:
    Verdict: pass, or change needed
    ```
 
    Give "change needed" when the whole backlog would not meet a need in the request, when
-   information has nothing to carry it, when a decision narrows the request, when a story is only a layer, or when this Sprint
-   would leave nothing a user can use. Do not excuse one of these as acceptable or as a
+   information has nothing to carry it, when a decision narrows the request, when a story is only a layer, when a card is too
+   vague to test, when part of the Definition of Done is put off to a later Sprint, or when
+   this Sprint would leave nothing a user can use. Do not excuse one of these as acceptable or as a
    known risk. Say what has to change.
 7. When the verdict is "pass", add this Sprint's test cases to the table in
    `.scrum/EVIDENCE.md`: normal, negative, malformed input, and just below, at and above

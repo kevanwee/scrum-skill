@@ -18,6 +18,8 @@ PROJECT_RECORDS = (("PRODUCT_GOAL.md", "Product Goal"), ("DEFINITION_OF_DONE.md"
 REQUEST = "The user's request, word for word"
 PLAN_CHECK = "-PLAN-CHECK"
 SINGLE_SPRINT_STORIES = 3
+PRIORITIES = ("high", "medium", "low")
+FEWEST_CRITERIA = 3
 
 
 def number(value, name, signed=False):
@@ -186,6 +188,37 @@ def read_records(root):
     return records, missing
 
 
+def story_cards(backlog, ids):
+    names = "|".join(re.escape(story) for story in ids)
+    headings = list(re.finditer(rf"^#{{2,6}}\s.*?(?<![\w-])({names})(?![\w-]).*$", backlog, re.MULTILINE))
+    ends = [heading.start() for heading in headings[1:]] + [len(backlog)]
+    return {heading[1]: backlog[heading.end():end] for heading, end in zip(headings, ends)}
+
+
+def card_gaps(card, points):
+    gaps = []
+    row = re.search(r"^\|\s*Title\s*\|\s*Priority\s*\|\s*Points\s*\|\s*\n\|[-:| ]+\|\s*\n\|(.+)\|\s*$", card, re.MULTILINE)
+    title, priority, size = ([cell.strip(" *") for cell in row[1].split("|")] + [""] * 3)[:3] if row else ("",) * 3
+    if not title or priority.lower() not in PRIORITIES:
+        gaps.append("a Title, Priority (High, Medium or Low) and Points row")
+    elif points is None or size != f"{points:g}":
+        gaps.append("the same points as metrics.json")
+    story, _, criteria = card.partition("Acceptance criteria")
+    if not re.search(r"\bAs an? .+?\bI want .+?\bso that\b", story.replace("*", ""), re.DOTALL | re.IGNORECASE):
+        gaps.append('"As a ..., I want to ..., so that ..."')
+    if len(re.findall(r"^\d+[.)] +\S", criteria, re.MULTILINE)) < FEWEST_CRITERIA:
+        gaps.append(f"at least {FEWEST_CRITERIA} numbered acceptance criteria")
+    return gaps
+
+
+def incomplete_cards(data, records):
+    backlog = next((record["body"] for record in records if record["path"] == "PRODUCT_BACKLOG.md"), "")
+    cards = story_cards(backlog, [item["id"] for item in data["backlog"]])
+    gaps = {item["id"]: card_gaps(cards.get(item["id"], ""), item["points"])
+            for item in data["backlog"] if item["status"] != "done"}
+    return [f"{story} needs {', '.join(missing)}" for story, missing in gaps.items() if missing]
+
+
 def plan_problems(data, records):
     bodies = {record["path"]: record["body"] for record in records}
     sprint = sum(sprint["state"] == "completed" for sprint in data["sprints"]) + 1
@@ -203,6 +236,9 @@ def plan_problems(data, records):
         problems.append(f'"{REQUEST}" is blank in PRODUCT_GOAL.md')
     if not data["backlog"]:
         problems.append("metrics.json has no stories")
+    incomplete = incomplete_cards(data, records)
+    if incomplete:
+        problems.append("story cards in PRODUCT_BACKLOG.md do not follow STORY_CARD.md: " + "; ".join(incomplete))
     if sprint == 1 and len(data["backlog"]) > SINGLE_SPRINT_STORIES and all(
             item["status"] != "backlog" for item in data["backlog"]):
         problems.append(f"Sprint 1 takes all {len(data['backlog'])} stories; keep the ones its Goal can do without for later")
