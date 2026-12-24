@@ -50,10 +50,13 @@ def animate(svg: str, steps: list[str], dot_colour: str) -> str:
 if __name__ == "__main__":
     source, target = map(Path, sys.argv[1:3])
     name = target.stem.removesuffix("-dark")
-    dot_colour = "#0f766e" if name == target.stem else "#5eead4"
+    svg = source.read_text(encoding="utf-8")
+    dot_colour = "#0f766e"
+    if name != target.stem:
+        svg = svg.replace(ARCHIFY_DARK_PAGE, GITHUB_DARK_PAGE)
+        dot_colour = "#5eead4"
     target.write_text(
-        animate(source.read_text(encoding="utf-8"), STEPS[name].split(), dot_colour)
-        .replace(ARCHIFY_DARK_PAGE, GITHUB_DARK_PAGE),
+        animate(svg, STEPS[name].split(), dot_colour),
         encoding="utf-8",
         newline="\n",
     )
