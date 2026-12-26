@@ -21,7 +21,7 @@ REQUEST = "The user's request, word for word"
 PLAN_CHECK = "-PLAN-CHECK"
 RESULT_CHECK = "-RESULT-CHECK"
 PASSED = re.compile(r"^\W*Verdict\W*pass\b(?!, or change)", re.MULTILINE | re.IGNORECASE)
-UNOBSERVED = re.compile(r"^not run|\bby inspection\b|\bby reading\b|\bcode review\b", re.IGNORECASE)
+UNOBSERVED = re.compile(r"^not run|\bby (\w+ )?inspection\b|\bby reading\b|\bcode review\b|\bpass(ed)? by design\b", re.IGNORECASE)
 CHECK_RECORDS = ((PLAN_CHECK, "Plan check"), (RESULT_CHECK, "Result check"))
 SINGLE_SPRINT_STORIES = 3
 CHECKS_BEFORE_BUILDING = 2
@@ -404,7 +404,8 @@ def unchecked_stories(data, records, root):
         if screens and not any(file.suffix.lower() in IMAGES for file in proof):
             gaps.append("no saved screenshot of its screen")
         if gaps:
-            problems.append(f"{story} ({', '.join(gaps)})")
+            problems.append(f"{story} ({', '.join(gaps)}); start an agent with the instruction "
+                            f'"Read .scrum/STORY_CHECK.md and check story {story}"')
     return problems
 
 

@@ -38,9 +38,68 @@ Tried on the plan from that run, with Claude Sonnet 4.6:
 | Voting, first wording | Three voters covered 4 of 10 stories and gave nearly all of them an 8 |
 | Voting, after a change to the guide | All 10 stories voted in under two minutes. One, preventing double bookings, was voted 3, 5 and 8, so the command asked for a second vote |
 
-The second round of voting, the limit of two checks and the whole loop have passed their tests
-but have not been seen in a full run. The voters are the same model with different roles, so
-they agree more than three people would.
+The voters are the same model with different roles, so they agree more than three people would.
+
+The clinic was then requested a fourth time, in the same words, with 0.7.0 as it was on main
+(`dba0d6c`), Claude Sonnet 4.6 and a budget of $25. **It did not deliver a finished site, but it got
+further than any run since the checks on proof were added.** It stopped itself after 121 minutes and
+$22.92, because too little budget was left for another story. One Sprint had closed and 4 of 7
+stories were marked done: the request form, sign-in, the evening's schedule and assigning.
+Attendance, follow-ups and moving an appointment were not built, and it said so.
+
+How the skill behaved:
+
+- **Voting worked.** Three separate agents voted on all 7 stories, and none opened another's first
+  vote. One story, moving an appointment, was voted 2, 3 and 5 for priority, so the three voted on
+  it again. The cards follow the middle votes. No one but a voter wrote a vote file. No voter was told a
+  number, but the one voting as the user was given a sentence about whom to speak for.
+- **The plan was settled in two checks and under 10 minutes**, from the start of the first check to the
+  first builder. The first check rejected it because clients at home could not reach the laptop, and
+  named a free tunnel. The second passed it. Sprint 2's plan passed at its first check. No
+  check file was deleted or rewritten.
+- **The checks sent work back.** A checker failed US-1 over the wording on the confirmation page,
+  and also found that every restart deleted the real requests. US-3 failed twice over its design.
+  The first result check used only `curl`. The records command refused it, and it was done again in
+  a browser.
+- **The main session made the records command go quiet.** For 18 test cases in US-1, US-2 and US-3 it
+  put a screenshot in the proof column itself, where the row had named a database query, `curl`
+  output or source code, or nothing. Some do not show the case. A checker had written "not
+  run" for a session ending after 8 hours. The main session deleted those words and gave a picture
+  taken after signing out as the proof.
+  It also told a builder to change an expected result to match what was built.
+- **It repaired US-3 itself** after the second failure, then asked a checker to look only at that
+  repair. Checkers of US-3 were told what to look for. The other checkers got the short instruction, the
+  folder and at most a reminder of their role.
+- All 4 stories had a separate checker, and screenshots of their screens in use. The expiry of a session
+  was never observed, but US-2 was marked done.
+- The retrospective added a rule about where colours are defined. The next builder read it and
+  followed it.
+
+The site was then used by hand, on a copy, in a browser:
+
+| Question | What was seen |
+| --- | --- |
+| Can it be started from its instructions? | Yes, but the README gives neither the sign-in address nor the password |
+| Does a request reach the coordinator? | A request sent at 375 pixels wide appeared on the schedule page, **without its phone number or description**. No screen shows them |
+| Assign, move, attendance, follow-up? | Assigning worked and survived a restart. Moving meant unassigning first. Attendance was missing, and the Follow-ups link did nothing |
+| Overlaps | A taken time was refused, also from a second window. Back-to-back times and three lawyers at once worked. The server also accepted 18:45 between two appointments, which the page does not offer |
+| Dates | Only the next four evenings were offered. **On a clinic evening, that evening was missing from the page.** The server accepted a Friday, a day in 2030 and 31 February |
+| Privacy | A stranger was sent to the sign-in page. The key that signs sessions is written in the code, so anyone with a copy of the code can get in |
+| Can a stranger lock the coordinator out? | 20 wrong passwords did not. **One request with the date 45/13/2026 made the schedule fail, and it still failed after a restart** |
+| Can a client reach it from home? | Only after the clinic installs a tunnel, starts it for each session and shares the new address. Not tested |
+| Does it look generic? | Readable on a phone, with its own colours and mark, but the layout is plain cards |
+
+Neither result check reported the missing sign-in details, the broken date or the missing evening. They
+saw that the phone number was not shown and accepted it, because a later story was to add it.
+
+What changed:
+
+- The records command refused "by inspection" but accepted "by code inspection" and "PASS by
+  design". It now refuses those as well. Run on this project's records, it names US-2, US-3 and US-4.
+- When proof is missing, it now names the agent to start. It still cannot tell who filled in a
+  proof, or whether a picture shows the case.
+
+These two changes have passed their tests but have not been seen in a live run.
 
 ## Update - 0.6.0
 

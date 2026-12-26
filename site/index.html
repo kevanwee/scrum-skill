@@ -195,7 +195,7 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
             <p>The board says US-1 is done, so the command looks for an observed result, a checker and a saved screenshot. With them it has nothing to report. Had the checker written “PASS (by inspection)”, it would have printed this and exited with an error:</p>
           </div>
           <div class="show">
-            <pre class="out bad" tabindex="0"><code>Counted as Done, but EVIDENCE.md has test cases that nobody showed working: US-1 (no observed result, no saved proof, no saved screenshot of its screen)</code></pre>
+            <pre class="out bad" tabindex="0"><code>Counted as Done, but EVIDENCE.md has test cases that nobody showed working: US-1 (no observed result, no saved proof, no saved screenshot of its screen); start an agent with the instruction "Read .scrum/STORY_CHECK.md and check story US-1"</code></pre>
           </div>
         </article>
 
@@ -420,6 +420,7 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
           <tr><th scope="row">The same clinic, with the latest checks, first run</th><td>37 min</td><td>$4.67</td><td>No working site. Claude Code stopped the first builder while it was still working.</td></tr>
           <tr><th scope="row">The same clinic, with the latest checks, second run</th><td>34 min</td><td>$4.22</td><td>Nothing built. Six plans were rejected, then it stopped to ask a question.</td></tr>
           <tr><th scope="row">The same clinic, third run</th><td>94 min</td><td>About $18</td><td>No working site. The plan was checked 19 times, then the computer went down. Before that, a checker used the new form in a browser and found that it failed.</td></tr>
+          <tr><th scope="row">The same clinic, fourth run, version 0.7.0</th><td>121 min</td><td>$22.92</td><td>Unfinished. One Sprint closed and 4 of 7 stories were marked done, then the budget ran low. Requests arrive and can be assigned, but no screen shows the client’s phone number, and one malformed request breaks the coordinator’s page.</td></tr>
         </tbody>
       </table>
     </div>
@@ -434,14 +435,17 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
           <li>A plan checker must name a design to build. It may no longer hold the plan until the user answers.</li>
           <li>A plan gets two checks at most, and wording alone can’t reject it.</li>
           <li>A design that reaches people only in the same building is refused unless you asked for one.</li>
+          <li>“By code inspection” and “PASS by design” no longer count as results either. They had let a story through in the fourth run.</li>
+          <li>When proof is missing, the records command names the checker to start. In the fourth run the main session had filled in 18 proofs itself.</li>
         </ul>
       </div>
       <div>
         <h3>What is not proven</h3>
         <ul>
-          <li>No live run of the clinic website has delivered a working result. The last three did not finish a story, so the checks on proof were never reached.</li>
-          <li>The two-check limit and the voting were tried on one plan and in tests, but not yet in a full run.</li>
+          <li>No live run of the clinic website has delivered a finished, working result. The fourth marked 4 of 7 stories done.</li>
+          <li>The voting and the two-check limit worked in one live run. That run didn’t reach its goal, so the loop has not been seen through to the end.</li>
           <li>Codex and ordinary chat hosts have not been tested in live runs. Neither have macOS, screen readers or projects with existing production code.</li>
+          <li>The records command can’t tell who filled in a proof, or whether a picture shows what the row says. The newest two changes have only been tested, not used in a live run.</li>
           <li>Even the better check missed that clients’ phone numbers never reached the coordinator, and that any visitor could lock the coordinator out.</li>
         </ul>
       </div>
