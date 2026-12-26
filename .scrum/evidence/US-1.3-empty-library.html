@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+    <nav><a href="/manage" class="nav-link">Manage tools</a></nav>
+  </header>
+  <main>
+    
+    
+    
+
+    
+    <p class="empty-state">No tools in the library yet</p>
+    
+  </main>
+
+  <script>
+    function showBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'block';
+      document.getElementById('borrow-btn-' + id).style.display = 'none';
+    }
+    function hideBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'none';
+      document.getElementById('borrow-btn-' + id).style.display = 'inline-flex';
+    }
+    function showReturn(id) {
+      document.getElementById('return-' + id).style.display = 'block';
+      document.getElementById('return-btn-' + id).style.display = 'none';
+    }
+    function hideReturn(id) {
+      document.getElementById('return-' + id).style.display = 'none';
+      document.getElementById('return-btn-' + id).style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

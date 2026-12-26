@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+    <nav><a href="/manage" class="nav-link">Manage tools</a></nav>
+  </header>
+  <main>
+    
+    
+    <div class="messages">
+      
+      <p class="flash">This tool has already been returned</p>
+      
+    </div>
+    
+    
+
+    
+    <ul class="tool-list">
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Hammer</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+
+        
+        <div class="loan-info">
+          <span>Alice</span>
+          <span>Due: Sat 9 Jan</span>
+        </div>
+        
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="return-btn-1" class="btn btn-secondary"
+                  onclick="showReturn(1)">Return</button>
+
+          <div id="return-1" class="inline-section" style="display:none">
+            <p class="confirm-text">Return Hammer borrowed by Alice?</p>
+            <form method="post" action="/return/1">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Yes, return it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideReturn(1)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+      </li>
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Hammer</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="borrow-btn-2" class="btn btn-primary"
+                  style="display:inline-flex"
+                  onclick="showBorrow(2)">Borrow</button>
+
+          <div id="borrow-2" class="inline-section"
+               style="display:none">
+            
+            <form method="post" action="/borrow/2">
+              <label for="bname-2">Your name</label>
+              <input id="bname-2" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow(2)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+        
+
+      </li>
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Hammer</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="borrow-btn-3" class="btn btn-primary"
+                  style="display:inline-flex"
+                  onclick="showBorrow(3)">Borrow</button>
+
+          <div id="borrow-3" class="inline-section"
+               style="display:none">
+            
+            <form method="post" action="/borrow/3">
+              <label for="bname-3">Your name</label>
+              <input id="bname-3" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow(3)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+        
+
+      </li>
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Hammer</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="borrow-btn-4" class="btn btn-primary"
+                  style="display:inline-flex"
+                  onclick="showBorrow(4)">Borrow</button>
+
+          <div id="borrow-4" class="inline-section"
+               style="display:none">
+            
+            <form method="post" action="/borrow/4">
+              <label for="bname-4">Your name</label>
+              <input id="bname-4" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow(4)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+        
+
+      </li>
+      
+    </ul>
+    
+  </main>
+
+  <script>
+    function showBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'block';
+      document.getElementById('borrow-btn-' + id).style.display = 'none';
+    }
+    function hideBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'none';
+      document.getElementById('borrow-btn-' + id).style.display = 'inline-flex';
+    }
+    function showReturn(id) {
+      document.getElementById('return-' + id).style.display = 'block';
+      document.getElementById('return-btn-' + id).style.display = 'none';
+    }
+    function hideReturn(id) {
+      document.getElementById('return-' + id).style.display = 'none';
+      document.getElementById('return-btn-' + id).style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+    <nav><a href="/manage" class="nav-link">Manage tools</a></nav>
+  </header>
+  <main>
+    
+    
+    <div class="messages">
+      
+      <p class="flash">This tool has already been returned</p>
+      
+    </div>
+    
+    
+
+    
+    <ul class="tool-list">
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Hammer</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="borrow-btn-1" class="btn btn-primary"
+                  style="display:inline-flex"
+                  onclick="showBorrow(1)">Borrow</button>
+
+          <div id="borrow-1" class="inline-section"
+               style="display:none">
+            
+            <form method="post" action="/borrow/1">
+              <label for="bname-1">Your name</label>
+              <input id="bname-1" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow(1)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+        
+
+      </li>
+      
+    </ul>
+    
+  </main>
+
+  <script>
+    function showBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'block';
+      document.getElementById('borrow-btn-' + id).style.display = 'none';
+    }
+    function hideBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'none';
+      document.getElementById('borrow-btn-' + id).style.display = 'inline-flex';
+    }
+    function showReturn(id) {
+      document.getElementById('return-' + id).style.display = 'block';
+      document.getElementById('return-btn-' + id).style.display = 'none';
+    }
+    function hideReturn(id) {
+      document.getElementById('return-' + id).style.display = 'none';
+      document.getElementById('return-btn-' + id).style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

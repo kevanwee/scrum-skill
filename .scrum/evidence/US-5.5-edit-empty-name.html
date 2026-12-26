@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tools — Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Manage Tools</h1>
+    <nav><a href="/" class="nav-link">Home</a></nav>
+  </header>
+  <main>
+    <section class="add-tool-section">
+      <h2>Add a tool</h2>
+      
+      <form method="post" action="/manage/add">
+        <div class="field">
+          <label for="new-name">Name</label>
+          <input id="new-name" name="name" type="text" placeholder="Tool name">
+        </div>
+        <div class="field">
+          <label for="new-desc">Description</label>
+          <input id="new-desc" name="description" type="text" placeholder="Optional description">
+        </div>
+        <button type="submit" class="btn btn-primary">Add tool</button>
+      </form>
+    </section>
+
+    
+
+    
+    <ul class="tool-list">
+      
+      <li class="tool-card">
+        
+        <div class="edit-form">
+          
+          <p class="error">Tool name is required</p>
+          
+          <form method="post" action="/manage/edit/3">
+            <div class="field">
+              <label for="edit-name-3">Name</label>
+              <input id="edit-name-3" name="name" type="text" value="Ladder">
+            </div>
+            <div class="field">
+              <label for="edit-desc-3">Description</label>
+              <input id="edit-desc-3" name="description" type="text" value="Aluminium step ladder">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <a href="/manage" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+        
+      </li>
+      
+    </ul>
+    
+  </main>
+</body>
+</html>

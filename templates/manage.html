@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tools — Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Manage Tools</h1>
+    <nav style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/overdue" class="nav-link">Overdue</a>
+    </nav>
+  </header>
+  <main>
+    <section class="add-tool-section">
+      <h2>Add a tool</h2>
+      {% if add_error %}
+      <p class="error">{{ add_error }}</p>
+      {% endif %}
+      <form method="post" action="/manage/add" aria-label="Add a tool">
+        <div class="field">
+          <label for="new-name">Tool name</label>
+          <input id="new-name" name="name" type="text" placeholder="Tool name">
+        </div>
+        <div class="field">
+          <label for="new-desc">Description</label>
+          <input id="new-desc" name="description" type="text" placeholder="Optional description">
+        </div>
+        <button type="submit" class="btn btn-primary">Add tool</button>
+      </form>
+    </section>
+
+    {% if remove_error %}
+    <p class="error">{{ remove_error }}</p>
+    {% endif %}
+
+    {% if tools %}
+    <ul class="tool-list">
+      {% for tool in tools %}
+      <li class="tool-card">
+        {% if edit_id is defined and edit_id == tool.id %}
+        <div class="edit-form">
+          {% if edit_error %}
+          <p class="error">{{ edit_error }}</p>
+          {% endif %}
+          <form method="post" action="/manage/edit/{{ tool.id }}" aria-label="Edit {{ tool.name }}">
+            <div class="field">
+              <label for="edit-name-{{ tool.id }}">Name</label>
+              <input id="edit-name-{{ tool.id }}" name="name" type="text" value="{{ tool.name }}">
+            </div>
+            <div class="field">
+              <label for="edit-desc-{{ tool.id }}">Description</label>
+              <input id="edit-desc-{{ tool.id }}" name="description" type="text" value="{{ tool.description }}">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <a href="/manage" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+        {% else %}
+        <div class="tool-header">
+          <span class="tool-name">{{ tool.name }}</span>
+          <span class="badge badge-{{ tool.status | lower | replace(' ', '-') }}">{{ tool.status }}</span>
+        </div>
+        {% if tool.description %}
+        <p class="tool-desc">{{ tool.description }}</p>
+        {% endif %}
+        <div class="tool-actions">
+          <a href="/manage/edit/{{ tool.id }}" class="btn btn-secondary">Edit</a>
+          {% if tool.status != 'On loan' %}
+          <button id="remove-btn-{{ tool.id }}" class="btn btn-danger"
+                  data-tool-name="{{ tool.name }}"
+                  onclick="showRemove({{ tool.id }})">Remove</button>
+
+          <div id="remove-{{ tool.id }}" class="inline-section" style="display:none">
+            <p class="confirm-text">Remove {{ tool.name }}?</p>
+            <form method="post" action="/manage/remove/{{ tool.id }}">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, remove it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideRemove({{ tool.id }})">Cancel</button>
+              </div>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No tools yet. Add one above.</p>
+    {% endif %}
+  </main>
+
+  <script>
+    function showRemove(id) {
+      document.getElementById('remove-' + id).style.display = 'block';
+      document.getElementById('remove-btn-' + id).style.display = 'none';
+    }
+    function hideRemove(id) {
+      document.getElementById('remove-' + id).style.display = 'none';
+      document.getElementById('remove-btn-' + id).style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

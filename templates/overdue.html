@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overdue Loans — Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Overdue Loans</h1>
+    <nav style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/manage" class="nav-link">Manage tools</a>
+    </nav>
+  </header>
+  <main>
+    {% if overdue_loans %}
+    <ul class="tool-list">
+      {% for loan in overdue_loans %}
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">{{ loan.tool_name }}</span>
+          <span class="badge badge-on-loan">Overdue</span>
+        </div>
+        <div class="loan-info">
+          <span>{{ loan.borrower_name }}</span>
+          <span>Due: {{ loan.due_date_str }}</span>
+          <span>{{ loan.days_overdue }} day{{ 's' if loan.days_overdue != 1 else '' }} overdue</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No overdue loans — great!</p>
+    {% endif %}
+  </main>
+</body>
+</html>

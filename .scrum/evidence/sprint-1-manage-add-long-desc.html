@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tools — Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Manage Tools</h1>
+    <nav><a href="/" class="nav-link">Home</a></nav>
+  </header>
+  <main>
+    <section class="add-tool-section">
+      <h2>Add a tool</h2>
+      
+      <p class="error">Description must be 200 characters or fewer</p>
+      
+      <form method="post" action="/manage/add">
+        <div class="field">
+          <label for="new-name">Name</label>
+          <input id="new-name" name="name" type="text" placeholder="Tool name">
+        </div>
+        <div class="field">
+          <label for="new-desc">Description</label>
+          <input id="new-desc" name="description" type="text" placeholder="Optional description">
+        </div>
+        <button type="submit" class="btn btn-primary">Add tool</button>
+      </form>
+    </section>
+
+    
+
+    
+    <ul class="tool-list">
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">Hand drill</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+        
+        <p class="tool-desc">Cordless 18V drill with bits</p>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/1" class="btn btn-secondary">Edit</a>
+          
+          <form method="post" action="/manage/remove/1" style="display:inline">
+            <button type="submit" class="btn btn-danger"
+                    onclick="return confirm('Remove Hand drill?')">Remove</button>
+          </form>
+          
+        </div>
+        
+      </li>
+      
+    </ul>
+    
+  </main>
+</body>
+</html>

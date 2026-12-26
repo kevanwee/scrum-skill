@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+    <nav><a href="/manage" class="nav-link">Manage tools</a></nav>
+  </header>
+  <main>
+    
+    
+    <div class="messages">
+      
+      <p class="flash">This tool has already been returned</p>
+      
+    </div>
+    
+    
+
+    
+    <ul class="tool-list">
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+
+        
+        <div class="loan-info">
+          <span>Alice Neighbour</span>
+          <span>Due: Sat 9 Jan</span>
+        </div>
+        
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="return-btn-3" class="btn btn-secondary"
+                  onclick="showReturn(3)">Return</button>
+
+          <div id="return-3" class="inline-section" style="display:none">
+            <p class="confirm-text">Return AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA borrowed by Alice Neighbour?</p>
+            <form method="post" action="/return/3">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Yes, return it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideReturn(3)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+      </li>
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Ladder</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="borrow-btn-4" class="btn btn-primary"
+                  style="display:inline-flex"
+                  onclick="showBorrow(4)">Borrow</button>
+
+          <div id="borrow-4" class="inline-section"
+               style="display:none">
+            
+            <form method="post" action="/borrow/4">
+              <label for="bname-4">Your name</label>
+              <input id="bname-4" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow(4)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+        
+
+      </li>
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Saw</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+
+        
+        <div class="loan-info">
+          <span>PagoTest</span>
+          <span>Due: Sat 9 Jan</span>
+        </div>
+        
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="return-btn-5" class="btn btn-secondary"
+                  onclick="showReturn(5)">Return</button>
+
+          <div id="return-5" class="inline-section" style="display:none">
+            <p class="confirm-text">Return Saw borrowed by PagoTest?</p>
+            <form method="post" action="/return/5">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Yes, return it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideReturn(5)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+      </li>
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">Drill</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="borrow-btn-6" class="btn btn-primary"
+                  style="display:inline-flex"
+                  onclick="showBorrow(6)">Borrow</button>
+
+          <div id="borrow-6" class="inline-section"
+               style="display:none">
+            
+            <form method="post" action="/borrow/6">
+              <label for="bname-6">Your name</label>
+              <input id="bname-6" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow(6)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+        
+
+      </li>
+      
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">&lt;b&gt;Test&lt;/b&gt;&#39;&#34;</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+
+        
+
+        
+        <div class="tool-actions">
+          <button id="borrow-btn-7" class="btn btn-primary"
+                  style="display:inline-flex"
+                  onclick="showBorrow(7)">Borrow</button>
+
+          <div id="borrow-7" class="inline-section"
+               style="display:none">
+            
+            <form method="post" action="/borrow/7">
+              <label for="bname-7">Your name</label>
+              <input id="bname-7" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow(7)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+
+        
+
+      </li>
+      
+    </ul>
+    
+  </main>
+
+  <script>
+    function showBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'block';
+      document.getElementById('borrow-btn-' + id).style.display = 'none';
+    }
+    function hideBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'none';
+      document.getElementById('borrow-btn-' + id).style.display = 'inline-flex';
+    }
+    function showReturn(id) {
+      document.getElementById('return-' + id).style.display = 'block';
+      document.getElementById('return-btn-' + id).style.display = 'none';
+    }
+    function hideReturn(id) {
+      document.getElementById('return-' + id).style.display = 'none';
+      document.getElementById('return-btn-' + id).style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tools — Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Manage Tools</h1>
+    <nav><a href="/" class="nav-link">Home</a></nav>
+  </header>
+  <main>
+    <section class="add-tool-section">
+      <h2>Add a tool</h2>
+      
+      <form method="post" action="/manage/add" aria-label="Add a tool">
+        <div class="field">
+          <label for="new-name">Tool name</label>
+          <input id="new-name" name="name" type="text" placeholder="Tool name">
+        </div>
+        <div class="field">
+          <label for="new-desc">Description</label>
+          <input id="new-desc" name="description" type="text" placeholder="Optional description">
+        </div>
+        <button type="submit" class="btn btn-primary">Add tool</button>
+      </form>
+    </section>
+
+    
+    <p class="error">Cannot remove — currently on loan</p>
+    
+
+    
+    <ul class="tool-list">
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/3" class="btn btn-secondary">Edit</a>
+          
+        </div>
+        
+      </li>
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">Ladder</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/4" class="btn btn-secondary">Edit</a>
+          
+          <button id="remove-btn-4" class="btn btn-danger"
+                  data-tool-name="Ladder"
+                  onclick="showRemove(4)">Remove</button>
+
+          <div id="remove-4" class="inline-section" style="display:none">
+            <p class="confirm-text">Remove Ladder?</p>
+            <form method="post" action="/manage/remove/4">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, remove it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideRemove(4)">Cancel</button>
+              </div>
+            </form>
+          </div>
+          
+        </div>
+        
+      </li>
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">Saw</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/5" class="btn btn-secondary">Edit</a>
+          
+        </div>
+        
+      </li>
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">&lt;b&gt;Test&lt;/b&gt;&#39;&#34;</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+        
+        <p class="tool-desc">test</p>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/7" class="btn btn-secondary">Edit</a>
+          
+          <button id="remove-btn-7" class="btn btn-danger"
+                  data-tool-name="&lt;b&gt;Test&lt;/b&gt;&#39;&#34;"
+                  onclick="showRemove(7)">Remove</button>
+
+          <div id="remove-7" class="inline-section" style="display:none">
+            <p class="confirm-text">Remove &lt;b&gt;Test&lt;/b&gt;&#39;&#34;?</p>
+            <form method="post" action="/manage/remove/7">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, remove it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideRemove(7)">Cancel</button>
+              </div>
+            </form>
+          </div>
+          
+        </div>
+        
+      </li>
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">TestLadder</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+        
+        <p class="tool-desc">For testing</p>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/9" class="btn btn-secondary">Edit</a>
+          
+        </div>
+        
+      </li>
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">Bob&#39;s Hammer</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+        
+        <p class="tool-desc">Test apostrophe</p>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/10" class="btn btn-secondary">Edit</a>
+          
+        </div>
+        
+      </li>
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">Bob&#39;s Hammer</span>
+          <span class="badge badge-available">Available</span>
+        </div>
+        
+        <p class="tool-desc">Has apostrophe</p>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/11" class="btn btn-secondary">Edit</a>
+          
+          <button id="remove-btn-11" class="btn btn-danger"
+                  data-tool-name="Bob&#39;s Hammer"
+                  onclick="showRemove(11)">Remove</button>
+
+          <div id="remove-11" class="inline-section" style="display:none">
+            <p class="confirm-text">Remove Bob&#39;s Hammer?</p>
+            <form method="post" action="/manage/remove/11">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, remove it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideRemove(11)">Cancel</button>
+              </div>
+            </form>
+          </div>
+          
+        </div>
+        
+      </li>
+      
+      <li class="tool-card">
+        
+        <div class="tool-header">
+          <span class="tool-name">US6TestTool</span>
+          <span class="badge badge-on-loan">On loan</span>
+        </div>
+        
+        <p class="tool-desc">For test 6.4b</p>
+        
+        <div class="tool-actions">
+          <a href="/manage/edit/12" class="btn btn-secondary">Edit</a>
+          
+        </div>
+        
+      </li>
+      
+    </ul>
+    
+  </main>
+
+  <script>
+    function showRemove(id) {
+      document.getElementById('remove-' + id).style.display = 'block';
+      document.getElementById('remove-btn-' + id).style.display = 'none';
+    }
+    function hideRemove(id) {
+      document.getElementById('remove-' + id).style.display = 'none';
+      document.getElementById('remove-btn-' + id).style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# US-5 check
+
+Checked by: Claude Sonnet 4.6, at revision: working tree (2026-12-26). Ran all cases in a real browser using `.scrum/browse.py` with Google Chrome headless. Flask server started with `python app.py` on port 5000; fresh `library.db` for each run.
+
+| Case | What I did | Observed result | Proof | Works? |
+| --- | --- | --- | --- | --- |
+| US-5.1 | Loaded home page; clicked "Manage tools" link; on manage page filled Name="Ladder", Description="Aluminium step ladder"; clicked "Add tool"; loaded home page; restarted server and reloaded home page | "Manage tools" link present in navbar on home page. After adding, "Ladder" appeared on manage page with "Available" badge and "Edit"/"Remove" buttons; home page showed "Ladder" as "Available" with "Borrow" button. After server restart "Ladder" and its description were still present. | evidence/US-5.1-home-manage-link.png, evidence/US-5.1-manage-after-add.png, evidence/US-5.1-home-after-add.png, evidence/US-5.1-after-restart.png | yes |
+| US-5.2 | On manage page, filled Description="test", left Name empty, clicked "Add tool" | Shows "Tool name is required". Only "Ladder" in the tool list; no new tool added. | evidence/US-5.2-empty-name.png | yes |
+| US-5.3 | On manage page, filled Name="X", clicked "Add tool" | Tool "X" appeared in the list as "Available". Added successfully. | evidence/US-5.3-one-char-name.png | yes |
+| US-5.4 | On manage page, filled Name with exactly 80 "A" characters, clicked "Add tool" | The 80-character tool appeared in the list as "Available". Added successfully. | evidence/US-5.4-80-char-name.png | yes |
+| US-5.5 | Navigated to `/manage/edit/1` (Ladder); cleared the Name field using CSS selector `#edit-name-1` and clicked "Save" — observed error; then filled Name="Step Ladder" and clicked "Save" | Empty-name edit showed "Tool name is required" and kept tool name as "Ladder". Rename to "Step Ladder" succeeded; manage page and home page both showed "Step Ladder". | evidence/US-5.5-edit-empty-name.png, evidence/US-5.5-manage-after-edit.png, evidence/US-5.5-home-after-edit.png | yes |
+| US-5.6 | On manage page, clicked "Remove" on "Step Ladder" (available) | A **native browser `confirm()` dialog** appeared: "Remove Step Ladder?" — browse.py auto-accepted it. "Step Ladder" was removed from manage page and home page. Removal itself works, but the confirmation is a native dialog, not an inline page section. See finding 1. | evidence/US-5.6-after-remove.png, evidence/US-5.6-home-after-remove.png | no |
+| US-5.7 | Borrowed tool "X" (tool ID 2); loaded manage page — confirmed no "Remove" button for "X"; POSTed directly to `/manage/remove/2` | Manage page shows only "Edit" for "X" (on loan), no "Remove" button. Direct POST returned "Cannot remove — currently on loan" error. Tool remained in catalogue. | evidence/US-5.7-on-loan-no-remove.png | yes |
+| US-5.8 | Added tool "Saw"; stopped server; restarted with `python app.py`; loaded home page | "Saw" still present on home page after restart. Persistence confirmed. | evidence/US-5.8-after-restart.png | yes |
+| US-5.9 | On manage page, filled Name with exactly 81 "B" characters, clicked "Add tool" | Shows "Tool name must be 80 characters or fewer". No 81-character tool appeared in the list. | evidence/US-5.9-81-char-name.png | yes |
+| US-5.10 | On manage page, clicked "Remove" on an available tool and observed whether an inline section or a native dialog appeared | A **native browser `confirm()` dialog** fired (browse.py reported "dialog accepted: Remove Step Ladder?"). No inline confirmation section was rendered on the page. | evidence/US-5.6-after-remove.png | no |
+
+**Findings, with how to repeat each:**
+
+1. **Remove uses a native `confirm()` dialog — DoD violation.** In `templates/manage.html` the Remove button is `<button … onclick="return confirm('Remove {{ tool.name }}?')">Remove</button>`. The Definition of Done (added in Sprint 1 retrospective) explicitly requires: "All destructive actions (remove, delete) use an inline page confirmation section, not a browser `confirm()` dialog." On mobile browsers `confirm()` is suppressed, so the button silently deletes the tool without any confirmation. To repeat: open `/manage` in a browser, click "Remove" on any available tool, and observe a native dialog rather than an inline page section. This is also the subject of US-6 (which is in the backlog and not yet built). The first checker noted this risk but gave a pass; however the DoD is unambiguous. This criterion is not met.
+
+**Verdict: change needed**
+
+US-5.6 and US-5.10 fail because the Remove confirmation uses a native browser `confirm()` dialog rather than an inline page section. This violates the Definition of Done item added in the Sprint 1 retrospective. All other acceptance criteria (1–3, 5, 6) and all other test cases pass. No test cases were deleted or weakened since the previous check.

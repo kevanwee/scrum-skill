@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+    <nav style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a href="/overdue" class="nav-link">Overdue</a>
+      <a href="/manage" class="nav-link">Manage tools</a>
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="messages">
+      {% for msg in messages %}
+      <p class="flash">{{ msg }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% if tools %}
+    <ul class="tool-list">
+      {% for tool in tools %}
+      <li class="tool-card">
+        <div class="tool-header">
+          <span class="tool-name">{{ tool.name }}</span>
+          <span class="badge badge-{{ tool.status | lower | replace(' ', '-') }}">{{ tool.status }}</span>
+        </div>
+
+        {% if tool.status == 'On loan' and tool.id in loans %}
+        <div class="loan-info">
+          <span>{{ loans[tool.id].borrower_name }}</span>
+          <span>Due: {{ loans[tool.id].due_date_str }}</span>
+        </div>
+        {% endif %}
+
+        {% if tool.status == 'Available' %}
+        <div class="tool-actions">
+          <button id="borrow-btn-{{ tool.id }}" class="btn btn-primary"
+                  style="display:{{ 'none' if active_borrow_tool_id == tool.id else 'inline-flex' }}"
+                  onclick="showBorrow({{ tool.id }})">Borrow</button>
+
+          <div id="borrow-{{ tool.id }}" class="inline-section"
+               style="display:{{ 'block' if active_borrow_tool_id == tool.id else 'none' }}">
+            {% if active_borrow_tool_id == tool.id and borrow_error %}
+            <p class="error">{{ borrow_error }}</p>
+            {% endif %}
+            <form method="post" action="/borrow/{{ tool.id }}">
+              <label for="bname-{{ tool.id }}">Your name</label>
+              <input id="bname-{{ tool.id }}" name="borrower_name" type="text"
+                     placeholder="Enter your name" autocomplete="name">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideBorrow({{ tool.id }})">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if tool.status == 'On loan' %}
+        <div class="tool-actions">
+          <button id="return-btn-{{ tool.id }}" class="btn btn-secondary"
+                  onclick="showReturn({{ tool.id }})">Return</button>
+
+          <div id="return-{{ tool.id }}" class="inline-section" style="display:none">
+            <p class="confirm-text">Return {{ tool.name }} borrowed by {{ loans[tool.id].borrower_name if tool.id in loans else 'unknown' }}?</p>
+            <form method="post" action="/return/{{ tool.id }}">
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Yes, return it</button>
+                <button type="button" class="btn btn-secondary"
+                        onclick="hideReturn({{ tool.id }})">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No tools in the library yet</p>
+    {% endif %}
+  </main>
+
+  <script>
+    function showBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'block';
+      document.getElementById('borrow-btn-' + id).style.display = 'none';
+    }
+    function hideBorrow(id) {
+      document.getElementById('borrow-' + id).style.display = 'none';
+      document.getElementById('borrow-btn-' + id).style.display = 'inline-flex';
+    }
+    function showReturn(id) {
+      document.getElementById('return-' + id).style.display = 'block';
+      document.getElementById('return-btn-' + id).style.display = 'none';
+    }
+    function hideReturn(id) {
+      document.getElementById('return-' + id).style.display = 'none';
+      document.getElementById('return-btn-' + id).style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

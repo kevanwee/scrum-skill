@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Neighbourhood Tool Library",
+    "goal": "a small website for a neighbourhood tool library",
+    "data_kind": "project"
+  },
+  "baseline": {"scope_points": 18, "unestimated_count": 0},
+  "backlog": [
+    {"id": "US-1", "title": "View the tool catalogue", "points": 3, "status": "done", "dod_met": true},
+    {"id": "US-2", "title": "Borrow a tool", "points": 5, "status": "done", "dod_met": true},
+    {"id": "US-3", "title": "Return a tool", "points": 3, "status": "done", "dod_met": true},
+    {"id": "US-5", "title": "Manage the tool catalogue", "points": 5, "status": "done", "dod_met": true},
+    {"id": "US-6", "title": "Safe remove confirmation", "points": 2, "status": "done", "dod_met": true},
+    {"id": "US-4", "title": "See overdue loans", "points": 2, "status": "backlog", "dod_met": false}
+  ],
+  "sprints": [
+    {
+      "id": "S1",
+      "label": "Sprint 1",
+      "state": "completed",
+      "snapshot": {"scope_points": 20, "completed_points": 18, "unestimated_count": 0},
+      "scope_changes": {"added_points": 2, "removed_points": 0, "reestimated_delta": 0},
+      "velocity_items": [
+        {"id": "US-1", "points": 3, "dod_met": true},
+        {"id": "US-2", "points": 5, "dod_met": true},
+        {"id": "US-3", "points": 3, "dod_met": true},
+        {"id": "US-5", "points": 5, "dod_met": true},
+        {"id": "US-6", "points": 2, "dod_met": true}
+      ]
+    }
+  ]
+}
