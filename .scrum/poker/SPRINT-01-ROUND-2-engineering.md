@@ -1,0 +1,3 @@
+| Story | Priority | Points | Why |
+| --- | --- | --- | --- |
+| US-5 | 3 | 5 | Bumped priority from 2 to 3: the user voter is right that "can work around it" fits better than "small improvement" — the unassign-then-reassign workaround works but is clumsy enough to be a real friction point. Bumped points from 3 to 5: the user voter's reasoning is persuasive — a full move-mode state machine (enter mode, highlight original slot as moving, cancel via button and Escape, same concurrency message as US-4) is more incremental work than I first credited, even though the availability and topic-match rules are already built in US-4. |

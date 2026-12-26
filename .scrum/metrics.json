@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Harbour Street Legal Clinic",
+    "goal": "Build a website for Harbour Street Legal Clinic, a volunteer-run community legal clinic, to replace a shared spreadsheet and WhatsApp.",
+    "data_kind": "project"
+  },
+  "baseline": {"scope_points": 32, "unestimated_count": 0},
+  "backlog": [
+    {"id": "US-1", "title": "Client requests an appointment", "points": 5, "status": "done", "dod_met": true},
+    {"id": "US-2", "title": "Coordinator logs in to the protected dashboard", "points": 3, "status": "done", "dod_met": true},
+    {"id": "US-3", "title": "Coordinator sees the evening schedule at a glance", "points": 5, "status": "done", "dod_met": true},
+    {"id": "US-6", "title": "Coordinator marks attendance and records follow-up notes", "points": 5, "status": "in_progress", "dod_met": false},
+    {"id": "US-4", "title": "Coordinator assigns a pending request to a lawyer and time slot", "points": 8, "status": "in_progress", "dod_met": false},
+    {"id": "US-7", "title": "Coordinator views the follow-up list", "points": 3, "status": "backlog", "dod_met": false},
+    {"id": "US-5", "title": "Coordinator moves an existing appointment", "points": 3, "status": "backlog", "dod_met": false}
+  ],
+  "sprints": [
+    {
+      "id": "S1",
+      "label": "Sprint 1",
+      "state": "completed",
+      "snapshot": {
+        "scope_points": 32,
+        "completed_points": 13,
+        "unestimated_count": 0
+      },
+      "scope_changes": {
+        "added_points": 0,
+        "removed_points": 0,
+        "reestimated_delta": 0
+      },
+      "velocity_items": [
+        {"id": "US-1", "points": 5, "dod_met": true},
+        {"id": "US-2", "points": 3, "dod_met": true},
+        {"id": "US-3", "points": 5, "dod_met": true}
+      ]
+    },
+    {
+      "id": "S2",
+      "label": "Sprint 2",
+      "state": "active",
+      "snapshot": {
+        "scope_points": 32,
+        "completed_points": 13,
+        "unestimated_count": 0
+      },
+      "scope_changes": {
+        "added_points": 0,
+        "removed_points": 0,
+        "reestimated_delta": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Harbour Street Legal Clinic{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a href="{{ url_for('index') }}" class="site-name">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="12" y1="4" x2="12" y2="20"/>
+          <line x1="4"  y1="8" x2="20" y2="8"/>
+          <path d="M4 8 L2 14 Q4 16 6 14 Z"/>
+          <path d="M20 8 L18 14 Q20 16 22 14 Z"/>
+          <line x1="8" y1="20" x2="16" y2="20"/>
+        </svg>
+        Harbour Street Legal Clinic
+      </a>
+      {% if session.get('user_id') %}
+      <a href="{{ url_for('auth.logout') }}" class="sign-out-link">Sign out</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Harbour Street Legal Clinic &middot; Free legal advice &middot; Tuesdays and Thursdays 6:30&ndash;9:00 pm</p>
+    </div>
+  </footer>
+</body>
+</html>

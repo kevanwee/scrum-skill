@@ -1,0 +1,3 @@
+| Story | Priority | Points | Why |
+| --- | --- | --- | --- |
+| US-5 | 3 | 3 | Priority revised down from 5: both engineering and user correctly note the coordinator can unassign and re-assign manually, making the workaround easy — that is a "can work around it" situation, not "a person is let down." Points unchanged at 3: the user's argument for 5 points rests on implementation complexity (AJAX, concurrency), which is engineering's concern; from a design perspective the move-mode states (source-cell highlight, cancel affordance, toast variant) are modest additions on the patterns already defined in US-4. |

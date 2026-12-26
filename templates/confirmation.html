@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Requested &ndash; Harbour Street Legal Clinic{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <h1>Request received</h1>
+    <p class="subtitle">Thank you. Keep your reference code &mdash; you may need it if you contact us.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="confirmation-card">
+
+    <p class="ref-label">Your reference code</p>
+    <p class="ref-code" aria-label="Reference code {{ appt.ref_code }}">{{ appt.ref_code }}</p>
+
+    <div class="confirmation-details">
+      <div class="confirmation-detail">
+        <span class="detail-label">Topic</span>
+        <span class="detail-value">{{ appt.topic }}</span>
+      </div>
+      <div class="confirmation-detail">
+        <span class="detail-label">Preferred date</span>
+        <span class="detail-value">
+          {% if appt.preferred_date %}
+            {{ appt.preferred_date | format_date }}
+          {% else %}
+            No date preference given
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="confirmation-msg" role="status">
+      We will be in touch to confirm your time.
+    </div>
+
+    <p class="back-link"><a href="{{ url_for('index') }}">Back to the clinic home page</a></p>
+
+  </div>
+</div>
+{% endblock %}

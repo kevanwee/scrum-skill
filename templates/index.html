@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Harbour Street Legal Clinic &ndash; Free Legal Advice{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <h1>Harbour Street Legal Clinic</h1>
+    <p class="subtitle">Free legal advice from qualified volunteer lawyers &mdash; no cost, no appointment needed to inquire.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <section aria-label="When we are open">
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>Sessions</h3>
+        <p class="value">Tuesday &amp; Thursday evenings</p>
+      </div>
+      <div class="info-card">
+        <h3>Time</h3>
+        <p class="value">6:30 pm &ndash; 9:00 pm</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Topics we cover">
+    <h2>Topics our lawyers cover</h2>
+    <p>Our volunteer lawyers give free advice on these four areas:</p>
+    <ul class="topics-list" role="list">
+      <li class="topic-tag">Tenancy</li>
+      <li class="topic-tag">Employment</li>
+      <li class="topic-tag">Family</li>
+      <li class="topic-tag">Debt</li>
+    </ul>
+    <p>Each session is 30 minutes. You speak one-to-one with a qualified lawyer. Everything you share is confidential.</p>
+  </section>
+
+  <div class="language-notice" role="note" aria-label="Language assistance">
+    <div class="lang-line">
+      <span class="lang-code">EN</span>
+      <span>Need help in another language? Call us: 020 7000 0000.</span>
+    </div>
+    <div class="lang-line">
+      <span class="lang-code">ES</span>
+      <span>&iquest;Necesita ayuda en otro idioma? Ll&aacute;menos: 020 7000 0000.</span>
+    </div>
+    <div class="lang-line">
+      <span class="lang-code">FR</span>
+      <span>Besoin d&rsquo;aide dans une autre langue&nbsp;? Appelez-nous&nbsp;: 020 7000 0000.</span>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <h2>Request an appointment</h2>
+    <p>Fill in the short form and a coordinator will be in touch to confirm your time.</p>
+    <a href="{{ url_for('appointment_request') }}" class="btn-primary">Request an appointment</a>
+  </div>
+
+</div>
+{% endblock %}

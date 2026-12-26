@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule &ndash; Harbour Street Legal Clinic{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page" data-session-date="{{ selected_date or '' }}">
+
+  <nav class="dashboard-nav" aria-label="Coordinator navigation">
+    <div class="dashboard-nav-inner">
+      <a href="{{ url_for('dashboard') }}" class="active" aria-current="page">Schedule</a>
+      <a href="#">Follow-ups</a>
+    </div>
+  </nav>
+
+  <div class="session-selector-wrap">
+    <h2>Evening schedule</h2>
+    <div class="session-selector" role="group" aria-label="Select session date">
+      {% for date_str, date_label in next_dates_labeled %}
+      <a href="{{ url_for('dashboard', date=date_str) }}"
+         class="session-btn {% if date_str == selected_date %}selected{% endif %}"
+         {% if date_str == selected_date %}aria-current="date"{% endif %}>
+        {{ date_label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="assign-bar" class="assign-bar hidden" aria-live="polite">
+    <span id="assign-bar-text" class="assign-bar-text"></span>
+    <button type="button" class="btn-cancel-assign" id="btn-cancel-assign">Cancel</button>
+  </div>
+
+  <div class="dashboard-layout">
+
+    <section class="schedule-panel" aria-label="Appointment schedule">
+      <table class="schedule-table" aria-label="Schedule grid for {{ selected_date | format_session_date }}">
+        <thead>
+          <tr>
+            <th class="time-header" scope="col"></th>
+            {% for lawyer in lawyers %}
+            <th scope="col">{{ lawyer.name }}</th>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="time-header" scope="col"></th>
+            {% for lawyer in lawyers %}
+            <th scope="col" class="lawyer-topics-cell">{{ lawyer.topics | replace(',', ', ') | title }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for slot in time_slots %}
+          <tr>
+            <td class="time-cell">{{ slot }}</td>
+            {% for lawyer in lawyers %}
+              {% set cell_key = slot + '_' + lawyer.id | string %}
+              {% set cell = sessions.get(cell_key) %}
+              <td class="{% if cell %}slot-assigned{% else %}slot-empty{% endif %}"
+                  data-slot="{{ slot }}"
+                  data-lawyer-id="{{ lawyer.id }}"
+                  data-lawyer-name="{{ lawyer.name }}"
+                  data-lawyer-topics="{{ lawyer.topics }}"
+                  {% if cell %}data-appointment-id="{{ cell.appointment_id }}"{% endif %}>
+                {% if cell %}
+                <span class="slot-name">{{ cell.given_name }}</span>
+                <span class="slot-topic">{{ cell.topic | title }}</span>
+                <button class="btn-unassign" type="button" data-appointment-id="{{ cell.appointment_id }}">Unassign</button>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="pending-panel" aria-label="Pending requests">
+      <h2>
+        Pending requests
+        {% if pending %}
+        <span class="pending-count">({{ pending | length }})</span>
+        {% endif %}
+      </h2>
+
+      {% if pending %}
+        {% for req in pending %}
+        <div class="pending-item"
+             role="button"
+             tabindex="0"
+             data-ref="{{ req.ref_code }}"
+             data-topic="{{ req.topic }}"
+             data-name="{{ req.given_name }}"
+             data-preferred="{{ req.preferred_date | format_session_date }}">
+          <span class="pending-name">{{ req.given_name }}</span>
+          <span class="pending-meta">{{ req.topic | title }}</span>
+          <span class="pending-meta">{{ req.preferred_date | format_session_date }}</span>
+          <span class="pending-ref">{{ req.ref_code }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="pending-empty">No pending requests.</p>
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

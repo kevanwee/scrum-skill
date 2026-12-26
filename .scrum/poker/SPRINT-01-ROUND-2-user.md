@@ -1,0 +1,3 @@
+| Story | Priority | Points | Why |
+| --- | --- | --- | --- |
+| US-5 | 3 | 3 | Priority unchanged: the coordinator can still unassign and re-assign manually, so they are inconvenienced but not truly let down — the double-booking problem is already solved by US-4. Points changed from 5 to 3: design and engineering both gave 3 independently, and their reasoning holds — move mode reuses the slot-availability logic, topic-match rules, concurrency guard, and toast pattern that US-4 already establishes; the incremental pieces (move-mode UI state, cancel/Escape, one DB update instead of insert) are modest. The round-1 user comparison to US-3 in size was wrong; US-3 builds the whole grid and visual identity from scratch, which is a larger foundation. |

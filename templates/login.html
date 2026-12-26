@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in &ndash; Harbour Street Legal Clinic{% endblock %}
+
+{% block content %}
+<div class="login-page">
+  <div class="container">
+    <div class="login-card">
+      <h1 class="login-heading">Sign in</h1>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="auth-notice" role="status">
+            {{ messages[0] }}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% if error %}
+        <div class="auth-error" role="alert" id="login-error">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+        <div class="field">
+          <label for="username" class="form-label">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-input{% if error %} error{% endif %}"
+            value="{{ username }}"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            {% if error %}aria-describedby="login-error"{% endif %}
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input{% if error %} error{% endif %}"
+            autocomplete="current-password"
+            {% if error %}aria-describedby="login-error"{% endif %}
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Sign in</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

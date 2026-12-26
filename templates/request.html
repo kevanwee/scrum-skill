@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Request an Appointment &ndash; Harbour Street Legal Clinic{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <h1>Request an appointment</h1>
+    <p class="subtitle">Sessions run Tuesday and Thursday evenings, 6:30&ndash;9:00 pm. Each session is 30 minutes.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="language-notice" role="note" aria-label="Language assistance">
+    <div class="lang-line">
+      <span class="lang-code">EN</span>
+      <span>Need help in another language? Call us: 020 7000 0000.</span>
+    </div>
+    <div class="lang-line">
+      <span class="lang-code">ES</span>
+      <span>&iquest;Necesita ayuda en otro idioma? Ll&aacute;menos: 020 7000 0000.</span>
+    </div>
+    <div class="lang-line">
+      <span class="lang-code">FR</span>
+      <span>Besoin d&rsquo;aide dans une autre langue&nbsp;? Appelez-nous&nbsp;: 020 7000 0000.</span>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('appointment_request') }}" novalidate>
+
+    <div class="form-card">
+
+      <div class="form-section">
+        <label class="form-label" for="given_name">Your first name</label>
+        <input
+          class="form-input{% if errors.given_name %} error{% endif %}"
+          type="text"
+          id="given_name"
+          name="given_name"
+          value="{{ form_data.get('given_name', '') }}"
+          autocomplete="given-name"
+          aria-describedby="{% if errors.given_name %}err-given_name{% endif %}"
+          aria-required="true"
+        >
+        {% if errors.given_name %}
+        <p class="error-msg" id="err-given_name" role="alert">{{ errors.given_name }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-section">
+        <label class="form-label" for="contact">Phone number or email address</label>
+        <input
+          class="form-input{% if errors.contact %} error{% endif %}"
+          type="text"
+          id="contact"
+          name="contact"
+          value="{{ form_data.get('contact', '') }}"
+          autocomplete="email"
+          aria-describedby="contact-hint{% if errors.contact %} err-contact{% endif %}"
+          aria-required="true"
+        >
+        <p class="field-hint" id="contact-hint">We will only use this to confirm your appointment.</p>
+        {% if errors.contact %}
+        <p class="error-msg" id="err-contact" role="alert">{{ errors.contact }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-section">
+        <fieldset>
+          <legend class="form-label">Topic
+            <span class="req-note">&mdash; choose one</span>
+          </legend>
+          {% if errors.topic %}
+          <p class="error-msg" role="alert">{{ errors.topic }}</p>
+          {% endif %}
+          <div class="topic-buttons" role="group">
+            {% for topic_val, topic_label in topics %}
+            <div class="topic-btn">
+              <input
+                type="radio"
+                name="topic"
+                id="topic-{{ topic_val }}"
+                value="{{ topic_val }}"
+                {% if form_data.get('topic') == topic_val %}checked{% endif %}
+              >
+              <label for="topic-{{ topic_val }}">{{ topic_label }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label" for="description">
+          Brief description of your issue
+          <span class="optional">&mdash; optional</span>
+        </label>
+        <textarea
+          class="form-textarea"
+          id="description"
+          name="description"
+          maxlength="500"
+          rows="4"
+          aria-describedby="char-counter desc-hint"
+        >{{ form_data.get('description', '') }}</textarea>
+        <p class="field-hint" id="desc-hint">Plain words are fine. Maximum 500 characters.</p>
+        <p class="char-counter" id="char-counter" aria-live="polite">500 characters remaining</p>
+      </div>
+
+      <div class="form-section">
+        <fieldset>
+          <legend class="form-label">Preferred session date
+            <span class="optional">&mdash; optional</span>
+          </legend>
+          <p class="field-hint">Choose the evening that suits you, or leave as &ldquo;No date preference&rdquo;.</p>
+          <div class="date-buttons" role="group">
+            <div class="date-btn">
+              <input
+                type="radio"
+                name="preferred_date"
+                id="date-none"
+                value=""
+                {% if not form_data.get('preferred_date') %}checked{% endif %}
+              >
+              <label for="date-none">No date preference</label>
+            </div>
+            {% for d in clinic_dates %}
+            <div class="date-btn">
+              <input
+                type="radio"
+                name="preferred_date"
+                id="date-{{ loop.index }}"
+                value="{{ d.isoformat() }}"
+                {% if form_data.get('preferred_date') == d.isoformat() %}checked{% endif %}
+              >
+              <label for="date-{{ loop.index }}">{{ d | format_date }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="form-section">
+        <button type="submit" class="btn-primary btn-full">Send request</button>
+      </div>
+
+    </div>
+
+  </form>
+
+</div>
+
+<script>
+(function () {
+  var textarea = document.getElementById('description');
+  var counter = document.getElementById('char-counter');
+  var max = 500;
+  function update() {
+    var remaining = max - textarea.value.length;
+    counter.textContent = remaining + ' characters remaining';
+    if (remaining <= 50) {
+      counter.classList.add('counter-red');
+    } else {
+      counter.classList.remove('counter-red');
+    }
+  }
+  textarea.addEventListener('input', update);
+  update();
+}());
+</script>
+{% endblock %}
