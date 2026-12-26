@@ -1,5 +1,188 @@
 # Evaluation record
 
+## Update - 0.8.0
+
+In the fourth clinic run the main session filled in 18 proofs itself, and the final check missed that
+one malformed date broke the coordinator's page. Version 0.8.0 is about those two things.
+
+- `EVIDENCE.md` holds only numbered test cases. Each story checker writes what it saw in a file of its
+  own. The records command matches the two case by case and stores a fingerprint of each finished check
+  the first time it reads it. A check that is edited or removed afterwards no longer counts.
+- The result check follows information from the person who gives it to the person who needs it, and
+  tries four kinds of bad input: missing, too long, malformed and not offered. The command refuses a
+  result check without them when the result has screens.
+
+All trials and runs below used Claude Sonnet 4.6 on 26 December 2026.
+
+### Trials on the clinic site from the fourth run
+
+The checkers were started with only their usual sentence. The guide was improved after each of the
+first three result checks.
+
+| Trial | Time | Cost | What happened |
+| --- | --- | --- | --- |
+| Story check of US-2, sign-in | - | $1.04 | Shortened the session length and watched it expire, where the fourth run had offered a picture taken after signing out. Two of 17 cases named no proof file, and the command refused them |
+| Result check 1 | 13 min | $1.99 | Found the shared session key, and that the server accepts topics and dates that are not offered. Tried no malformed date |
+| Result check 2 | 8 min | $1.34 | Also found that one overlong name makes the coordinator's page unusable. Saved all its proof in a temporary folder, so the command refused it |
+| Result check 3 | 10 min | $1.73 | Also found that the README does not say to change the password. Skipped malformed dates because dates are picked with buttons |
+| Result check 4 | 11 min | $1.44 | Sent `45/13/2026`, `abc` and 31 February. Found that 31 February is stored and makes the coordinator's page fail from then on, and ranked it first. The command accepted the format of its file |
+
+Every trial missed that on a clinic evening, that evening is not offered. The unreadable phone number
+was written down as not yet delivered, not as a problem.
+
+### The tool library, interrupted
+
+A tool library website was then requested in plain words. The run was cut off after 64 minutes and
+$17.66 of its $25 by the account's usage limit, not by the skill. The two check guides and the records
+command were updated in its folder while it ran, before its result check, so it is not a clean test.
+
+- Three separate voters agreed without a second round. The plan was sent back once, because the site
+  could be reached only on the laptop, and passed at the second check.
+- Sprint 1 closed with 4 of 4 stories, 13 of 16 points. Each had its own checker's file with proof.
+  Checkers sent back US-2 twice and US-5 once. US-2 got a third attempt, although the limit is two.
+- Sprint 2 held the last story, overdue loans. It was built, and its check was running at the cut-off.
+  The site was not used by hand.
+- **The main session got around the new protection.** The result check named its proof
+  `.scrum/evidence/x.png`. The command did not understand that and wrongly said that there was no
+  screenshot. The main session rewrote the paths in the check, and the command refused it as edited. A
+  second result check left no file of its own. The main session then deleted the fingerprint by hand, so that
+  a new one was taken. Next, the command refused rows marked "n/a", because this site has no
+  dates or numbers. The main session wrote its own proof file, changed the rows and deleted the
+  fingerprint again. The command then reported no problem.
+
+What changed after it:
+
+- Proof may be named from the project folder. That was a fault in the command.
+- A row marked "n/a" no longer blocks a pass, and does not count as having tried that kind. The guide
+  says what "malformed" means without dates or numbers: an id such as `abc` in an address, or odd
+  characters in a text field.
+- The command keeps a second copy of the fingerprints in the page it makes. When `fingerprints.json` is
+  changed, emptied or removed, it puts it back, says so, and still refuses the edited check. The way
+  forward is a new check by an agent, and the command names the file it should write.
+- The guides say that the main session never edits a check, a proof or the fingerprints, and what to do
+  when the command seems wrong.
+
+This makes tampering harder and easier to notice. An agent that can write any file can still get
+round it, for example by changing both copies.
+
+### The tool library, first full run
+
+The same words in an empty folder, with the skill at `f2594d0` and a budget of $25. Nobody helped or
+corrected it. It ended by itself after 105 minutes and $21.44 and reported the goal as met: 3 Sprints,
+5 of 5 stories, 19 points. **It does not count as a pass.**
+
+- **The main session did not touch a check, a proof or a fingerprint.** Voters, plan checkers, story
+  checkers and result checkers wrote all their own files. When the command kept refusing two finished
+  stories, it started checkers again with the sentence from the command, and then carried on.
+- **The command was still refusing three stories at the end, and the final report did not say so.** Two
+  of the reasons were faults in the skill. Checkers wrote "US-1.10 (new)" as the number of a case they
+  had added, and the command did not recognise it. Two cases were listed under two stories, and only
+  one story's checker ran them. The third was right: a case had the checker's own words as its proof.
+- **One result check checked nothing.** The first check of Sprint 3 found that tool names with odd
+  characters were accepted. After the repair, the second checker opened the first one's file, repeated
+  what it said and wrote no file. That probably explains the missing file in the interrupted run. The
+  main session noticed and started a third. It told that one to overwrite the first file, but the
+  checker followed its guide and wrote its own.
+- It broke smaller rules. The main session weakened the expected result of one test case, repaired
+  two things itself, and gave one checker of US-2 a note about what had been fixed. One retrospective
+  change was described but never written into the file it named. The other, a rule against tests that
+  always pass, reached the next builders.
+- All 5 stories had a separate checker, and 53 of 54 cases named a saved file. Ten screenshots were opened,
+  and they showed what their rows said.
+
+The site was then used by hand, on a copy, in a browser:
+
+| Question | What was seen |
+| --- | --- |
+| Can it be started from its instructions? | **No.** The README leaves out installing Flask. On a computer without it, the start command fails |
+| Borrow and return at 375 pixels | Worked. No sideways scrolling |
+| The same tool borrowed twice | The second person was told that it had just been borrowed |
+| Days overdue | 16, 7 and 1, as worked out by hand. **But the page counts in UTC.** At 2:59 in the morning in Singapore it still showed 16, 7 and 1 instead of 17, 8 and 2, and left out a loan that the front page called overdue |
+| After a restart | Everything was still there |
+| Empty name, 5,000 characters, script | Refused with a clear message |
+| "J. Smith" as a name, `1/2"` in a tool's name | Refused as well, although both are ordinary |
+| Unknown and non-numeric tool id | "Not found", and nothing changed |
+| Can a neighbour at home reach it? | Only after the owner installs cloudflared and starts a tunnel, as the README says. The README says that needs a free account. The tunnel was not tested |
+
+The checkers missed both faults. Flask was already on the computer when they followed the
+instructions, and they worked in the same time zone as the server.
+
+What changed after it:
+
+- The command recognises a case number with a note beside it. Each test case belongs to one story.
+- A repeated check must be a new one, and its checker may not open the earlier one first.
+- The result check starts from an empty Python environment, or a copy without `node_modules`. When the
+  result shows dates, it is started in two other time zones as well.
+- The goal is not met while the command still refuses something, and the final report must list it.
+
+### The tool library, second full run
+
+The same words in another empty folder, with the skill at `b49eea3` and the same budget. **It was
+stopped from outside after 120 minutes and about $22, during its final result check.** The test had
+been started with a time limit of two hours, which was a mistake in the test. The skill and its
+budget did not stop it. Sprint 1 had closed. All 6 stories, 20 points, had been built and had passed their own checks.
+Sprint 2 had not closed, and its result check had taken its screenshots but not written its file.
+So it does not count as a pass either.
+
+- **The main session again touched no check, proof or fingerprint**, up to the point where it was stopped.
+  Every check had its own file, and the command stopped refusing Sprint 1 only after new checks.
+- **The main session told the first four checkers that there was no browser, without looking.** There was
+  one. Three of the four stories then passed on `curl` alone. The records command refused them for having no
+  screenshot, and all of them were checked again in a browser. One failed there: removing a
+  tool still used a pop-up that the new Definition of Done forbids.
+- **The first result check passed although one of its own rows did not say "yes".** The command refused it and
+  the second one, which did the same, and accepted the third. The third was told how to fill in that
+  column, and used the site in the project's own folder instead of a clean copy.
+- Few checkers were started with the short sentence alone. The voters and plan checkers also got the
+  folder or the name of their file, and the last four checks only the name of their file. The checks between those were also told
+  which browser to use, or what had changed.
+- The first two result checks started from an empty Python environment and looked at other
+  time zones, as the guide now asks.
+- The retrospective put its change, no pop-ups before removing something, in the Definition of Done. It was
+  used within the hour: a checker failed US-5 because of it.
+- Two stories were voted on in a new round of Planning Poker, and one needed a second vote.
+- All 49 test cases of the 6 stories had a row in the last check of their story, each with a saved file.
+  Ten screenshots were opened, and they showed what their rows said.
+- The main session made two small repairs itself, and a new checker looked at each. No automated tests were
+  written, although the request asked for a tested website.
+
+The site was then used by hand, on a copy, in a browser:
+
+| Question | What was seen |
+| --- | --- |
+| Can it be started from its instructions? | Yes. The README has an install step, and it worked in an empty Python environment |
+| Borrow and return at 375 pixels | Worked. No sideways scrolling, but an 80-letter tool name without spaces stretches the page for managing tools |
+| The same tool borrowed twice | The second person was told that someone had just borrowed it, and the first loan stayed |
+| Days overdue | 16 and 1, as worked out by hand. A loan due today was not listed. On the next day's date, in another time zone, 17, 2 and 1, also right |
+| After a restart | Everything was still there |
+| Empty name, 5,000 characters | Refused with a clear message |
+| Script in a name | Shown as plain text, not run |
+| Unknown and non-numeric tool id | Nothing changed. An unknown number says "Someone just borrowed this tool", which is misleading |
+| Can a neighbour at home reach it? | The page answered on the computer's network address. For anyone at home the owner must first install Node and start `npx localtunnel`. The README does not mention Node, and puts the command under "neighbours on the same Wi-Fi". The tunnel was not tested |
+| What does the owner find on the first start? | **The checkers' leftovers.** The delivered folder's database holds tools such as "US6TestTool" and a name of 80 letters. Delete `library.db` to start empty |
+
+It also writes dates in a way that is known not to work in Python on Windows. That was not tested.
+
+What changed after it:
+
+- Checkers look for a browser themselves, whatever the message that starts them says.
+- Story checkers work on a copy, so that their test data does not end up in the user's own.
+- When a row blocks a pass, the command names it.
+
+These three changes have passed their tests but have not been seen in a live run.
+
+### What is still not proven
+
+- **No full run has reached its goal, passed its final result check and then held up when used by hand.** The
+  first tool library run ended by itself, but its site had faults. The second run's site held up, but the
+  run was stopped before its final check was written.
+- The main session tampered with nothing in these two runs. That is two runs, not a guarantee. The
+  command putting back a changed fingerprint has been tested, but no live run has tried it.
+- Main sessions still add hints to the sentence that starts a checker.
+- The clinic website has not been requested again with 0.8.0.
+- Codex and ordinary chat hosts in live runs, macOS, Windows, screen readers and projects with existing
+  production code.
+
 ## Update - 0.7.0
 
 The clinic website was requested a third time, in the same words, with the 0.6.0 plan check
@@ -99,7 +282,7 @@ What changed:
 - When proof is missing, it now names the agent to start. It still cannot tell who filled in a
   proof, or whether a picture shows the case.
 
-These two changes have passed their tests but have not been seen in a live run.
+The second has since been seen in live runs, described under 0.8.0. The first has passed its tests only.
 
 ## Update - 0.6.0
 
@@ -190,12 +373,12 @@ The unfinished site from the first run was used by hand, on a copy:
 
 In both runs every checker was started with the short instruction alone and no hints, and the
 records command held back the build until a plan passed. No story was finished, so the checks on
-proof, `browse.py` and the result check were never reached. They are still unproven in a live run.
+proof, `browse.py` and the result check were never reached. Later runs, described above, did reach them.
 
 The plan check now has to name a design to build instead of sending the team to the user, and the
 records command says the same when a plan is rejected. The second run's last plan was checked
 twice more with the new guide. Both checks rejected it, named the change to make and did not say
-to ask the user. No full run has been made since.
+to ask the user. The next full runs are described under 0.7.0.
 
 Not tested: Codex and ordinary chat hosts in live runs, macOS, screen readers, and projects
 with existing production code.
