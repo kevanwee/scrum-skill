@@ -531,6 +531,8 @@ class RecordsPageTests(unittest.TestCase):
         result = (guides / 'result-check.md').read_text(encoding='utf-8')
         for guide in (result, (guides / 'story-check.md').read_text(encoding='utf-8')):
             self.assertIn('Do not open an earlier check', guide)
+            self.assertIn('before you write that there is no browser', guide)
+            self.assertIn('new temporary folder', guide)
         for needed in ('python -m venv', 'TZ=Pacific/Kiritimati', 'TZ=Pacific/Pago_Pago'):
             self.assertIn(needed, result)
         self.assertIn('Your file is .scrum/sprints/SPRINT-01-RESULT-CHECK-2.md', (guides / 'sprint-loop.md').read_text(encoding='utf-8'))
@@ -567,6 +569,11 @@ class RecordsPageTests(unittest.TestCase):
                 result = self.close_first_sprint(SEEN.replace('US-1.txt', 'home.png'), f'{tables}\nVerdict: pass\n')
                 self.assertEqual(int(bool(gap)), result.returncode, result.stdout)
                 self.assertIn(gap or 'Created', result.stdout)
+
+    def test_row_that_blocks_a_pass_is_named(self):
+        result = self.close_sprint_with_screens(JOURNEY.replace('| yes', '| n/a') + '\n' + INPUTS.replace('| yes', '| no', 1))
+        self.assertEqual(1, result.returncode)
+        self.assertIn('does not say that it works: Phone number, missing', result.stdout)
 
     def test_edited_result_check_needs_a_new_one(self):
         self.close_first_sprint(result_check='Verdict: change needed\n')

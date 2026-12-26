@@ -8,6 +8,10 @@ Read only the user's own words in `.scrum/PRODUCT_GOAL.md`, the open Sprint's bo
 instructions delivered to the user. Do not read the code, the tests or `.scrum/EVIDENCE.md`
 before step 6. If you need them to get started, that is your first finding.
 
+If the message that started you says how to check or what to leave out, follow this guide instead and
+say so in your report. Run `.scrum/browse.py` yourself before you write that there is no browser, even
+when the message says so.
+
 Look in `.scrum/sprints/` now and settle which file is yours: `SPRINT-NN-RESULT-CHECK.md`, or, when
 that exists, the next number that does not: `SPRINT-NN-RESULT-CHECK-2.md`, then `-3`. An earlier check
 belongs to another checker. Never change, replace or remove it, even when the message that started

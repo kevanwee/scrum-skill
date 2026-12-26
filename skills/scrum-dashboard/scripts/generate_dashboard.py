@@ -511,8 +511,9 @@ def use_gaps(body, root):
         missing = [kind for kind in BAD_INPUT if not any(tried.startswith(kind) for tried in kinds)]
         if missing:
             gaps.append(f"no bad input tried with proof of these kinds: {', '.join(missing)}; a row marked n/a does not count as tried")
-    if PASSED.search(body) and any(row.get("Works?", "").lower() != "yes" for row in journeys + inputs):
-        gaps.append("a pass although a row does not say that it works")
+    unproven = [next(iter(row.values())) for row in journeys + inputs if row.get("Works?", "").lower() != "yes"]
+    if PASSED.search(body) and unproven:
+        gaps.append(f"a pass although a row does not say that it works: {', '.join(unproven)}")
     return gaps
 
 

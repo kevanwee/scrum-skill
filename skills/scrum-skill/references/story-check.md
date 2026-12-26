@@ -5,13 +5,15 @@ front of you. Reading the code, finding that a file exists and repeating what th
 said are not checks.
 
 If the message that started you says how to check, such as by reading files, or which problems
-to leave out, follow this guide instead and say so in your report.
+to leave out, follow this guide instead and say so in your report. Run `.scrum/browse.py` yourself
+before you write that there is no browser, even when the message says so.
 
 Read the story in `.scrum/PRODUCT_BACKLOG.md`, its test cases in `.scrum/EVIDENCE.md`,
 `.scrum/WORKING_RULES.md`, `.scrum/DEFINITION_OF_DONE.md` and your profile in `.scrum/roles/`.
 
-1. Run the result the way its user would: start it, open it, call it, or read it as they
-   would. Run the project's tests and keep their output.
+1. Copy the project to a new temporary folder and work there, so that your test data never ends up
+   in the user's own. Run the result the way its user would: start it, open it, call it, or read
+   it as they would. Run the project's tests and keep their output.
    Open every screen the story touches in a real browser and use it: click, type and read
    what appears. `.scrum/browse.py` does this with the Chrome or Edge already installed and
    needs nothing else. Each run starts signed out, so include the sign-in steps:

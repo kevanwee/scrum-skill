@@ -102,7 +102,7 @@ a meeting or a person who was not asked a question.
    whole batch, and do not build faster than the checkers can keep up.
 5. **Verify.** Start an agent that did not build the story, with "Read
    .scrum/STORY_CHECK.md and check story US-N". Add nothing about how
-   to check or what was fixed. It runs the result and writes what it
+   to check, what was fixed or what the computer has. It runs the result and writes what it
    observed in its own file, `checks/US-N-CHECK.md`, then `-2` and so on. Pass: mark the story done on
    the board and run the [records command](#figures-and-the-records-page). If the command says
    that a checker did not show it working, it is not Done: have it checked again. The command
