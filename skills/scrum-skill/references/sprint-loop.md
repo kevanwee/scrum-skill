@@ -57,6 +57,16 @@ a meeting or a person who was not asked a question.
    correct the cards from what you learned and add new ones. Tailor the Definition of Done.
    List what you assumed that the user did not say, and do not invent limits or numbers
    without marking them as assumptions.
+   Then hold Planning Poker for the priority and points of every new or changed card. List the
+   stories in `metrics.json` with `null` points and start three agents at the same time, each with
+   "Read .scrum/PLANNING_POKER.md and vote in round 1 of Sprint N on every story, as <name>". Use three
+   different roles from the team, or `user` for one that votes as the people in the request.
+   Add nothing about which numbers you expect. Run the
+   [records command](#figures-and-the-records-page): it reveals the result and names any story
+   whose votes are far apart. For those, start the same three once more, with "vote in round 2
+   of Sprint N as <name>, on US-3 and US-5". After round 2 the middle vote stands. Copy the numbers to the
+   cards and `metrics.json`, and order the backlog by priority, highest first. A story moves up
+   only when one above it depends on it. Between equals, the smaller goes first.
 2. **Plan.** Set one Sprint Goal: the smallest result the user could use. Select only the
    stories it needs and leave the rest for later Sprints, so that the first review and
    retrospective can still change them. A goal of three or fewer stories may be one Sprint.
@@ -68,16 +78,18 @@ a meeting or a person who was not asked a question.
 3. **Check the plan.** Run the [records command](#figures-and-the-records-page) and fix any
    story card it names. Then start an agent that will not build, with "Read .scrum/PLAN_CHECK.md
    and check the plan of Sprint N". It compares the plan with the user's own words, writes
-   its verdict to `SPRINT-NN-PLAN-CHECK.md`, and once the plan passes writes the test cases
+   its verdict to `SPRINT-NN-PLAN-CHECK.md`, and writes the test cases
    in `EVIDENCE.md`. Only that agent writes those. Start it with that sentence and nothing else: telling it what
-   is settled or what not to raise makes the check worthless. If it asks for a change, fix the
-   plan and have it checked again. If it passes with new wording for a criterion, put the
-   wording in and go on. Fix it by changing the design, never by deciding that the user
+   is settled or what not to raise makes the check worthless. Put its new wording in and go on; that needs no other check. If it
+   says "change needed", make every change it lists and have the plan checked a second time. That
+   is the last check. If it still asks for changes, make them, say what you did under "Changes
+   after the last check" at the end of the planning file, and build. The one exception is a design that reaches
+   people only in the same building: the command refuses it until the design changes. Keep
+   every check file. Fix it by changing the design, never by deciding that the user
    meant less, and never by putting off part of the Definition of Done: a story that needs
    sign-in to protect people's details includes it or waits for it. When a request has two readings, build the one that gives every sentence a
    purpose, and tell the user which one you chose. Once planning has started, do not stop to ask:
-   there may be nobody to answer. If the same need is rejected twice, better wording will not
-   settle it. Change what gets built. For something with a screen, the design agent writes a short
+   there may be nobody to answer. Better wording does not settle a missing need. Change what gets built. For something with a screen, the design agent writes a short
    design brief before the first screen is built. Mark the Sprint active and run the
    [records command](#figures-and-the-records-page). Start no builder until it prints
    "plan is ready to build".
@@ -206,7 +218,9 @@ Use as many agents as there are independent stories, within the host's limits.
   When only an article or summary about a case, law or study was opened, write "seen in
   commentary only" and link the commentary. Label every citation, including statutes.
 - **A host without agents**, such as an ordinary chat. Work through the same steps and both
-  check guides in sequence, and put "main session, not independent" as the checker. Check each story in a separate pass, starting from its test cases rather than
+  check guides in sequence, and put "main session, not independent" as the checker. Vote once, as
+  `main-session`, and say that it was one opinion and not Planning Poker. Never write votes for
+  agents that did not run. Check each story in a separate pass, starting from its test cases rather than
   from memory of writing it. Record that no independent agent checked it.
 - **A host without a project folder.** Keep one short record in the conversation: goal,
   Definition of Done, stories with points and state, points remaining, and the

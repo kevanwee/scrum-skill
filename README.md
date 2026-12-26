@@ -28,6 +28,7 @@ agent starts next, what it is told, and what must be on record before work goes 
 | --- | --- |
 | `scrum-skill` | Turns your goal into story cards and runs the Sprints |
 | `scrum-dashboard` | Checks the records for gaps and makes the page you read |
+| Voters | Three agents vote separately on the priority and size of every story |
 | Plan checker | Compares the plan with your words before anything is built |
 | Builders | Build one story each, with the role profiles it needs |
 | Story checker | Uses a finished story it did not build, and saves proof |
@@ -49,7 +50,12 @@ sign-in, for example, gets engineering, QA, design and security.
 
 Before anything is built, an agent that will not build it compares the plan with your exact
 words and looks for ways it could be followed and still let you down. Building starts only
-when that check is on record.
+when that check is on record. A plan gets two checks at most, so it can't be polished forever.
+
+Priorities and sizes come from Planning Poker. Three agents vote on every story before seeing
+each other's numbers. Where they are far apart, they read each other's reasons and vote once
+more, and the middle vote stands. The backlog follows those numbers, and you can overrule any of
+them.
 
 No story counts as done until a different agent has used it and saved a screenshot or output
 that shows it working. The records command checks this as soon as a story is marked done. At the end of each Sprint, an agent that built nothing starts the whole
@@ -149,7 +155,8 @@ Everything is in a `.scrum/` folder in your project, which Git ignores by defaul
 
 | Artefact | What it tells you |
 | --- | --- |
-| Product Goal and Product Backlog | What you are aiming for, and a card for each user story: title, priority and points, the story, then its acceptance criteria. The whole first backlog is written before Sprint 1 |
+| Product Goal and Product Backlog | What you are aiming for, and a card for each user story: title, voted priority and points, the story, then its acceptance criteria. The whole first backlog is written before Sprint 1 |
+| Planning Poker votes | What each agent voted for every story, and why |
 | Definition of Done | What must be true before any story counts as finished |
 | Sprint Planning | The Sprint Goal, the stories chosen and the changes carried over from the last retrospective |
 | Sprint board | Who is doing what, and which stories are to do, being built, being checked, done or returned |

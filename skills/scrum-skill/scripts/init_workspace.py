@@ -146,11 +146,11 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
         "PRODUCT_BACKLOG.md": "# Ordered Product Backlog\n\nState: refinement pending; no accepted items or estimates invented.\n\n"
                               "| Order | ID | Title | Priority | Points | State | Sprint |\n"
                               "| --- | --- | --- | --- | --- | --- | --- |\n"
-                              "\nStates: backlog, selected, done. See ESTIMATES.md for who sized each story and how.\n\n"
+                              "\nStates: backlog, selected, done. Priority and points are voted: see PLANNING_POKER.md and the votes in `poker/`.\n\n"
                               "## Story cards\n\n"
                               "Write every story in the format in STORY_CARD.md, including those for later Sprints.\n",
         "ESTIMATES.md": "# Estimate decisions\n\nStory points are relative sizes, not hours: 1, 2, 3, 5, 8, 13. Split a story above 8.\n"
-                        "Planning Poker: clarify, vote privately, reveal together, discuss differences, re-vote.\n"
+                        "Priority and points come from Planning Poker: three agents vote in `poker/`, the records command compares them.\n"
                         "Record actual participants/votes/decision; agent estimates are labelled agent-estimated.\n\n"
                         "| Item ID | Points (number/null) | Unestimated/agent-estimated/agreed | Method | Actual participants and decision source | Date | Uncertainty/reference |\n"
                         "| --- | --- | --- | --- | --- | --- | --- |\n",
@@ -192,7 +192,8 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                                 "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
                                 "\nStory states: todo, building, verifying, done, returned.\n",
         "sprints/SPRINT-01-PLANNING.md": "# Sprint 1 planning\n\nState: not run.\nRun by:\n\n"
-                                         "Retro changes applied from the previous Sprint:\nWhy this Goal:\nStories selected, with points:\nOrder and parallel work:\nRisks:\n",
+                                         "Retro changes applied from the previous Sprint:\nWhy this Goal:\nStories selected, with points:\nOrder and parallel work:\nRisks:\n\n"
+                                         "Changes after the last check:\n",
         "sprints/SPRINT-01-REVIEW.md": "# Sprint 1 review\n\nState: not run.\nRun by:\n\n"
                                       "Working result checked, and how:\nProgress toward the Product Goal:\n"
                                       "Done:\nReturned, with reasons:\nBacklog changes:\nProduct Owner feedback (only if actually given):\n",
@@ -214,6 +215,7 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
     artifacts["ACCOUNTABILITIES.md"] = read_guide(SKILL / "references/accountabilities.md")
     artifacts["WORKING_RULES.md"] = read_guide(SKILL / "references/working-rules.md")
     artifacts["PLAN_CHECK.md"] = read_guide(SKILL / "references/plan-check.md")
+    artifacts["PLANNING_POKER.md"] = read_guide(SKILL / "references/planning-poker.md")
     artifacts["browse.py"] = read_guide(SKILL / "scripts/browse.py")
     artifacts["RESULT_CHECK.md"] = read_guide(SKILL / "references/result-check.md")
     artifacts["STORY_CARD.md"] = read_guide(SKILL / "references/story-card.md")

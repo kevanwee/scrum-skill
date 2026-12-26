@@ -23,16 +23,21 @@ When the user asks for something to be delivered, of any size or kind, do these 
    If this skill was called with arguments, compare them with that message. Whatever they
    add, such as a technology, a limit or a feature, is a guess you made while calling it.
    Leave it out of the request and do not plan from it. Then write the whole first backlog
-   as cards in the format in `.scrum/STORY_CARD.md`, and plan Sprint 1.
-4. Start an agent with the instruction "Read .scrum/PLAN_CHECK.md and check the plan of
+   as cards in the format in `.scrum/STORY_CARD.md`.
+4. Set each card's priority and points by Planning Poker: start three agents at once, each with
+   "Read .scrum/PLANNING_POKER.md and vote in round 1 of Sprint 1 on every story,
+   as <role>". The records
+   command compares the votes. Order the backlog by them and plan Sprint 1.
+5. Start an agent with the instruction "Read .scrum/PLAN_CHECK.md and check the plan of
    Sprint 1". It writes its own file; never write that file yourself. Do not start a
-   builder until the records command prints "plan is ready to build".
-5. Start agents to build, and others to check with "Read .scrum/STORY_CHECK.md and check
+   builder until the records command prints "plan is ready to build". A plan gets two checks
+   at most; then make the changes and build.
+6. Start agents to build, and others to check with "Read .scrum/STORY_CHECK.md and check
    story US-1". Send the checkers those sentences alone; hints about what is settled or
    how to check have let broken work pass. You are the Scrum Master: do not
    build stories or check them yourself while the host can start agents. In Claude Code
    that is the Agent tool, called Task in older versions.
-6. Start an agent that built nothing with "Read .scrum/RESULT_CHECK.md and check the result
+7. Start an agent that built nothing with "Read .scrum/RESULT_CHECK.md and check the result
    of Sprint 1". What it finds becomes the next Sprint's stories. Never tell the user the
    goal is met without its pass. Close the Sprint with a review, a retrospective whose changes you apply, and a
    refreshed records page. Then start the next Sprint in the same turn.
@@ -118,8 +123,7 @@ Split toward a small usable slice with its safety controls, not department-sized
 Write each story's test cases from its criteria before it is built.
 
 Planning records why (one Sprint Goal), what (feasible selected items) and how
-(the Developers' adaptable plan). Size every selected story in points so
-the burndown and velocity mean something. Keep one active Sprint and update its
+(the Developers' adaptable plan). Vote on every story's priority and points. Keep one active Sprint and update its
 plan as evidence changes. Read [artifact templates](references/templates.md) only
 for the records needed now.
 

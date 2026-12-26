@@ -5,6 +5,7 @@ import json
 import math
 import os
 import re
+import statistics
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
@@ -23,7 +24,15 @@ PASSED = re.compile(r"^\W*Verdict\W*pass\b(?!, or change)", re.MULTILINE | re.IG
 UNOBSERVED = re.compile(r"^not run|\bby inspection\b|\bby reading\b|\bcode review\b", re.IGNORECASE)
 CHECK_RECORDS = ((PLAN_CHECK, "Plan check"), (RESULT_CHECK, "Result check"))
 SINGLE_SPRINT_STORIES = 3
-PRIORITIES = ("high", "medium", "low")
+CHECKS_BEFORE_BUILDING = 2
+AFTER_LAST_CHECK = "Changes after the last check"
+REACHES = ("anywhere", "same building", "same device")
+ASKED_FOR_ON_SITE = re.compile(r"\bwi-?fi\b|\bintranet\b|\b(local|office|internal) network\b|\bon[- ]site\b", re.IGNORECASE)
+PRIORITY_DECK = (1, 2, 3, 5, 8)
+POINTS_DECK = (*PRIORITY_DECK, 13)
+VOTERS = 3
+NO_VOTES = "no votes yet"
+SOLE_VOTERS = ({"main-session"}, {"product-owner"})
 FEWEST_CRITERIA = 3
 SCREENS = (".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".ejs", ".hbs", ".jinja", ".jinja2")
 IMAGES = (".png", ".jpg", ".jpeg", ".webp")
@@ -182,11 +191,12 @@ def read_records(root):
     boards.sort(key=lambda stem: int(stem.split("-")[1]), reverse=True)
     wanted = [(f"sprints/{stem}{suffix}.md", title, f"Sprint {int(stem.split('-')[1])}")
               for stem in boards for suffix, title in SPRINT_RECORDS]
-    wanted += [(f"sprints/{stem}{suffix}.md", title, f"Sprint {int(stem.split('-')[1])}")
+    wanted += [(f"sprints/{path.name}", title, f"Sprint {int(stem.split('-')[1])}")
                for stem in boards for suffix, title in CHECK_RECORDS
-               if (root / f"sprints/{stem}{suffix}.md").is_file()]
+               for path in sorted((root / "sprints").glob(f"{stem}{suffix}*.md"), key=lambda path: (len(path.name), path.name))]
     wanted.sort(key=lambda record: -int(record[2].split()[1]))
     wanted += [(path, title, "Project") for path, title in PROJECT_RECORDS]
+    wanted += [(f"poker/{path.name}", f"Votes: {path.stem}", "Planning Poker") for path in sorted((root / "poker").glob("*.md"))]
     records, missing = [], []
     for path, title, group in wanted:
         if (root / path).is_file():
@@ -204,13 +214,65 @@ def story_cards(backlog, ids):
     return {heading[1]: backlog[heading.end():end] for heading, end in zip(headings, ends)}
 
 
-def card_gaps(card, points):
+def poker_votes(root):
+    votes = {}
+    for path in (root / "poker").glob("*.md"):
+        name = re.fullmatch(r"SPRINT-(\d+)-ROUND-(\d+)-([\w-]+)", path.stem)
+        if not name:
+            continue
+        for row in table_rows(path.read_text(encoding="utf-8"), "Priority"):
+            held = votes.setdefault(row.get("Story"), {}).setdefault((int(name[1]), int(name[2])), {})
+            held[name[3]] = (row["Priority"], row.get("Points", ""))
+    return votes
+
+
+def far_apart(votes, deck):
+    places = [deck.index(vote) for vote in votes]
+    return max(places) - min(places) > 1
+
+
+def still_to_vote(problems):
+    waiting = [story for story, problem in problems.items() if problem == NO_VOTES]
+    named = [f"{story} {problem}" for story, problem in problems.items() if problem != NO_VOTES]
+    return named + ([f"start {VOTERS} agents to vote on {', '.join(waiting)} ({NO_VOTES})"] if waiting else [])
+
+
+def settle_votes(rounds):
+    if not rounds:
+        return None, NO_VOTES
+    sprint, turn = max(rounds)
+    votes = rounds[sprint, turn]
+    if len(votes) < VOTERS and set(votes) not in SOLE_VOTERS:
+        return None, f"has {len(votes)} of {VOTERS} votes in round {turn}"
+    decks = (PRIORITY_DECK, POINTS_DECK)
+    if any(vote not in map(str, deck) for pair in votes.values() for vote, deck in zip(pair, decks)):
+        return None, "has a vote that is not a card in the deck"
+    columns = [sorted(map(int, column)) for column in zip(*votes.values())]
+    if turn == 1 and any(far_apart(column, deck) for column, deck in zip(columns, decks)):
+        shown = "; ".join(f"{name} {', '.join(map(str, column))}" for name, column in zip(("priority", "points"), columns))
+        return None, f"needs a second vote ({shown})"
+    priority, points = map(statistics.median_high, columns)
+    if points == POINTS_DECK[-1]:
+        return None, f"was voted {points} points; split it and vote on the parts"
+    return (priority, points), None
+
+
+def planning_poker(data, root):
+    votes = poker_votes(root)
+    settled = {item["id"]: settle_votes(votes.get(item["id"])) for item in data["backlog"] if item["status"] != "done"}
+    return ({story: numbers for story, (numbers, _) in settled.items() if numbers},
+            still_to_vote({story: problem for story, (_, problem) in settled.items() if problem}))
+
+
+def card_gaps(card, points, voted=None):
     gaps = []
     row = re.search(r"^\|\s*Title\s*\|\s*Priority\s*\|\s*Points\s*\|\s*\n\|[-:| ]+\|\s*\n\|(.+)\|\s*$", card, re.MULTILINE)
     title, priority, size = ([cell.strip(" *") for cell in row[1].split("|")] + [""] * 3)[:3] if row else ("",) * 3
-    if not title or priority.lower() not in PRIORITIES:
-        gaps.append("a Title, Priority (High, Medium or Low) and Points row")
-    elif points is None or size != f"{points:g}":
+    if not title:
+        gaps.append("a Title, Priority and Points row")
+    elif voted and (priority, size) != tuple(map(str, voted)):
+        gaps.append(f"the voted priority {voted[0]} and points {voted[1]}")
+    if title and (points is None or size != f"{points:g}"):
         gaps.append("the same points as metrics.json")
     story, _, criteria = card.partition("Acceptance criteria")
     if not re.search(r"\bAs .+?\bI want .+?\bso that\b", story.replace("*", ""), re.DOTALL | re.IGNORECASE):
@@ -220,34 +282,67 @@ def card_gaps(card, points):
     return gaps
 
 
-def incomplete_cards(data, records):
+def incomplete_cards(data, records, voted):
     backlog = next((record["body"] for record in records if record["path"] == "PRODUCT_BACKLOG.md"), "")
     cards = story_cards(backlog, [item["id"] for item in data["backlog"]])
-    gaps = {item["id"]: card_gaps(cards.get(item["id"], ""), item["points"])
+    gaps = {item["id"]: card_gaps(cards.get(item["id"], ""), item["points"], voted.get(item["id"]))
             for item in data["backlog"] if item["status"] != "done"}
     return [f"{story} needs {', '.join(missing)}" for story, missing in gaps.items() if missing]
 
 
-def plan_problems(data, records):
+def plan_check_problem(sprint, bodies):
+    name = f"sprints/SPRINT-{sprint:02}{PLAN_CHECK}"
+    checks = sorted((path for path in bodies if re.fullmatch(rf"{name}(-\d+)?\.md", path)), key=lambda path: (len(path), path))
+    again = f'start an agent with the instruction "Read .scrum/PLAN_CHECK.md and check the plan of Sprint {sprint}"'
+    if not checks:
+        return f"no {name}.md; {again}"
+    last = checks[-1]
+    reaches = [row["Reach"].lower() for row in table_rows(bodies[last], "Reach")]
+    if not reaches or any(not reach.startswith(REACHES) for reach in reaches):
+        return f'{last} does not give the reach of each piece of information as {", ".join(REACHES)}; {again}'
+    request = bodies.get("PRODUCT_GOAL.md", "").partition(REQUEST)[2]
+    if any(reach.startswith("same building") for reach in reaches) and not ASKED_FOR_ON_SITE.search(request):
+        return (f"{last} shows information that reaches people only in the same building, and the user did not ask for that; "
+                f"change the design so that it works from their own connection, then {again}")
+    if PASSED.search(bodies[last]):
+        return None
+    if len(checks) < CHECKS_BEFORE_BUILDING:
+        return (f'{last} does not say "Verdict: pass"; make each change it lists, keep the file, then {again}. If it turns on '
+                'what the user meant, do not stop to ask the user: plan for the reading that serves every person in the '
+                'request, record it as an assumption and put the question in the Sprint report')
+    planning = bodies[f"sprints/SPRINT-{sprint:02}-PLANNING.md"]
+    if not planning.partition(AFTER_LAST_CHECK)[2].strip(" :*#\n"):
+        return (f'{last} was the last check; make each change it lists, say what you did under "{AFTER_LAST_CHECK}" at the '
+                "end of the planning file and build. Do not have the plan checked again")
+    return None
+
+
+def stories_without_cases(data, bodies):
+    covered = {row.get("Story") for row in table_rows(bodies.get("EVIDENCE.md", ""), "Observed result")}
+    return [item["id"] for item in data["backlog"] if item["status"] == "in_progress" and item["id"] not in covered]
+
+
+def plan_problems(data, records, root):
     bodies = {record["path"]: record["body"] for record in records}
     sprint = sum(sprint["state"] == "completed" for sprint in data["sprints"]) + 1
     planning = bodies.get(f"sprints/SPRINT-{sprint:02}-PLANNING.md", "")
     if not planning or re.search(r"^State: not run", planning, re.MULTILINE):
         return sprint, None
     problems = []
-    check = f"sprints/SPRINT-{sprint:02}{PLAN_CHECK}.md"
-    if check not in bodies:
-        problems.append(f"no {check}; start an agent with the instruction "
-                        f'"Read .scrum/PLAN_CHECK.md and check the plan of Sprint {sprint}"')
-    elif not PASSED.search(bodies[check]):
-        problems.append(f'{check} does not say "Verdict: pass"; change the plan and have it checked again. If it turns on what '
-                        'the user meant, do not stop to ask the user: plan for the reading that serves every person in the '
-                        'request, record it as an assumption and put the question in the Sprint report')
+    voted, unsettled = planning_poker(data, root)
+    if unsettled:
+        problems.append("Planning Poker is not finished (see .scrum/PLANNING_POKER.md): " + "; ".join(unsettled))
+    check_problem = plan_check_problem(sprint, bodies)
+    if check_problem:
+        problems.append(check_problem)
+    elif stories_without_cases(data, bodies):
+        problems.append("EVIDENCE.md has no test cases for " + ", ".join(stories_without_cases(data, bodies))
+                        + "; the plan checker writes them there")
     if not bodies.get("PRODUCT_GOAL.md", "").partition(REQUEST)[2].strip(" :*\n"):
         problems.append(f'"{REQUEST}" is blank in PRODUCT_GOAL.md')
     if not data["backlog"]:
         problems.append("metrics.json has no stories")
-    incomplete = incomplete_cards(data, records)
+    incomplete = incomplete_cards(data, records, voted)
     if incomplete:
         problems.append("story cards in PRODUCT_BACKLOG.md do not follow STORY_CARD.md: " + "; ".join(incomplete))
     if sprint == 1 and len(data["backlog"]) > SINGLE_SPRINT_STORIES and all(
@@ -391,6 +486,13 @@ def main():
         print("Closed Sprint with blank or missing records: " + ", ".join(unfinished))
         return 1
     if args.records:
+        voted, unsettled = planning_poker(data, args.records)
+        if voted:
+            print("Planning Poker, highest priority first: " + "; ".join(
+                f"{story} priority {priority}, points {points}"
+                for story, (priority, points) in sorted(voted.items(), key=lambda vote: (-vote[1][0], vote[1][1]))))
+        if voted and unsettled:
+            print("Still to vote: " + "; ".join(unsettled))
         unchecked = unchecked_stories(data, records, args.records)
         if unchecked:
             print("Counted as Done, but EVIDENCE.md has test cases that nobody showed working: " + "; ".join(unchecked))
@@ -399,7 +501,7 @@ def main():
         if problem:
             print(f"The whole result has not passed a check: {problem}")
             return 1
-        sprint, problems = plan_problems(data, records)
+        sprint, problems = plan_problems(data, records, args.records)
         if problems:
             print(f"Sprint {sprint} plan is not ready to build: " + "; ".join(problems))
             return 1

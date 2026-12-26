@@ -2,7 +2,7 @@
 
 Use story points for this point-based workflow when the team selects them. They are
 relative effort/uncertainty estimates, not hours or productivity targets. Scrum does
-not require points or Planning Poker; a run uses points because the burndown needs them. Developers own sizing; the PO clarifies value
+not require points or Planning Poker; a run uses both, so that its order and burndown rest on more than one opinion. Developers own sizing; the PO clarifies value
 and criteria, and the Scrum Master facilitates.
 
 ## Attach estimates to stories
@@ -23,11 +23,14 @@ is valid if the team uses it. Show agent estimates separately from estimates peo
    away disagreement merely to fill a field.
 6. Retain actual votes, participants, assumptions and follow-up evidence privately.
 
-In a run, agents size every selected story, labelled agent-estimated. Pick a finished or
-well-understood story as the reference and compare the rest with it. Split anything above
-8. Sizing is one quick pass, not a round of votes; the first Sprint only calibrates it.
-Planning Poker above is for people who choose to use it. Do not invent human votes, agreement or independent
-provider opinions. Single-agent reasoning is not Planning Poker. Record the actual
+In a run, three agents vote on the priority and points of every story, as set out in the
+[voting guide](planning-poker.md). Each writes its own file before seeing the others. The
+records command asks for one second vote where they are more than a card apart, then takes
+the middle vote. The votes and reasons stay in `.scrum/poker/`, labelled agent-estimated. Split
+anything above 8. The user, as Product Owner, may set or change any priority: quote their words in
+`DECISIONS.md` and write the numbers as the next round, voted by `product-owner` alone. Only the
+user's own words justify that file. The steps
+above are for people. Do not invent human votes, agreement or independent provider opinions. Single-agent reasoning is not Planning Poker. Record the actual
 method and any human decision adopting forecasts. Sources:
 [Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker),
 [points are optional](https://www.scrum.org/resources/blog/myth-9-story-points-are-required-scrum).

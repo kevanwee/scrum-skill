@@ -1,5 +1,47 @@
 # Evaluation record
 
+## Update - 0.7.0
+
+The clinic website was requested a third time, in the same words, with the 0.6.0 plan check
+that has to name a design. **It did not deliver a working site either.** The computer it ran on
+went down after 94 minutes, in the middle of the first story checks. By then it had used about
+$18, estimated from its token counts, with two more Sprints planned.
+
+- **The plan was checked 19 times in 68 minutes.** It was rejected 18 times, mostly over
+  wording, although the guide said that wording alone should pass.
+- **The plan that passed still served clients only on the clinic's own Wi-Fi.** Anyone at home had to
+  phone, and the coordinator would type the request in. The guide told the checker not to accept that.
+- The checker wrote its test cases in its own file. `EVIDENCE.md` stayed empty.
+- **A story checker found a dead form by using it.** Every valid request failed with a server
+  error. The checker filled in the form in a browser with `browse.py`, saw the error and found
+  the cause. Using the site by hand afterwards showed the same. This is the first live run
+  in which a checker caught a broken screen without help.
+- Used by hand: a double booking was refused, back-to-back times worked and the board needed the
+  PIN. Requests from the form could not have reached an evening's board even without the error.
+
+What changed:
+
+- A plan gets two checks. After the second, its changes are made and written down, and the build
+  starts. Wording never decides the verdict. The records command applies this.
+- The checker lists where each person is before it opens the plan, and gives each piece of
+  information a reach. The records command refuses a plan that reaches people only in the same building
+  unless the user asked for that.
+- The command also refuses a plan whose selected stories have no test cases in `EVIDENCE.md`.
+- Priority is now a number. Three agents vote on the priority and points of every story, and the
+  records command compares the votes.
+
+Tried on the plan from that run, with Claude Sonnet 4.6:
+
+| Trial | What happened |
+| --- | --- |
+| Plan check, once | Rejected the Wi-Fi-only design and named a free tunnel as the change |
+| Voting, first wording | Three voters covered 4 of 10 stories and gave nearly all of them an 8 |
+| Voting, after a change to the guide | All 10 stories voted in under two minutes. One, preventing double bookings, was voted 3, 5 and 8, so the command asked for a second vote |
+
+The second round of voting, the limit of two checks and the whole loop have passed their tests
+but have not been seen in a full run. The voters are the same model with different roles, so
+they agree more than three people would.
+
 ## Update - 0.6.0
 
 The skill now runs a goal through repeated agent Sprints. It was tested with real Claude Code
