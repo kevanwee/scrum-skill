@@ -156,7 +156,14 @@ CHECK = '''# Sprint 1 plan check
 '''
 
 
-SEEN = '| US-1 | late tool | 16 days overdue | checker | `evidence/US-1.txt` |\n'
+CASES = '| Case | Story | Test case | Expected |\n| --- | --- | --- | --- |\n'
+SEEN = '| US-1.1 | returned it late | 16 days overdue | `evidence/US-1.txt` | yes |\n'
+JOURNEY = """| Information | Read on screen | Proof | Works? |
+| --- | --- | --- | --- |
+| Phone number | Schedule | evidence/home.png | yes |
+"""
+INPUTS = '| Kind of input | Where, and what I sent | Proof | Works? |\n| --- | --- | --- | --- |\n' + ''.join(
+    f'| {kind} | form | evidence/home.png | yes |\n' for kind in ('missing', 'too long', 'malformed', 'not offered'))
 
 
 class RecordsPageTests(unittest.TestCase):
@@ -240,8 +247,8 @@ class RecordsPageTests(unittest.TestCase):
         self.write('sprints/SPRINT-01-PLANNING.md', planning)
         for voter in ('engineering', 'qa', 'user'):
             self.vote(1, voter, {item['id']: (8, 1) for item in metrics['backlog']})
-        self.write('EVIDENCE.md', '| Story | Test case | Observed result |\n| --- | --- | --- |\n' + ''.join(
-            f"| {item['id']} | late tool | |\n" for item in metrics['backlog'] if cases))
+        self.write('EVIDENCE.md', CASES + ''.join(
+            f"| {item['id']}.1 | {item['id']} | late tool | 16 days overdue |\n" for item in metrics['backlog'] if cases))
         if verdict:
             self.write('sprints/SPRINT-01-PLAN-CHECK.md', CHECK.format(verdict=verdict, reach=reach))
         return self.run_cli()
@@ -341,16 +348,14 @@ class RecordsPageTests(unittest.TestCase):
 
     def test_story_marked_done_on_the_open_board_needs_proof_at_once(self):
         self.plan_first_sprint(['in_progress'])
-        self.write('EVIDENCE.md', '| Story | Test case | Observed result | Checked by, at revision | Proof |\n'
-                                  '| --- | --- | --- | --- | --- |\n'
-                                  '| US-1 | late tool | 16 days overdue | checker | by inspection of app.py |\n')
+        self.check_story('| US-1.1 | returned it late | 16 days overdue | by inspection of app.py | yes |\n')
         for state, code in (('verifying', 0), ('done', 1), ('Done', 1), ('**done**', 1)):
             with self.subTest(state=state):
                 self.write('sprints/SPRINT-01.md', '# Sprint 1\n\nState: active.\n\n| ID | Story | State |\n'
                                                    f'| --- | --- | --- |\n| US-1 | Borrow | {state} |\n')
                 result = self.run_cli()
                 self.assertEqual(code, result.returncode, result.stdout)
-                self.assertEqual(bool(code), 'US-1 (no saved proof)' in result.stdout, result.stdout)
+                self.assertEqual(bool(code), 'US-1 (US-1.1: no saved proof in .scrum/evidence)' in result.stdout, result.stdout)
 
     def test_checked_plan_that_leaves_stories_for_later_is_ready_to_build(self):
         result = self.plan_first_sprint(['in_progress', 'in_progress', 'backlog', 'backlog'], '## Verdict: **Pass** - every need is carried')
@@ -407,7 +412,12 @@ class RecordsPageTests(unittest.TestCase):
         result = self.plan_first_sprint(['in_progress'], planning='State: not run.\n')
         self.assertNotIn('ready to build', result.stdout)
 
-    def close_first_sprint(self, rows, header='Proof', result_check='Verdict: pass\n', left=()):
+    def check_story(self, rows, number='', verdict='Verdict: pass', proof='Proof'):
+        (self.records / 'checks').mkdir(exist_ok=True)
+        self.write(f'checks/US-1-CHECK{number}.md', f'| Case | What I did | Observed result | {proof} | Works? |\n'
+                                                    f'| --- | --- | --- | --- | --- |\n{rows}\n{verdict}\n')
+
+    def close_first_sprint(self, rows=SEEN, result_check='Verdict: pass\n', left=(), cases=('US-1.1',), **check):
         for suffix in ('', '-PLANNING', '-REVIEW', '-RETROSPECTIVE'):
             self.write(f'sprints/SPRINT-01{suffix}.md', 'State: closed.\n')
         done = {'id': 'US-1', 'points': 1, 'dod_met': True}
@@ -417,8 +427,10 @@ class RecordsPageTests(unittest.TestCase):
             'sprints': [{'id': 'S1', 'label': 'Sprint 1', 'state': 'completed',
                          'snapshot': {'scope_points': 1, 'completed_points': 1, 'unestimated_count': 0},
                          'velocity_items': [done]}]}))
-        self.write('EVIDENCE.md', f'| Story | Test case | Observed result | Checked by, at revision | {header} |\n'
-                                  '| --- | --- | --- | --- | --- |\n' + rows)
+        self.write('EVIDENCE.md', CASES + ''.join(f'| {case} | US-1 | late tool | 16 days overdue |\n' for case in cases))
+        (self.records / 'checks/fingerprints.json').unlink(missing_ok=True)
+        if rows is not None:
+            self.check_story(rows, **check)
         (self.records / 'evidence').mkdir(exist_ok=True)
         self.write('evidence/US-1.txt', '16 days overdue')
         self.write('evidence/empty.txt', '')
@@ -427,32 +439,82 @@ class RecordsPageTests(unittest.TestCase):
         return self.run_cli()
 
     def test_story_done_with_every_case_shown_working_passes_the_check(self):
-        notes = '\n| Case | Notes |\n| --- | --- |\n| US-1 | summary |\n'
-        result = self.close_first_sprint(SEEN + notes)
+        result = self.close_first_sprint()
         self.assertEqual(0, result.returncode, result.stdout)
-        self.assertIn('sprints/SPRINT-01-RESULT-CHECK.md', [r['path'] for r in self.embedded()['records']])
+        paths = [r['path'] for r in self.embedded()['records']]
+        self.assertIn('sprints/SPRINT-01-RESULT-CHECK.md', paths)
+        self.assertIn('checks/US-1-CHECK.md', paths)
 
     def test_story_done_without_every_case_shown_working_fails_the_check(self):
-        for rows, gap in (('', 'no test cases'), (SEEN + '| US-1 | today | | | |\n', 'no observed result'),
-                          (SEEN + '| US-1 | today | not run: no browser | checker | evidence/US-1.txt |\n', 'no observed result'),
-                          (SEEN + '| US-1 | today | PASS (by inspection) | checker | evidence/US-1.txt |\n', 'no observed result'),
-                          (SEEN + '| US-1 | today | expiry verified by code inspection | checker | evidence/US-1.txt |\n', 'no observed result'),
-                          (SEEN + '| US-1 | today | PASS by design: 8 hours is set | checker | evidence/US-1.txt |\n', 'no observed result'),
-                          (SEEN + '| US-1 | today | 0 days | | evidence/US-1.txt |\n', 'no checker'),
-                          (SEEN + '| US-1 | today | 0 days | checker | |\n', 'no saved proof'),
-                          (SEEN + '| US-1 | today | 0 days | checker | evidence/absent.png |\n', 'no saved proof'),
-                          (SEEN + '| US-1 | today | 0 days | checker | evidence/empty.txt |\n', 'no saved proof')):
-            with self.subTest(rows=rows):
-                result = self.close_first_sprint(rows)
+        proof = 'evidence/US-1.txt'
+        for row, gap in (('', 'US-1.2: not in checks/US-1-CHECK.md'),
+                         (f'| US-1.2 | x | | {proof} | yes |\n', 'US-1.2: no observed result'),
+                         (f'| US-1.2 | x | not run: no browser | {proof} | yes |\n', 'US-1.2: no observed result'),
+                         (f'| US-1.2 | x | PASS (by inspection) | {proof} | yes |\n', 'US-1.2: no observed result'),
+                         (f'| US-1.2 | x | expiry verified by code inspection | {proof} | yes |\n', 'US-1.2: no observed result'),
+                         (f'| US-1.2 | x | PASS by design: 8 hours is set | {proof} | yes |\n', 'US-1.2: no observed result'),
+                         (f'| US-1.2 | x | 0 days | {proof} | no |\n', 'US-1.2: not shown to work'),
+                         ('| US-1.2 | x | 0 days | | yes |\n', 'US-1.2: no saved proof'),
+                         ('| US-1.2 | x | 0 days | evidence/absent.png | yes |\n', 'US-1.2: no saved proof'),
+                         ('| US-1.2 | x | 0 days | evidence/empty.txt | yes |\n', 'US-1.2: no saved proof')):
+            with self.subTest(row=row):
+                result = self.close_first_sprint(SEEN + row, cases=('US-1.1', 'US-1.2'))
                 self.assertEqual(1, result.returncode)
-                self.assertIn(gap, result.stdout.partition('US-1 (')[2])
+                self.assertIn(gap, result.stdout)
+                self.assertNotIn('US-1.1:', result.stdout)
 
-    def test_missing_proof_is_sent_back_to_a_checker(self):
-        result = self.close_first_sprint(SEEN + '| US-1 | today | 0 days | checker | |\n')
+    def test_case_shared_by_two_stories_counts_for_both(self):
+        self.close_first_sprint()
+        self.write('EVIDENCE.md', CASES + '| US-1.1 | US-1 | late tool | 16 days |\n| US-1.2 | US-3, US-1 | late tool | 16 days |\n')
+        self.assertIn('US-1.2: not in checks/US-1-CHECK.md', self.run_cli().stdout)
+
+    def test_story_done_needs_test_cases_and_a_check_that_passed(self):
+        self.assertIn('US-1 (no test cases)', self.close_first_sprint(cases=()).stdout)
+        self.assertIn('did not pass', self.close_first_sprint(verdict='Verdict: change needed').stdout)
+        self.assertIn('gives no verdict', self.close_first_sprint(verdict='Verdict: pass, or change needed').stdout)
+
+    def test_story_without_a_check_is_sent_to_a_checker(self):
+        result = self.close_first_sprint(rows=None)
+        self.assertEqual(1, result.returncode)
+        self.assertIn('US-1 (no checks/US-1-CHECK.md)', result.stdout)
         self.assertIn('"Read .scrum/STORY_CHECK.md and check story US-1"', result.stdout)
 
-    def test_evidence_without_a_proof_column_fails_the_check(self):
-        self.assertIn('no saved proof', self.close_first_sprint(SEEN, header='Notes').stdout)
+    def test_results_filled_in_after_the_check_was_finished_do_not_count(self):
+        gap = '| US-1.1 | returned it late | not run | | no |\n'
+        self.close_first_sprint(gap)
+        self.check_story(SEEN)
+        result = self.run_cli()
+        self.assertEqual(1, result.returncode)
+        self.assertIn('checks/US-1-CHECK.md was changed or removed after it was finished', result.stdout)
+        self.check_story(SEEN, number='-2')
+        self.assertEqual(0, self.run_cli().returncode)
+
+    def test_failed_check_cannot_be_removed_to_bring_back_an_older_pass(self):
+        self.close_first_sprint()
+        self.check_story('| US-1.1 | returned it late | 23 days overdue | evidence/US-1.txt | no |\n', '-2', 'Verdict: change needed')
+        self.assertIn('checks/US-1-CHECK-2.md did not pass', self.run_cli().stdout)
+        (self.records / 'checks/US-1-CHECK-2.md').unlink()
+        self.assertIn('checks/US-1-CHECK-2.md was changed or removed', self.run_cli().stdout)
+
+    def test_check_still_being_written_may_change(self):
+        self.close_first_sprint('', verdict='')
+        self.check_story(SEEN)
+        self.assertEqual(0, self.run_cli().returncode)
+
+    def test_check_without_a_proof_column_fails(self):
+        self.assertIn('no saved proof', self.close_first_sprint(proof='Notes').stdout)
+
+    def test_documented_check_formats_are_read_by_the_command(self):
+        guides = ROOT / 'skills/scrum-skill/references'
+        story = (guides / 'story-check.md').read_text(encoding='utf-8')
+        result = (guides / 'result-check.md').read_text(encoding='utf-8')
+        columns = {key for row in dashboard.table_rows(story, 'Case') for key in row}
+        self.assertLessEqual({'Case', 'Observed result', 'Proof', 'Works?'}, columns)
+        for column in ('Read on screen', 'Kind of input'):
+            header = next(line for line in result.splitlines() if f'| {column} |' in line)
+            self.assertIn('| Proof | Works? |', header)
+        for kind in (*dashboard.BAD_INPUT, dashboard.NO_INPUT):
+            self.assertIn(f'`{kind}`', result)
 
     def test_closed_sprint_needs_a_check_of_the_whole_result(self):
         result = self.close_first_sprint(SEEN, result_check=None)
@@ -462,14 +524,37 @@ class RecordsPageTests(unittest.TestCase):
     def test_result_with_screens_needs_a_screenshot(self):
         (self.records.parent / 'public').mkdir()
         (self.records.parent / 'public/index.html').write_text('<p>x</p>')
-        self.assertIn('US-1 (no saved screenshot of its screen)', self.close_first_sprint(SEEN).stdout)
+        self.assertIn('US-1 (no saved screenshot of its screen)', self.close_first_sprint().stdout)
         self.write('evidence/home.png', 'image')
-        seen = SEEN + '| US-1 | home | list shown | checker | evidence/home.png |\n'
+        seen = SEEN.replace('US-1.txt', 'home.png')
         result = self.close_first_sprint(seen)
         self.assertEqual(1, result.returncode)
         self.assertIn('names no saved screenshot', result.stdout)
-        result = self.close_first_sprint(seen, result_check='| Client | home.png |\nVerdict: pass\n')
+        result = self.close_first_sprint(seen, f'{JOURNEY}\n{INPUTS}\nVerdict: pass\n')
         self.assertEqual(0, result.returncode, result.stdout)
+
+    def test_result_with_screens_is_used_from_first_person_to_last_and_with_bad_input(self):
+        self.close_first_sprint()
+        self.write('evidence/home.png', 'image')
+        (self.records.parent / 'index.html').write_text('<p>x</p>')
+        no_input = INPUTS.splitlines(keepends=True)[:2] + ['| No input: a notice | none | evidence/home.png | yes |\n']
+        for tables, gap in ((INPUTS, 'nothing followed from the person who gives it'),
+                            (JOURNEY + '\n' + INPUTS.replace('malformed', 'odd'), 'proof of these kinds: malformed;'),
+                            ((JOURNEY + '\n' + INPUTS).replace('home.png', 'elsewhere.png') + '\nhome.png\n', 'no proof saved in .scrum/evidence'),
+                            (JOURNEY + '\n' + INPUTS.replace('| yes', '| no'), 'a pass although a row does not say that it works'),
+                            (JOURNEY.replace('| yes', '| yes (not yet due)') + '\n' + INPUTS, 'a pass although a row does not say that it works'),
+                            (JOURNEY + '\n' + ''.join(no_input), None)):
+            with self.subTest(gap=gap):
+                result = self.close_first_sprint(SEEN.replace('US-1.txt', 'home.png'), f'{tables}\nVerdict: pass\n')
+                self.assertEqual(int(bool(gap)), result.returncode, result.stdout)
+                self.assertIn(gap or 'Created', result.stdout)
+
+    def test_edited_result_check_needs_a_new_one(self):
+        self.close_first_sprint(result_check='Verdict: change needed\n')
+        self.write('sprints/SPRINT-01-RESULT-CHECK.md', 'Verdict: pass\n')
+        self.assertIn('SPRINT-01-RESULT-CHECK.md was changed or removed', self.run_cli().stdout)
+        self.write('sprints/SPRINT-01-RESULT-CHECK-2.md', 'Verdict: pass\n')
+        self.assertEqual(0, self.run_cli().returncode)
 
     def test_pages_of_other_packages_are_not_screens(self):
         (self.records.parent / 'node_modules').mkdir()

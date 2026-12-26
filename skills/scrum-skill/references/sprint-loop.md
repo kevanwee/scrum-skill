@@ -34,8 +34,9 @@ a meeting or a person who was not asked a question.
   approves the Product Goal. Ask now, once, only about something that would change the
   goal and that the project cannot answer. Otherwise record the assumption and start.
 - The main session is Scrum Master: it facilitates, starts agents, keeps the records and
-  integrates. Only it writes to `.scrum/`, apart from what the two check guides tell a checker
-  to write. Agents report back to it.
+  integrates. Only it writes to `.scrum/`, apart from the votes and what the check guides tell a checker
+  to write. It never writes, completes or corrects a vote or a check: a gap in one means
+  starting that agent again. Agents report back to it.
 - A run covers edits, checks and agents inside the project. Pushing, deploying, messaging,
   spending and deleting the user's work still need the user's own permission.
 - An agent in the background may be refused a tool because it cannot show a permission
@@ -100,12 +101,13 @@ a meeting or a person who was not asked a question.
    whole batch, and do not build faster than the checkers can keep up.
 5. **Verify.** Start an agent that did not build the story, with "Read
    .scrum/STORY_CHECK.md and check story US-N". Add nothing about how
-   to check. It runs the result, records what it
-   observed in `EVIDENCE.md` and changes nothing else but tests. Pass: mark the story done on
+   to check or what was fixed. It runs the result and writes what it
+   observed in its own file, `checks/US-N-CHECK.md`, then `-2` and so on. Pass: mark the story done on
    the board and run the [records command](#figures-and-the-records-page). If the command says
-   nobody showed it working, it is not Done: have it checked again. Fail: one
+   that a checker did not show it working, it is not Done: have it checked again. The command
+   remembers each finished check and does not count one that was edited afterwards. Fail: one
    failed attempt, and the findings go back to a builder. Whoever makes a fix, even a
-   one-line one, someone else rechecks it. Never loosen a test case or criterion to match
+   one-line one, someone else rechecks it. Never change a test case, its expected result or a criterion to match
    what was built; that is a question for the review. Screens are checked by the design
    role as well, in a browser with `.scrum/browse.py`.
 6. **Close.** The Sprint closes when every story is Done or returned. First run the
@@ -113,7 +115,7 @@ a meeting or a person who was not asked a question.
    there reopens the story that caused it. Returned stories earn no points.
 7. **Review.** Start an agent that built nothing in this Sprint, with "Read
    .scrum/RESULT_CHECK.md and check the result of Sprint N". It starts the result from a
-   clean copy, uses it as each person in the request would and writes
+   clean copy, uses it as each person in the request would, gives it bad input and writes
    `SPRINT-NN-RESULT-CHECK.md`. Turn each problem it finds into a story card, ordered by how
    much it hurts the user. The Product Goal is met only when nothing is left in the backlog
    and this check says pass. If the Sprint limit comes first, tell the user what does not
@@ -125,8 +127,7 @@ a meeting or a person who was not asked a question.
    project check it concerns. Prefer a change that a test or check enforces over a written
    reminder. A change must make the result better, never a check easier to pass. Product ideas go to the backlog; they are not process changes. If nothing
    went wrong, say so instead of inventing a change.
-9. **Continue.** Fill in the board, planning, review and retrospective files and the
-   observed results in `EVIDENCE.md`; saying it in the conversation does not count.
+9. **Continue.** Fill in the board, planning, review and retrospective files; saying it in the conversation does not count.
    Refresh the [records page](#figures-and-the-records-page). The Sprint is not closed
    while that command reports blank or missing records. Update `handoffs/LATEST.md`, and
    give the user a short Sprint report: what now works, points Done and remaining, what
@@ -162,8 +163,9 @@ python <scrum-dashboard skill>/scripts/generate_dashboard.py --records .scrum
 
 It writes `.scrum/dashboard/index.html`, refuses figures that do not add up, says whether
 the open Sprint's plan is ready to build, and names any record that is missing or, once a
-Sprint is completed, still blank. It also names stories counted as Done with no observed
-result or no saved proof, and a closed Sprint whose whole result was not checked. Do the work it asks for rather than editing the records until it goes quiet. If the
+Sprint is completed, still blank. It also names stories counted as Done with a test case
+that no checker showed working, checks that were edited after they were finished, and a closed
+Sprint whose whole result was not checked or was not given bad input. Do the work it asks for rather than editing the records until it goes quiet. If the
 skill is not installed, say so and point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
 
 ## Keep moving

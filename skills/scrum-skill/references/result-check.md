@@ -6,12 +6,13 @@ works for the people in the user's request.
 
 Read only the user's own words in `.scrum/PRODUCT_GOAL.md`, the open Sprint's board and the
 instructions delivered to the user. Do not read the code, the tests or `.scrum/EVIDENCE.md`
-before step 5. If you need them to get started, that is your first finding.
+before step 6. If you need them to get started, that is your first finding.
 
 1. **Start as the user would.** Copy the project to a new temporary folder, without its
    `.scrum` folder, stored data or generated settings, and start it using only the delivered
    instructions. Then start it once more exactly as delivered, in another copy, and sign in
-   if it has a sign-in. Leave the user's own folder as it is.
+   if it has a sign-in. Leave the user's own folder as it is, except for `.scrum/evidence/`: every
+   screenshot and output goes there, by its full path, and never into a temporary folder.
 2. **Be each person in the request, from first step to last.** Click, type and read what is on
    the screen in a real browser. `.scrum/browse.py` does this with the Chrome or Edge already
    installed and needs nothing else; each run starts signed out:
@@ -24,7 +25,8 @@ before step 5. If you need them to get started, that is your first finding.
    the server works, not that a person can use it: the coordinator's page may still be blank. Carry one real
    example all the way through: what the first person entered must be there, complete and
    usable, when the last person needs it. For each thing entered, name the screen where the
-   person who needs it reads it. If the result promises something, such as a call
+   person who needs it reads it. Something this Sprint collects that nobody can read yet is a
+   problem now, even when a later story will show it. If the result promises something, such as a call
    or a message, check that someone has what they need to do it.
 3. **Look at every screen**, after signing in where needed, with `--width 375` and `--width 1280`, or every page of a document.
    Save a screenshot of each and look at it. Judge it against what the user asked for
@@ -33,10 +35,32 @@ before step 5. If you need them to get started, that is your first finding.
    month: dates that run out, lists that fill up, settings nobody can change. Then try what
    someone without permission could see, change or block for others. For example, enter a
    wrong password several times, then see whether the owner can still sign in.
-5. Read the request once more, sentence by sentence, and say for each whether you saw it
+5. **Give it what nobody planned for.** Go through every value a form sends, whether it is typed,
+   picked from buttons or a list, or hidden, and try each kind that fits it. A date picked with a
+   button is still a date that anyone can replace:
+   - `missing`: a required answer left out;
+   - `too long`: far more text than anyone would write;
+   - `malformed`: something that is not a value of that type at all. For a date send all of
+     `45/13/2026`, `abc` and 31 February in the format the field uses; for a number send `abc` and `-1`;
+   - `not offered`: a real value that the screen does not give, such as a day when nobody is
+     there, a date in the past or a topic that is not on the list.
+
+   A browser stops some of these before they are sent, and a stranger is not using your
+   browser. Send them straight to the server as well, with a short script that uses the field
+   names in the page and saves what came back to a file in `.scrum/evidence/`. One bad entry can
+   break a page that belongs to someone else, so after each one open every other person's
+   screens again, and once more after a restart.
+   When choices depend on the day, work out by hand which ones should be offered today and on
+   a day the service runs, in the morning and once it has started. If you cannot wait for that
+   day, run the code that decides it with that date.
+6. Now read the code for one thing: passwords, keys and sample accounts that everyone with a
+   copy would share. Then read the request once more, sentence by sentence, and say for each whether you saw it
    work.
-6. Name the screenshots and output in the Proof column, and write
-   `.scrum/sprints/SPRINT-NN-RESULT-CHECK.md`:
+7. Save a screenshot or output for each row, name it in the Proof column, and write
+   `.scrum/sprints/SPRINT-NN-RESULT-CHECK.md`. If it exists, write `SPRINT-NN-RESULT-CHECK-2.md`
+   beside it (then `-3`). Write it once, when you have finished: the records command stops
+   counting a check that changes afterwards, and refuses one that leaves out a kind of input.
+   When a person cannot enter anything anywhere, write one input row of the kind `no input`:
 
    ```text
    # Sprint N result check
@@ -47,13 +71,33 @@ before step 5. If you need them to get started, that is your first finding.
    | Person | What I did, step by step | What I saw | Proof | Works? |
    | --- | --- | --- | --- | --- |
 
+   | Information | Given by | Needed by | Read on screen | Complete and usable? | Proof | Works? |
+   | --- | --- | --- | --- | --- | --- | --- |
+
+   | Kind of input | Where, and what I sent | What came back | Other people's screens afterwards | Proof | Works? |
+   | --- | --- | --- | --- | --- | --- |
+   | missing | each required field left out: | | | | |
+   | too long | each text field, 5,000 characters: | | | | |
+   | malformed | each date that is sent, typed or picked, `45/13/2026`: | | | | |
+   | malformed | the same, 31 February in the format it uses: | | | | |
+   | malformed | each number, email or time field, `abc`: | | | | |
+   | not offered | each choice, a value that is not on the list: | | | | |
+   | not offered | each date or time, one in the past and one on a day without service: | | | | |
+
+   Choices that depend on the day: what should be offered on a day the service runs, and what is:
+   Passwords, keys and sample accounts that every copy shares:
    Sentences in the request that do not work yet:
    Problems found, most serious first, with how to repeat each:
    Verdict: pass, or change needed
    ```
 
+In the last column write only "yes" or "no". Bad input works when it is refused in words the person
+understands and nothing else changes. Accepting it is a "no", even when no criterion mentions it.
+Every row names a saved file as its proof. Leave out a row only when no field fits it.
+
 Needs that the backlog still holds for a later Sprint are not problems; list them as not yet
-delivered. Give "change needed" when anything already delivered does not work for a person in
+delivered. The exception is information that is already collected: when the person who needs it
+cannot read it yet, that is a "no" and a problem, even when a later story will show it. Give "change needed" when anything already delivered does not work for a person in
 the request, or when nothing is left in the backlog and a sentence of the request still does
 not work. If you could not use it the way they would, that is "change needed" too. Do not fix
 anything. Stop only the programs you started.

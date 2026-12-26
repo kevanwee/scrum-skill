@@ -126,7 +126,7 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
               <div><dt>Test case</dt><dd>Borrow with 40718, five digits</dd></div>
               <div><dt>Kind</dt><dd>Boundary</dd></div>
               <div><dt>Expected</dt><dd>“Enter the six digits on your membership card”, nothing lent</dd></div>
-              <div><dt>Observed</dt><dd class="blank">blank until someone runs it</dd></div>
+              <div><dt>Observed</dt><dd class="blank">written later, by the story checker, in its own file</dd></div>
             </dl>
             <pre class="out" tabindex="0"><code>Sprint 1 plan is ready to build</code></pre>
           </div>
@@ -178,7 +178,7 @@ FAILED: see Enter the six digits: not on the page</code></pre>
           <div class="say">
             <p class="who">Story checker</p>
             <h3>Checked again, with proof saved</h3>
-            <p>Whoever makes the fix, someone else checks it. This time the message appears and the drill is still available. The screenshot is saved next to the result.</p>
+            <p>Whoever makes the fix, someone else checks it. This time the message appears and the drill is still available. The screenshot is saved, and the checker writes its own file with a result for every test case.</p>
           </div>
           <div class="show shot-pair">
             <img src="demo/US-1-five-digits.png" width="375" height="900" alt="The same screen after the fix. It says: Enter the six digits on your membership card, and the drill is still available." loading="lazy">
@@ -192,10 +192,10 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
           <div class="say">
             <p class="who">Records command</p>
             <h3>Done needs a file, not a sentence</h3>
-            <p>The board says US-1 is done, so the command looks for an observed result, a checker and a saved screenshot. With them it has nothing to report. Had the checker written “PASS (by inspection)”, it would have printed this and exited with an error:</p>
+            <p>The board says US-1 is done, so the command looks in the checker’s file for a result and saved proof for every test case. It remembers each finished check. Had the main session filled in a gap afterwards, it would have printed this and exited with an error:</p>
           </div>
           <div class="show">
-            <pre class="out bad" tabindex="0"><code>Counted as Done, but EVIDENCE.md has test cases that nobody showed working: US-1 (no observed result, no saved proof, no saved screenshot of its screen); start an agent with the instruction "Read .scrum/STORY_CHECK.md and check story US-1"</code></pre>
+            <pre class="out bad" tabindex="0"><code>Counted as Done, but not shown working by a checker: US-1 (checks/US-1-CHECK-2.md was changed or removed after it was finished, so it no longer counts). Start an agent with the instruction "Read .scrum/STORY_CHECK.md and check story US-1"</code></pre>
           </div>
         </article>
 
@@ -203,11 +203,11 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
           <div class="say">
             <p class="who">Result checker, who built nothing</p>
             <h3>Then the whole thing, from a clean copy</h3>
-            <p>Each story passed alone. This agent starts the result from the delivered instructions and uses it as a member would. It borrows a drill, then can’t find the way to its loans. That becomes a new card.</p>
+            <p>Each story passed alone. This agent starts the result from the delivered instructions and uses it as a member would. It borrows a drill, sends dates that don’t exist, then can’t find the way to its loans. That becomes a new card.</p>
           </div>
           <div class="show">
             <div class="card">
-              <p class="card-top"><b>US-4</b> <span>Get to my loans from the front page</span> <span>High</span> <span>1 point</span></p>
+              <p class="card-top"><b>US-4</b> <span>Get to my loans from the front page</span> <span>Priority 5</span> <span>1 point</span></p>
               <p>As a member who has just borrowed a tool, I want a link to my loans, so that I can check the return date later.</p>
               <p class="file">New, from the Sprint 1 result check</p>
             </div>
@@ -385,11 +385,19 @@ ok: shot .scrum/evidence/US-1-five-digits.png</code></pre>
       </li>
       <li>
         <h3>Done without anyone showing it</h3>
-        <pre class="out bad" tabindex="0"><code>US-1 (no observed result, no saved proof, no saved screenshot of its screen)</code></pre>
+        <pre class="out bad" tabindex="0"><code>US-1 (US-1.4: no observed result, no saved proof in .scrum/evidence)</code></pre>
+      </li>
+      <li>
+        <h3>Results filled in after the check</h3>
+        <pre class="out bad" tabindex="0"><code>checks/US-1-CHECK-2.md was changed or removed after it was finished, so it no longer counts</code></pre>
       </li>
       <li>
         <h3>Closing a Sprint without a result check</h3>
         <pre class="out bad" tabindex="0"><code>The whole result has not passed a check: no sprints/SPRINT-01-RESULT-CHECK.md</code></pre>
+      </li>
+      <li>
+        <h3>A result nobody tried to break</h3>
+        <pre class="out bad" tabindex="0"><code>no bad input tried with proof of these kinds: malformed, not offered</code></pre>
       </li>
       <li>
         <h3>Changing the scope without saying so</h3>

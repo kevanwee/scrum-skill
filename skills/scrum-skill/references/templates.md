@@ -57,8 +57,9 @@ Keep this separate from product feedback in Review.
 
 ## Evidence, impediments and decisions
 
-Evidence: story, criterion, test case written before the build, kind (normal/negative/boundary),
-expected and observed result, who checked it at which revision, limitation.
+Test cases, in EVIDENCE.md: case number, story, criterion, test case written before the build, kind
+(normal/negative/boundary), expected result. What was observed, by whom and with what proof is in
+the checker's own file in `checks/`.
 Impediment: observed obstacle, impact on Goal, owner, next action, needed-by/status.
 Decision: question/options, accountable decision-maker, actual decision/source/date,
 consequence. Label choices agents made within the goal as agent decisions. Distinguish defects, evidence gaps and pending judgments.

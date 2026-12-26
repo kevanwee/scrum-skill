@@ -1,6 +1,7 @@
 """Generate a private, dependency-free HTML report from explicit Scrum records."""
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -13,16 +14,21 @@ GENERATED = '<meta name="generator" content="scrum-dashboard">'
 SPRINT_RECORDS = (("", "Sprint board"), ("-PLANNING", "Sprint Planning"),
                   ("-REVIEW", "Sprint Review"), ("-RETROSPECTIVE", "Sprint Retrospective"))
 PROJECT_RECORDS = (("PRODUCT_GOAL.md", "Product Goal"), ("DEFINITION_OF_DONE.md", "Definition of Done"),
-                   ("PRODUCT_BACKLOG.md", "Product Backlog"), ("EVIDENCE.md", "Test cases and evidence"),
+                   ("PRODUCT_BACKLOG.md", "Product Backlog"), ("EVIDENCE.md", "Test cases"),
                    ("SCOPE_HISTORY.md", "Scope history"), ("ESTIMATES.md", "Estimates"),
                    ("IMPEDIMENTS.md", "Impediments"), ("DECISIONS.md", "Decisions"),
                    ("TEAM.md", "Team"), ("handoffs/LATEST.md", "Latest handoff"))
 REQUEST = "The user's request, word for word"
 PLAN_CHECK = "-PLAN-CHECK"
 RESULT_CHECK = "-RESULT-CHECK"
+STORY_CHECK = "-CHECK"
+FINISHED = re.compile(r"^\W*Verdict\W*(pass|change needed)\b(?!, or change)", re.MULTILINE | re.IGNORECASE)
 PASSED = re.compile(r"^\W*Verdict\W*pass\b(?!, or change)", re.MULTILINE | re.IGNORECASE)
 UNOBSERVED = re.compile(r"^not run|\bby (\w+ )?inspection\b|\bby reading\b|\bcode review\b|\bpass(ed)? by design\b", re.IGNORECASE)
 CHECK_RECORDS = ((PLAN_CHECK, "Plan check"), (RESULT_CHECK, "Result check"))
+FINGERPRINTS = "checks/fingerprints.json"
+NO_INPUT = "no input"
+BAD_INPUT = ("missing", "too long", "malformed", "not offered")
 SINGLE_SPRINT_STORIES = 3
 CHECKS_BEFORE_BUILDING = 2
 AFTER_LAST_CHECK = "Changes after the last check"
@@ -196,6 +202,8 @@ def read_records(root):
                for path in sorted((root / "sprints").glob(f"{stem}{suffix}*.md"), key=lambda path: (len(path.name), path.name))]
     wanted.sort(key=lambda record: -int(record[2].split()[1]))
     wanted += [(path, title, "Project") for path, title in PROJECT_RECORDS]
+    wanted += [(f"checks/{path.name}", path.stem.replace("-", " ").replace("US ", "US-"), "Story checks")
+               for path in sorted((root / "checks").glob("*.md"))]
     wanted += [(f"poker/{path.name}", f"Votes: {path.stem}", "Planning Poker") for path in sorted((root / "poker").glob("*.md"))]
     records, missing = [], []
     for path, title, group in wanted:
@@ -290,9 +298,13 @@ def incomplete_cards(data, records, voted):
     return [f"{story} needs {', '.join(missing)}" for story, missing in gaps.items() if missing]
 
 
+def check_files(name, paths):
+    return sorted((path for path in paths if re.fullmatch(rf"{re.escape(name)}(-\d+)?\.md", path)), key=lambda path: (len(path), path))
+
+
 def plan_check_problem(sprint, bodies):
     name = f"sprints/SPRINT-{sprint:02}{PLAN_CHECK}"
-    checks = sorted((path for path in bodies if re.fullmatch(rf"{name}(-\d+)?\.md", path)), key=lambda path: (len(path), path))
+    checks = check_files(name, bodies)
     again = f'start an agent with the instruction "Read .scrum/PLAN_CHECK.md and check the plan of Sprint {sprint}"'
     if not checks:
         return f"no {name}.md; {again}"
@@ -317,8 +329,13 @@ def plan_check_problem(sprint, bodies):
     return None
 
 
+def test_cases(bodies):
+    return [(row["Case"], re.findall(r"[\w-]+", row.get("Story", "")))
+            for row in table_rows(bodies.get("EVIDENCE.md", ""), "Expected") if row.get("Case")]
+
+
 def stories_without_cases(data, bodies):
-    covered = {row.get("Story") for row in table_rows(bodies.get("EVIDENCE.md", ""), "Observed result")}
+    covered = {story for _, stories in test_cases(bodies) for story in stories}
     return [item["id"] for item in data["backlog"] if item["status"] == "in_progress" and item["id"] not in covered]
 
 
@@ -337,7 +354,7 @@ def plan_problems(data, records, root):
         problems.append(check_problem)
     elif stories_without_cases(data, bodies):
         problems.append("EVIDENCE.md has no test cases for " + ", ".join(stories_without_cases(data, bodies))
-                        + "; the plan checker writes them there")
+                        + "; the plan checker writes them there, each with its own number in the Case column")
     if not bodies.get("PRODUCT_GOAL.md", "").partition(REQUEST)[2].strip(" :*\n"):
         problems.append(f'"{REQUEST}" is blank in PRODUCT_GOAL.md')
     if not data["backlog"]:
@@ -371,16 +388,55 @@ def saved_proof(text, root):
     return [file for file in files if file.is_file() and file.stat().st_size]
 
 
-def evidence_gaps(row, root):
+def fingerprint_checks(bodies, root):
+    path = root / FINGERPRINTS
+    known = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    now = {name: hashlib.sha256(body.encode()).hexdigest() for name, body in bodies.items()
+           if name.startswith("checks/") or RESULT_CHECK in name}
+    first = {name: digest for name, digest in now.items() if name not in known and FINISHED.search(bodies[name])}
+    if first:
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({**known, **first}, indent=2) + "\n", encoding="utf-8")
+    return {name for name, digest in known.items() if now.get(name) != digest}, set(known) | set(now)
+
+
+def last_check(name, bodies, fingerprints):
+    changed, known = fingerprints
+    checks = check_files(name, known)
+    if not checks:
+        return None, f"no {name}.md"
+    if checks[-1] in changed:
+        return None, f"{checks[-1]} was changed or removed after it was finished, so it no longer counts"
+    if not FINISHED.search(bodies[checks[-1]]):
+        return None, f"{checks[-1]} gives no verdict"
+    return checks[-1], None
+
+
+def row_gaps(row, root):
     gaps = []
     observed = row.get("Observed result", "")
     if not observed or UNOBSERVED.search(observed):
         gaps.append("no observed result")
-    if not row.get("Checked by, at revision"):
-        gaps.append("no checker")
     if not saved_proof(row.get("Proof", ""), root):
-        gaps.append("no saved proof")
+        gaps.append("no saved proof in .scrum/evidence")
+    if not row.get("Works?", "").lower().startswith("yes"):
+        gaps.append("not shown to work")
     return gaps
+
+
+def story_check_gaps(story, bodies, root, fingerprints, screens):
+    cases = [case for case, stories in test_cases(bodies) if story in stories]
+    if not cases:
+        return ["no test cases"]
+    path, problem = last_check(f"checks/{story}{STORY_CHECK}", bodies, fingerprints)
+    if problem:
+        return [problem]
+    if not PASSED.search(bodies[path]):
+        return [f"{path} did not pass"]
+    checked = {row["Case"]: row_gaps(row, root) for row in table_rows(bodies[path], "Case")}
+    gaps = {case: checked.get(case, [f"not in {path}"]) for case in cases}
+    unseen = ["no saved screenshot of its screen"] if screens and not saved_images(bodies[path], root) else []
+    return [f"{case}: {', '.join(missing)}" for case, missing in gaps.items() if missing] + unseen
 
 
 def done_on_a_board(records):
@@ -388,25 +444,23 @@ def done_on_a_board(records):
             for row in table_rows(record["body"], "State") if row.get("State", "").lower() == "done"]
 
 
-def unchecked_stories(data, records, root):
-    evidence = next((record["body"] for record in records if record["path"] == "EVIDENCE.md"), "")
-    if not evidence:
+def unchecked_stories(data, records, bodies, root, fingerprints):
+    if "EVIDENCE.md" not in bodies:
         return []
-    rows = table_rows(evidence, "Observed result")
     screens = has_screens(root.resolve().parent)
     done = [item["id"] for sprint in data["sprints"] if sprint["state"] == "completed"
             for item in sprint.get("velocity_items", []) if item["dod_met"]]
     problems = []
     for story in dict.fromkeys(done + done_on_a_board(records)):
-        own = [row for row in rows if row.get("Story") == story]
-        gaps = sorted({gap for row in own for gap in evidence_gaps(row, root)}) if own else ["no test cases"]
-        proof = [file for row in own for file in saved_proof(row.get("Proof", ""), root)]
-        if screens and not any(file.suffix.lower() in IMAGES for file in proof):
-            gaps.append("no saved screenshot of its screen")
+        gaps = story_check_gaps(story, bodies, root, fingerprints, screens)
         if gaps:
-            problems.append(f"{story} ({', '.join(gaps)}); start an agent with the instruction "
+            problems.append(f"{story} ({'; '.join(gaps)}). Start an agent with the instruction "
                             f'"Read .scrum/STORY_CHECK.md and check story {story}"')
     return problems
+
+
+def saved_images(text, root):
+    return [file for file in saved_proof(text, root) if file.suffix.lower() in IMAGES]
 
 
 def has_screens(project):
@@ -417,19 +471,40 @@ def has_screens(project):
     return False
 
 
-def result_problem(data, records, root):
+def use_gaps(body, root):
+    journeys = table_rows(body, "Read on screen")
+    inputs = table_rows(body, "Kind of input")
+    if (journeys or inputs) and not any(saved_proof(row.get("Proof", ""), root) for row in journeys + inputs):
+        return ["no proof saved in .scrum/evidence"]
+    gaps = []
+    if not any(saved_proof(row.get("Proof", ""), root) for row in journeys):
+        gaps.append("nothing followed from the person who gives it to the person who needs it, with proof")
+    kinds = [row.get("Kind of input", "").lower() for row in inputs if saved_proof(row.get("Proof", ""), root)]
+    if not any(kind.startswith(NO_INPUT) for kind in kinds):
+        missing = [kind for kind in BAD_INPUT if not any(tried.startswith(kind) for tried in kinds)]
+        if missing:
+            gaps.append(f"no bad input tried with proof of these kinds: {', '.join(missing)}")
+    if PASSED.search(body) and any(row.get("Works?", "").lower() != "yes" for row in journeys + inputs):
+        gaps.append("a pass although a row does not say that it works")
+    return gaps
+
+
+def result_problem(data, bodies, root, fingerprints):
     closed = sum(sprint["state"] == "completed" for sprint in data["sprints"])
     if not closed:
         return None
-    path = f"sprints/SPRINT-{closed:02}{RESULT_CHECK}.md"
-    body = next((record["body"] for record in records if record["path"] == path), None)
-    if body is None:
-        return (f'no {path}; start an agent with the instruction '
-                f'"Read .scrum/RESULT_CHECK.md and check the result of Sprint {closed}"')
-    shots = [file for file in saved_proof(body, root) if file.suffix.lower() in IMAGES]
-    if has_screens(root.resolve().parent) and not shots:
-        return (f"{path} names no saved screenshot, but the result has screens; "
-                "use them with .scrum/browse.py, which needs only an installed Chrome or Edge")
+    again = f'start an agent with the instruction "Read .scrum/RESULT_CHECK.md and check the result of Sprint {closed}"'
+    path, problem = last_check(f"sprints/SPRINT-{closed:02}{RESULT_CHECK}", bodies, fingerprints)
+    if problem:
+        return f"{problem}; {again}"
+    body = bodies[path]
+    if has_screens(root.resolve().parent):
+        if not saved_images(body, root):
+            return (f"{path} names no saved screenshot, but the result has screens; {again}. "
+                    "It can use them with .scrum/browse.py, which needs only an installed Chrome or Edge")
+        gaps = use_gaps(body, root)
+        if gaps:
+            return f"{path} has {'; '.join(gaps)}; {again}"
     if not PASSED.search(body) and all(item["status"] == "done" for item in data["backlog"]):
         return f"{path} does not say \"Verdict: pass\" and the backlog is empty; add its problems as stories"
     return None
@@ -470,6 +545,8 @@ def main():
         data = json.loads(path.read_text(encoding="utf-8"))
         validate(data)
         unfinished = unfinished_records(data, records) if args.records else []
+        bodies = {record["path"]: record["body"] for record in records}
+        fingerprints = fingerprint_checks(bodies, args.records) if args.records else None
         html = render(data, records, missing, unfinished)
         if output.exists() and not (args.records and GENERATED in output.read_text(encoding="utf-8")):
             raise ValueError("Output exists; choose a new filename")
@@ -494,11 +571,11 @@ def main():
                 for story, (priority, points) in sorted(voted.items(), key=lambda vote: (-vote[1][0], vote[1][1]))))
         if voted and unsettled:
             print("Still to vote: " + "; ".join(unsettled))
-        unchecked = unchecked_stories(data, records, args.records)
+        unchecked = unchecked_stories(data, records, bodies, args.records, fingerprints)
         if unchecked:
-            print("Counted as Done, but EVIDENCE.md has test cases that nobody showed working: " + "; ".join(unchecked))
+            print("Counted as Done, but not shown working by a checker: " + "; ".join(unchecked))
             return 1
-        problem = result_problem(data, records, args.records)
+        problem = result_problem(data, bodies, args.records, fingerprints)
         if problem:
             print(f"The whole result has not passed a check: {problem}")
             return 1
