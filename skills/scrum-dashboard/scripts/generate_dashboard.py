@@ -332,8 +332,12 @@ def plan_check_problem(sprint, bodies):
     return None
 
 
+def case_number(row):
+    return row.get("Case", "").partition(" ")[0]
+
+
 def test_cases(bodies):
-    return [(row["Case"], re.findall(r"[\w-]+", row.get("Story", "")))
+    return [(case_number(row), re.findall(r"[\w-]+", row.get("Story", "")))
             for row in table_rows(bodies.get("EVIDENCE.md", ""), "Expected") if row.get("Case")]
 
 
@@ -455,7 +459,7 @@ def story_check_gaps(story, bodies, root, fingerprints, screens):
         return [problem]
     if not PASSED.search(bodies[path]):
         return [f"{path} did not pass"]
-    checked = {row["Case"]: row_gaps(row, root) for row in table_rows(bodies[path], "Case")}
+    checked = {case_number(row): row_gaps(row, root) for row in table_rows(bodies[path], "Case")}
     gaps = {case: checked.get(case, [f"not in {path}"]) for case in cases}
     unseen = ["no saved screenshot of its screen"] if screens and not saved_images(bodies[path], root) else []
     return [f"{case}: {', '.join(missing)}" for case, missing in gaps.items() if missing] + unseen

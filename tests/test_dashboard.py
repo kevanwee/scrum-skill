@@ -470,6 +470,14 @@ class RecordsPageTests(unittest.TestCase):
         self.write('EVIDENCE.md', CASES + '| US-1.1 | US-1 | late tool | 16 days |\n| US-1.2 | US-3, US-1 | late tool | 16 days |\n')
         self.assertIn('US-1.2: not in checks/US-1-CHECK.md', self.run_cli().stdout)
 
+    def test_case_with_a_note_beside_its_number_is_recognised(self):
+        added = SEEN.replace('US-1.1', 'US-1.10 (new)')
+        result = self.close_first_sprint(SEEN + added, cases=('US-1.1', 'US-1.10'))
+        self.assertEqual(0, result.returncode, result.stdout)
+        result = self.close_first_sprint(added, cases=('US-1.1', 'US-1.10 (new)'))
+        self.assertIn('US-1.1: not in checks/US-1-CHECK.md', result.stdout)
+        self.assertNotIn('US-1.10', result.stdout)
+
     def test_story_done_needs_test_cases_and_a_check_that_passed(self):
         self.assertIn('US-1 (no test cases)', self.close_first_sprint(cases=()).stdout)
         self.assertIn('did not pass', self.close_first_sprint(verdict='Verdict: change needed').stdout)

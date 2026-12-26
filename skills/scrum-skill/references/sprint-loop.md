@@ -35,7 +35,7 @@ a meeting or a person who was not asked a question.
   goal and that the project cannot answer. Otherwise record the assumption and start.
 - The main session is Scrum Master: it facilitates, starts agents, keeps the records and
   integrates. Only it writes to `.scrum/`, apart from the votes and what the check guides tell a checker
-  to write. It never writes, completes, corrects or removes a vote, a check, a file in
+  to write. It never writes, completes, corrects or removes a vote, a test case, a check, a file in
   `.scrum/evidence/` or `checks/fingerprints.json`, not even a file path or a table cell. A gap in
   one means starting a checker again. Agents report back to it.
 - A run covers edits, checks and agents inside the project. Pushing, deploying, messaging,

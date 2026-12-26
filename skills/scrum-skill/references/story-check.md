@@ -28,15 +28,16 @@ Read the story in `.scrum/PRODUCT_BACKLOG.md`, its test cases in `.scrum/EVIDENC
    screens may store it differently.
    Measure it against every limit in the user's own words in `.scrum/PRODUCT_GOAL.md`, such
    as length, format, device or cost.
-2. Run every test case of the story, also when only one thing was fixed since the last check.
+2. Run every test case whose Story column names your story, also when its number begins with
+   another story's, and also when only one thing was fixed since the last check.
    Save the screenshot or output that shows each one in `.scrum/evidence/`, named like
    `US-1-booking-saved.png`. Several cases may share a file if it shows them all: a picture
    taken after signing out does not show that a session ended after 8 hours. A story with a
    screen needs a screenshot. Every row names a saved file: send the output of a command to one
    with `>`, in the project's own `.scrum/evidence/` even when you ran a copy elsewhere. Your own write-up is not proof. "By inspection" is not a result.
    If you could not run a case, write "not run" and why. That case has failed.
-3. Add a case, with the next number, wherever a wrong build could still pass, and try to break
-   each criterion. Never change the expected result of a case that is already there.
+3. Add a case for this story, with the next number, wherever a wrong build could still pass, and try
+   to break each criterion. Never change the expected result of a case that is already there.
 4. Compare existing tests with how they were before the story. A test that was deleted, or
    that now checks less, fails the story unless its criterion changed.
 5. Check the change against the working rules and the Definition of Done.
