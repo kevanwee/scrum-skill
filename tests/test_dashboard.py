@@ -436,6 +436,8 @@ class RecordsPageTests(unittest.TestCase):
         for rows, gap in (('', 'no test cases'), (SEEN + '| US-1 | today | | | |\n', 'no observed result'),
                           (SEEN + '| US-1 | today | not run: no browser | checker | evidence/US-1.txt |\n', 'no observed result'),
                           (SEEN + '| US-1 | today | PASS (by inspection) | checker | evidence/US-1.txt |\n', 'no observed result'),
+                          (SEEN + '| US-1 | today | expiry verified by code inspection | checker | evidence/US-1.txt |\n', 'no observed result'),
+                          (SEEN + '| US-1 | today | PASS by design: 8 hours is set | checker | evidence/US-1.txt |\n', 'no observed result'),
                           (SEEN + '| US-1 | today | 0 days | | evidence/US-1.txt |\n', 'no checker'),
                           (SEEN + '| US-1 | today | 0 days | checker | |\n', 'no saved proof'),
                           (SEEN + '| US-1 | today | 0 days | checker | evidence/absent.png |\n', 'no saved proof'),
@@ -444,6 +446,10 @@ class RecordsPageTests(unittest.TestCase):
                 result = self.close_first_sprint(rows)
                 self.assertEqual(1, result.returncode)
                 self.assertIn(gap, result.stdout.partition('US-1 (')[2])
+
+    def test_missing_proof_is_sent_back_to_a_checker(self):
+        result = self.close_first_sprint(SEEN + '| US-1 | today | 0 days | checker | |\n')
+        self.assertIn('"Read .scrum/STORY_CHECK.md and check story US-1"', result.stdout)
 
     def test_evidence_without_a_proof_column_fails_the_check(self):
         self.assertIn('no saved proof', self.close_first_sprint(SEEN, header='Notes').stdout)
