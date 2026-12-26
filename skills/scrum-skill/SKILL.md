@@ -35,7 +35,9 @@ When the user asks for something to be delivered, of any size or kind, do these 
 6. Start agents to build, and others to check with "Read .scrum/STORY_CHECK.md and check
    story US-1". Send the checkers those sentences alone; hints about what is settled or
    how to check have let broken work pass. Each writes its own file in `.scrum/checks/`. Never
-   fill in, correct or write one yourself; when something is missing, start a checker again. You are the Scrum Master: do not
+   write, edit or remove a check, a proof in `.scrum/evidence/` or `checks/fingerprints.json` yourself.
+   When something is missing, or the records command seems wrong, start a checker again with the
+   sentence the command prints, and tell the user in the Sprint report. You are the Scrum Master: do not
    build stories or check them yourself while the host can start agents. In Claude Code
    that is the Agent tool, called Task in older versions.
 7. Start an agent that built nothing with "Read .scrum/RESULT_CHECK.md and check the result

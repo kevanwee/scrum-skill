@@ -8,11 +8,16 @@ Read only the user's own words in `.scrum/PRODUCT_GOAL.md`, the open Sprint's bo
 instructions delivered to the user. Do not read the code, the tests or `.scrum/EVIDENCE.md`
 before step 6. If you need them to get started, that is your first finding.
 
+Look in `.scrum/sprints/` now and settle which file is yours: `SPRINT-NN-RESULT-CHECK.md`, or, when
+that exists, the next number that does not: `SPRINT-NN-RESULT-CHECK-2.md`, then `-3`. An earlier check
+belongs to another checker. Never change, replace or remove it, even when it looks almost right.
+
 1. **Start as the user would.** Copy the project to a new temporary folder, without its
    `.scrum` folder, stored data or generated settings, and start it using only the delivered
    instructions. Then start it once more exactly as delivered, in another copy, and sign in
    if it has a sign-in. Leave the user's own folder as it is, except for `.scrum/evidence/`: every
-   screenshot and output goes there, by its full path, and never into a temporary folder.
+   screenshot and output goes there, by its full path, and never into a temporary folder. In your
+   file, name it as `evidence/sprint-1-home.png`.
 2. **Be each person in the request, from first step to last.** Click, type and read what is on
    the screen in a real browser. `.scrum/browse.py` does this with the Chrome or Edge already
    installed and needs nothing else; each run starts signed out:
@@ -41,7 +46,10 @@ before step 6. If you need them to get started, that is your first finding.
    - `missing`: a required answer left out;
    - `too long`: far more text than anyone would write;
    - `malformed`: something that is not a value of that type at all. For a date send all of
-     `45/13/2026`, `abc` and 31 February in the format the field uses; for a number send `abc` and `-1`;
+     `45/13/2026`, `abc` and 31 February in the format the field uses; for a number send `abc` and `-1`.
+     Without dates or numbers there is still something to try: `abc` and an id that does not
+     exist in every address or hidden field that carries one, such as `/borrow/abc`, and
+     `<b>x</b>'"%00` in a text field;
    - `not offered`: a real value that the screen does not give, such as a day when nobody is
      there, a date in the past or a topic that is not on the list.
 
@@ -56,10 +64,10 @@ before step 6. If you need them to get started, that is your first finding.
 6. Now read the code for one thing: passwords, keys and sample accounts that everyone with a
    copy would share. Then read the request once more, sentence by sentence, and say for each whether you saw it
    work.
-7. Save a screenshot or output for each row, name it in the Proof column, and write
-   `.scrum/sprints/SPRINT-NN-RESULT-CHECK.md`. If it exists, write `SPRINT-NN-RESULT-CHECK-2.md`
-   beside it (then `-3`). Write it once, when you have finished: the records command stops
+7. Save a screenshot or output for each row, name it in the Proof column, and write your own
+   file. Write it once, when you have finished: the records command stops
    counting a check that changes afterwards, and refuses one that leaves out a kind of input.
+   Then list `.scrum/sprints/` and see that your file is there beside the earlier ones.
    When a person cannot enter anything anywhere, write one input row of the kind `no input`:
 
    ```text
@@ -81,6 +89,8 @@ before step 6. If you need them to get started, that is your first finding.
    | malformed | each date that is sent, typed or picked, `45/13/2026`: | | | | |
    | malformed | the same, 31 February in the format it uses: | | | | |
    | malformed | each number, email or time field, `abc`: | | | | |
+   | malformed | each address or hidden field with an id, `abc` and one that does not exist: | | | | |
+   | malformed | each text field, odd characters: | | | | |
    | not offered | each choice, a value that is not on the list: | | | | |
    | not offered | each date or time, one in the past and one on a day without service: | | | | |
 
@@ -93,7 +103,9 @@ before step 6. If you need them to get started, that is your first finding.
 
 In the last column write only "yes" or "no". Bad input works when it is refused in words the person
 understands and nothing else changes. Accepting it is a "no", even when no criterion mentions it.
-Every row names a saved file as its proof. Leave out a row only when no field fits it.
+Every row names a saved file as its proof. When nothing fits a row, leave it out or write "n/a" in
+its last column. Such a row does not count as having tried that kind, so each kind needs another row
+that was really tried.
 
 Needs that the backlog still holds for a later Sprint are not problems; list them as not yet
 delivered. The exception is information that is already collected: when the person who needs it

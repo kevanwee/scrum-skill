@@ -27,6 +27,9 @@ PASSED = re.compile(r"^\W*Verdict\W*pass\b(?!, or change)", re.MULTILINE | re.IG
 UNOBSERVED = re.compile(r"^not run|\bby (\w+ )?inspection\b|\bby reading\b|\bcode review\b|\bpass(ed)? by design\b", re.IGNORECASE)
 CHECK_RECORDS = ((PLAN_CHECK, "Plan check"), (RESULT_CHECK, "Result check"))
 FINGERPRINTS = "checks/fingerprints.json"
+PAGE = "dashboard/index.html"
+PAGE_DATA = re.compile(r'type="application/json">(.*?)</script>', re.DOTALL)
+NOT_APPLICABLE = re.compile(r"(^|:\s*)(n/a|not applicable)\b", re.IGNORECASE)
 NO_INPUT = "no input"
 BAD_INPUT = ("missing", "too long", "malformed", "not offered")
 SINGLE_SPRINT_STORIES = 3
@@ -383,25 +386,36 @@ def table_rows(body, column):
 
 
 def saved_proof(text, root):
-    names = re.findall(r"(?:evidence/)?([\w./-]*\w\.\w+)", text)
-    files = [root / "evidence" / name for name in names]
+    names = re.findall(r"[\w./-]*\w\.\w+", text)
+    files = [root / "evidence" / re.sub(r"^(.*\.scrum/)?evidence/", "", name) for name in names]
     return [file for file in files if file.is_file() and file.stat().st_size]
 
 
+def read_json(text):
+    try:
+        return json.loads(text)
+    except ValueError:
+        return {}
+
+
 def fingerprint_checks(bodies, root):
-    path = root / FINGERPRINTS
-    known = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    path, page = root / FINGERPRINTS, root / PAGE
+    held = read_json(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    shown = PAGE_DATA.search(page.read_text(encoding="utf-8")) if page.is_file() else None
+    last = read_json(shown[1]).get("fingerprints", {}) if shown else {}
+    known = {**held, **last}
     now = {name: hashlib.sha256(body.encode()).hexdigest() for name, body in bodies.items()
            if name.startswith("checks/") or RESULT_CHECK in name}
     first = {name: digest for name, digest in now.items() if name not in known and FINISHED.search(bodies[name])}
-    if first:
+    kept = {**known, **first}
+    if kept != held:
         path.parent.mkdir(exist_ok=True)
-        path.write_text(json.dumps({**known, **first}, indent=2) + "\n", encoding="utf-8")
-    return {name for name, digest in known.items() if now.get(name) != digest}, set(known) | set(now)
+        path.write_text(json.dumps(kept, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return {name for name, digest in known.items() if now.get(name) != digest}, set(known) | set(now), kept, known != held
 
 
 def last_check(name, bodies, fingerprints):
-    changed, known = fingerprints
+    changed, known, *_ = fingerprints
     checks = check_files(name, known)
     if not checks:
         return None, f"no {name}.md"
@@ -410,6 +424,14 @@ def last_check(name, bodies, fingerprints):
     if not FINISHED.search(bodies[checks[-1]]):
         return None, f"{checks[-1]} gives no verdict"
     return checks[-1], None
+
+
+def check_again(sentence, name, fingerprints):
+    checks = check_files(name, fingerprints[1])
+    if not checks:
+        return f'"{sentence}"'
+    number = re.search(r"-(\d+)\.md$", checks[-1])
+    return f'"{sentence}. Your file is .scrum/{name}-{int(number[1]) + 1 if number else 2}.md"'
 
 
 def row_gaps(row, root):
@@ -454,8 +476,8 @@ def unchecked_stories(data, records, bodies, root, fingerprints):
     for story in dict.fromkeys(done + done_on_a_board(records)):
         gaps = story_check_gaps(story, bodies, root, fingerprints, screens)
         if gaps:
-            problems.append(f"{story} ({'; '.join(gaps)}). Start an agent with the instruction "
-                            f'"Read .scrum/STORY_CHECK.md and check story {story}"')
+            again = check_again(f"Read .scrum/STORY_CHECK.md and check story {story}", f"checks/{story}{STORY_CHECK}", fingerprints)
+            problems.append(f"{story} ({'; '.join(gaps)}). Start an agent with the instruction {again}")
     return problems
 
 
@@ -473,7 +495,8 @@ def has_screens(project):
 
 def use_gaps(body, root):
     journeys = table_rows(body, "Read on screen")
-    inputs = table_rows(body, "Kind of input")
+    inputs = [row for row in table_rows(body, "Kind of input")
+              if not any(NOT_APPLICABLE.search(row.get(column, "")) for column in ("Where, and what I sent", "Works?"))]
     if (journeys or inputs) and not any(saved_proof(row.get("Proof", ""), root) for row in journeys + inputs):
         return ["no proof saved in .scrum/evidence"]
     gaps = []
@@ -483,7 +506,7 @@ def use_gaps(body, root):
     if not any(kind.startswith(NO_INPUT) for kind in kinds):
         missing = [kind for kind in BAD_INPUT if not any(tried.startswith(kind) for tried in kinds)]
         if missing:
-            gaps.append(f"no bad input tried with proof of these kinds: {', '.join(missing)}")
+            gaps.append(f"no bad input tried with proof of these kinds: {', '.join(missing)}; a row marked n/a does not count as tried")
     if PASSED.search(body) and any(row.get("Works?", "").lower() != "yes" for row in journeys + inputs):
         gaps.append("a pass although a row does not say that it works")
     return gaps
@@ -493,8 +516,10 @@ def result_problem(data, bodies, root, fingerprints):
     closed = sum(sprint["state"] == "completed" for sprint in data["sprints"])
     if not closed:
         return None
-    again = f'start an agent with the instruction "Read .scrum/RESULT_CHECK.md and check the result of Sprint {closed}"'
-    path, problem = last_check(f"sprints/SPRINT-{closed:02}{RESULT_CHECK}", bodies, fingerprints)
+    name = f"sprints/SPRINT-{closed:02}{RESULT_CHECK}"
+    again = "start an agent with the instruction " + check_again(
+        f"Read .scrum/RESULT_CHECK.md and check the result of Sprint {closed}", name, fingerprints)
+    path, problem = last_check(name, bodies, fingerprints)
     if problem:
         return f"{problem}; {again}"
     body = bodies[path]
@@ -519,9 +544,10 @@ def unfinished_records(data, records):
             if path not in bodies or re.search(r"^State: (not run|planned)", bodies[path], re.MULTILINE)]
 
 
-def render(data, records=(), missing=(), unfinished=()):
+def render(data, records=(), missing=(), unfinished=(), fingerprints=()):
     payload = json.dumps({"data": data, "metrics": metrics(data), "records": list(records),
-                          "missing": list(missing), "unfinished": list(unfinished)}, ensure_ascii=True, allow_nan=False)
+                          "missing": list(missing), "unfinished": list(unfinished),
+                          "fingerprints": dict(fingerprints)}, ensure_ascii=True, allow_nan=False)
     # JSON is text in a script element: prevent HTML parser termination/XSS.
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return (BASE / "assets/dashboard.html").read_text(encoding="utf-8").replace("__DATA_JSON__", payload)
@@ -538,7 +564,7 @@ def main():
     args = parser.parse_args()
     if args.output is None and args.records is None:
         parser.error("--output is required with --input or --demo")
-    output = args.output or args.records / "dashboard/index.html"
+    output = args.output or args.records / PAGE
     try:
         records, missing = read_records(args.records) if args.records else ([], [])
         path = args.records / "metrics.json" if args.records else BASE / "assets/demo.json" if args.demo else args.input
@@ -547,7 +573,7 @@ def main():
         unfinished = unfinished_records(data, records) if args.records else []
         bodies = {record["path"]: record["body"] for record in records}
         fingerprints = fingerprint_checks(bodies, args.records) if args.records else None
-        html = render(data, records, missing, unfinished)
+        html = render(data, records, missing, unfinished, fingerprints[2] if fingerprints else ())
         if output.exists() and not (args.records and GENERATED in output.read_text(encoding="utf-8")):
             raise ValueError("Output exists; choose a new filename")
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -558,6 +584,9 @@ def main():
     except (ValueError, TypeError, OSError) as error:
         parser.exit(2, f"Dashboard not generated: {error}\n")
     print(f"Created {output.resolve()} (embedded data stays local unless shared)")
+    if fingerprints and fingerprints[3]:
+        print(f"{FINGERPRINTS} was edited by hand and has been put back. It does not decide what counts: "
+              "only a new check by an agent does. Tell the user in the Sprint report")
     if missing:
         print("Records not found: " + ", ".join(missing))
     if unfinished:

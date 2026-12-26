@@ -35,8 +35,9 @@ a meeting or a person who was not asked a question.
   goal and that the project cannot answer. Otherwise record the assumption and start.
 - The main session is Scrum Master: it facilitates, starts agents, keeps the records and
   integrates. Only it writes to `.scrum/`, apart from the votes and what the check guides tell a checker
-  to write. It never writes, completes or corrects a vote or a check: a gap in one means
-  starting that agent again. Agents report back to it.
+  to write. It never writes, completes, corrects or removes a vote, a check, a file in
+  `.scrum/evidence/` or `checks/fingerprints.json`, not even a file path or a table cell. A gap in
+  one means starting a checker again. Agents report back to it.
 - A run covers edits, checks and agents inside the project. Pushing, deploying, messaging,
   spending and deleting the user's work still need the user's own permission.
 - An agent in the background may be refused a tool because it cannot show a permission
@@ -165,7 +166,14 @@ It writes `.scrum/dashboard/index.html`, refuses figures that do not add up, say
 the open Sprint's plan is ready to build, and names any record that is missing or, once a
 Sprint is completed, still blank. It also names stories counted as Done with a test case
 that no checker showed working, checks that were edited after they were finished, and a closed
-Sprint whose whole result was not checked or was not given bad input. Do the work it asks for rather than editing the records until it goes quiet. If the
+Sprint whose whole result was not checked or was not given bad input. Do the work it asks for rather than editing the records until it goes quiet.
+
+When the command refuses a check and seems to be wrong, start a checker again with the sentence the
+command prints, which names the next file. Tell the user in the Sprint report what the command said and
+why you think it was wrong. If it refuses the second one for the same reason, leave both as they
+are, put it in the report as a check that did not pass, and carry on. `checks/fingerprints.json`
+belongs to the command: it puts back what is changed there and says so.
+This makes a changed check easy to notice. It cannot stop an agent that is able to write any file. If the
 skill is not installed, say so and point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
 
 ## Keep moving

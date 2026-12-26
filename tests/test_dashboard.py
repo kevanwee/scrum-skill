@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -428,7 +429,8 @@ class RecordsPageTests(unittest.TestCase):
                          'snapshot': {'scope_points': 1, 'completed_points': 1, 'unestimated_count': 0},
                          'velocity_items': [done]}]}))
         self.write('EVIDENCE.md', CASES + ''.join(f'| {case} | US-1 | late tool | 16 days overdue |\n' for case in cases))
-        (self.records / 'checks/fingerprints.json').unlink(missing_ok=True)
+        for remembered in (self.records / 'checks/fingerprints.json', self.page):
+            remembered.unlink(missing_ok=True)
         if rows is not None:
             self.check_story(rows, **check)
         (self.records / 'evidence').mkdir(exist_ok=True)
@@ -555,6 +557,83 @@ class RecordsPageTests(unittest.TestCase):
         self.assertIn('SPRINT-01-RESULT-CHECK.md was changed or removed', self.run_cli().stdout)
         self.write('sprints/SPRINT-01-RESULT-CHECK-2.md', 'Verdict: pass\n')
         self.assertEqual(0, self.run_cli().returncode)
+
+    def test_proof_may_be_named_from_the_project_folder(self):
+        for folder in ('.scrum/evidence/', './.scrum/evidence/', f'{self.records}/evidence/', 'evidence/', ''):
+            with self.subTest(folder=folder):
+                result = self.close_first_sprint(SEEN.replace('evidence/', folder))
+                self.assertEqual(0, result.returncode, result.stdout)
+        self.assertEqual(1, self.close_first_sprint(SEEN.replace('evidence/', '.scrum/evidence/absent-')).returncode)
+
+    def close_sprint_with_screens(self, tables):
+        (self.records / 'evidence').mkdir(exist_ok=True)
+        self.write('evidence/home.png', 'image')
+        (self.records.parent / 'index.html').write_text('<p>x</p>')
+        return self.close_first_sprint(SEEN.replace('US-1.txt', 'home.png'), f'{tables}\nVerdict: pass\n')
+
+    def test_input_that_does_not_apply_neither_blocks_a_pass_nor_counts_as_tried(self):
+        tables = JOURNEY + '\n' + INPUTS
+        tried = '| malformed | form | evidence/home.png | yes |\n'
+        for row in ('| malformed | each date: | | n/a |\n', '| malformed | n/a: no date field | evidence/home.png | yes |\n',
+                    '| malformed | each date that is sent: N/A | evidence/home.png | yes |\n'):
+            with self.subTest(row=row):
+                result = self.close_sprint_with_screens(tables + row)
+                self.assertEqual(0, result.returncode, result.stdout)
+                result = self.close_sprint_with_screens(tables.replace(tried, row))
+                self.assertEqual(1, result.returncode)
+                self.assertIn('proof of these kinds: malformed', result.stdout)
+
+    def test_repeated_check_is_told_which_file_to_write(self):
+        result = self.close_first_sprint(result_check='Verdict: pass, or change needed\n')
+        self.assertIn('check the result of Sprint 1. Your file is .scrum/sprints/SPRINT-01-RESULT-CHECK-2.md"', result.stdout)
+        self.close_first_sprint(verdict='Verdict: change needed')
+        self.check_story(SEEN, '-2', 'Verdict: change needed')
+        self.assertIn('check story US-1. Your file is .scrum/checks/US-1-CHECK-3.md"', self.run_cli().stdout)
+        (self.records / 'checks/US-1-CHECK-2.md').unlink()
+        self.assertIn('Your file is .scrum/checks/US-1-CHECK-3.md"', self.run_cli().stdout)
+
+    def test_fingerprints_edited_by_hand_are_put_back_and_reported(self):
+        path = self.records / 'checks/fingerprints.json'
+        name = 'sprints/SPRINT-01-RESULT-CHECK.md'
+        edits = (lambda known: known.pop(name), lambda known: known.clear(),
+                 lambda known: known.update({name: hashlib.sha256(b'Verdict: pass\n').hexdigest()}))
+        for edit in edits:
+            with self.subTest(edit=edits.index(edit)):
+                self.close_first_sprint(result_check='Verdict: change needed\n')
+                before = path.read_text()
+                self.write(name, 'Verdict: pass\n')
+                known = json.loads(before)
+                edit(known)
+                path.write_text(json.dumps(known))
+                result = self.run_cli()
+                self.assertEqual(1, result.returncode)
+                self.assertIn('fingerprints.json was edited by hand', result.stdout)
+                self.assertIn(f'{name} was changed or removed', result.stdout)
+                self.assertEqual(before, path.read_text())
+                self.assertNotIn('edited by hand', self.run_cli().stdout)
+                self.write('sprints/SPRINT-01-RESULT-CHECK-2.md', 'Verdict: pass\n')
+                self.assertEqual(0, self.run_cli().returncode)
+                (self.records / 'sprints/SPRINT-01-RESULT-CHECK-2.md').unlink()
+
+    def test_fingerprints_removed_or_unreadable_are_put_back(self):
+        self.close_first_sprint(result_check='Verdict: change needed\n')
+        path = self.records / 'checks/fingerprints.json'
+        before = path.read_text()
+        self.write('sprints/SPRINT-01-RESULT-CHECK.md', 'Verdict: pass\n')
+        for damage in (path.unlink, lambda: path.write_text('{')):
+            damage()
+            result = self.run_cli('--output', str(self.records / 'elsewhere.html'))
+            self.assertIn('edited by hand', result.stdout)
+            self.assertIn('was changed or removed', result.stdout)
+            self.assertEqual(before, path.read_text())
+
+    def test_fingerprints_survive_without_the_page(self):
+        self.close_first_sprint(result_check='Verdict: change needed\n')
+        self.page.unlink()
+        self.write('sprints/SPRINT-01-RESULT-CHECK.md', 'Verdict: pass\n')
+        result = self.run_cli()
+        self.assertNotIn('edited by hand', result.stdout)
+        self.assertIn('was changed or removed', result.stdout)
 
     def test_pages_of_other_packages_are_not_screens(self):
         (self.records.parent / 'node_modules').mkdir()
