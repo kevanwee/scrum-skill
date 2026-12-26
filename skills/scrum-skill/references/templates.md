@@ -6,7 +6,7 @@ chosen record directory. Fields labelled proposed/pending are not approvals.
 ## Product and Sprint backlog
 
 Product Goal: future outcome, user and boundary. State and decision provenance.
-Ordered items, each with a card in the [story card format](story-card.md): title, priority and
+Ordered items, each with a card in the [story card format](story-card.md): title, voted priority and
 points, user story, acceptance criteria, origin, dependencies and assumptions. Preserve existing item IDs.
 Sprint backlog: one Goal (why), selected items (what), delivery tasks (how),
 owned files, dependencies, failed attempts, current plan and next integration action.

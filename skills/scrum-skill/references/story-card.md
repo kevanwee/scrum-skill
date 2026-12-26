@@ -8,7 +8,7 @@ headings and labels as they are: the records command reads them.
 
 | Title | Priority | Points |
 | --- | --- | --- |
-| Borrow a tool | High | 3 |
+| Borrow a tool | 8 | 3 |
 
 **User story**
 
@@ -65,9 +65,10 @@ from which source and in what form: "gives the notice period in days and cites t
 
 ## Fields
 
-- **Priority**: High when the user could not use the result without it, Medium when they
-  would work around its absence, Low when it is an improvement. High is not the default.
-- **Points**: 1, 2, 3, 5 or 8. Split anything larger. Use the same number in `metrics.json`.
+- **Priority** and **Points**: numbers from [Planning Poker](planning-poker.md), never your own.
+  Leave a dash until the votes are in, then copy what the records command prints. Priority runs
+  from 1 to 8, where 8 means the result is no use without it. Points run from 1 to 8; split
+  anything larger. Use the same points in `metrics.json`.
 - **Origin**: `initial`, or `added in refinement, Sprint N` with what led to it.
 
 ## Later changes

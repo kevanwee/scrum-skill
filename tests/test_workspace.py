@@ -34,7 +34,7 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(state["state"], "proposed")
         self.assertEqual(state["max_sprints"], 5)
         self.assertEqual(state["specialists"], ["engineering", "qa"])
-        self.assertEqual(state["skill_version"], "0.6.0")
+        self.assertEqual(state["skill_version"], "0.7.0")
         self.assertIsNone(state["product_owner"])
         self.assertIsNone(state["scrum_master"])
         self.assertEqual(state["accountabilities"], "unresolved")
@@ -182,7 +182,7 @@ class WorkspaceTests(unittest.TestCase):
             (skill / "references/accountabilities.md").write_text("# Accountabilities\n")
             (skill / "scripts").mkdir()
             (skill / "scripts/browse.py").write_text("")
-            for guide in ("working-rules", "plan-check", "result-check", "story-card", "story-check"):
+            for guide in ("working-rules", "plan-check", "planning-poker", "result-check", "story-card", "story-check"):
                 (skill / f"references/{guide}.md").write_text("# Guide\n")
             with patch.object(workspace, "SKILL", skill):
                 workspace.apply(self.plan(roles=["qa"]))

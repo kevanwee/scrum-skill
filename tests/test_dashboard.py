@@ -131,7 +131,7 @@ CARD = """### US-N
 
 | Title | Priority | Points |
 | --- | --- | --- |
-| Borrow a tool | High | 1 |
+| Borrow a tool | 8 | 1 |
 
 **User story**
 
@@ -144,6 +144,16 @@ so that I can use it at home.
 2. A wrong number shows a message.
 3. A borrowed tool shows "On loan".
 """
+
+
+CHECK = '''# Sprint 1 plan check
+
+| Information | Carried by | Reach |
+| --- | --- | --- |
+| Booking | HTTPS | {reach} |
+
+{verdict}
+'''
 
 
 SEEN = '| US-1 | late tool | 16 days overdue | checker | `evidence/US-1.txt` |\n'
@@ -219,7 +229,7 @@ class RecordsPageTests(unittest.TestCase):
 
     def plan_first_sprint(self, statuses, verdict='Verdict: pass',
                           request="The user's request, word for word:\n\nFix bookings\n", planning='State: active.\n',
-                          card=CARD):
+                          card=CARD, reach='anywhere', cases=True):
         metrics = {'schema_version': 1, 'project': {'name': 'P', 'goal': 'G', 'data_kind': 'project'}, 'sprints': [],
                    'backlog': [{'id': f'US-{n}', 'title': 'T', 'points': 1, 'status': status, 'dod_met': False}
                                for n, status in enumerate(statuses, 1)]}
@@ -228,9 +238,100 @@ class RecordsPageTests(unittest.TestCase):
         self.write('PRODUCT_BACKLOG.md', '## Story cards\n\n' + '\n'.join(
             card.replace('US-N', item['id']) for item in metrics['backlog']))
         self.write('sprints/SPRINT-01-PLANNING.md', planning)
+        for voter in ('engineering', 'qa', 'user'):
+            self.vote(1, voter, {item['id']: (8, 1) for item in metrics['backlog']})
+        self.write('EVIDENCE.md', '| Story | Test case | Observed result |\n| --- | --- | --- |\n' + ''.join(
+            f"| {item['id']} | late tool | |\n" for item in metrics['backlog'] if cases))
         if verdict:
-            self.write('sprints/SPRINT-01-PLAN-CHECK.md', f'# Sprint 1 plan check\n\n{verdict}\n')
+            self.write('sprints/SPRINT-01-PLAN-CHECK.md', CHECK.format(verdict=verdict, reach=reach))
         return self.run_cli()
+
+    def vote(self, turn, voter, numbers):
+        (self.records / 'poker').mkdir(exist_ok=True)
+        self.write(f'poker/SPRINT-01-ROUND-{turn}-{voter}.md', '| Story | Priority | Points | Why |\n| --- | --- | --- | --- |\n'
+                   + ''.join(f'| {story} | {priority} | {points} | x |\n' for story, (priority, points) in numbers.items()))
+
+    def test_votes_that_are_close_settle_on_the_middle_one(self):
+        self.plan_first_sprint(['in_progress', 'backlog'])
+        self.vote(1, 'qa', {'US-1': (5, 1), 'US-2': (3, 2)})
+        self.vote(1, 'user', {'US-1': (5, 1), 'US-2': (5, 3)})
+        self.vote(1, 'engineering', {'US-1': (8, 1), 'US-2': (3, 2)})
+        result = self.run_cli()
+        self.assertIn('US-1 priority 5, points 1; US-2 priority 3, points 2', result.stdout)
+        self.assertIn('US-2 needs the voted priority 3 and points 2', result.stdout)
+        self.assertIn('Votes: SPRINT-01-ROUND-1-qa', [r['title'] for r in self.embedded()['records']])
+
+    def test_votes_far_apart_need_one_more_round_and_then_stand(self):
+        self.plan_first_sprint(['in_progress'])
+        self.vote(1, 'qa', {'US-1': (2, 1)})
+        result = self.run_cli()
+        self.assertEqual(1, result.returncode)
+        self.assertIn('US-1 needs a second vote (priority 2, 8, 8; points 1, 1, 1)', result.stdout)
+        for voter, priority in (('engineering', 8), ('qa', 2), ('user', 8)):
+            self.vote(2, voter, {'US-1': (priority, 1)})
+        self.assertIn('ready to build', self.run_cli().stdout.replace('not ready to build', ''))
+
+    def test_numbers_nobody_voted_for_are_not_ready(self):
+        for votes, problem in ((None, 'US-1 has 2 of 3 votes in round 1'), ((8, 13), 'US-1 was voted 13 points; split it'),
+                               ((8, 4), 'not a card in the deck'), ((13, 1), 'not a card in the deck')):
+            with self.subTest(votes=votes):
+                self.plan_first_sprint(['in_progress'])
+                for voter in ('engineering', 'qa', 'user'):
+                    self.vote(1, voter, {'US-1': votes} if votes else {})
+                if votes is None:
+                    self.vote(1, 'qa', {'US-1': (8, 1)})
+                    self.vote(1, 'user', {'US-1': (8, 1)})
+                result = self.run_cli()
+                self.assertEqual(1, result.returncode)
+                self.assertIn(problem, result.stdout)
+
+    def test_new_story_without_votes_is_named(self):
+        self.plan_first_sprint(['in_progress', 'backlog'])
+        for voter in ('engineering', 'qa', 'user'):
+            self.vote(1, voter, {'US-1': (8, 1)})
+        self.assertIn('start 3 agents to vote on US-2 (no votes yet)', self.run_cli().stdout)
+
+    def test_user_decides_a_priority_alone_but_an_agent_does_not(self):
+        self.plan_first_sprint(['in_progress'], card=CARD.replace('| 8 |', '| 2 |'))
+        self.vote(2, 'qa', {'US-1': (2, 1)})
+        self.assertIn('1 of 3 votes in round 2', self.run_cli().stdout)
+        self.vote(3, 'product-owner', {'US-1': (2, 1)})
+        self.assertIn('Sprint 1 plan is ready to build', self.run_cli().stdout)
+
+    def test_votes_are_shown_before_the_sprint_is_planned(self):
+        result = self.plan_first_sprint(['backlog'], verdict=None, planning='State: not run.\n')
+        self.assertIn('US-1 priority 8, points 1', result.stdout)
+
+    def test_design_that_reaches_people_only_on_site_is_refused_even_when_passed(self):
+        result = self.plan_first_sprint(['in_progress'], reach='same building')
+        self.assertEqual(1, result.returncode)
+        self.assertIn('works from their own connection', result.stdout)
+        self.write('sprints/SPRINT-01-PLAN-CHECK-2.md', CHECK.format(verdict='Verdict: pass', reach='anywhere'))
+        self.assertIn('Sprint 1 plan is ready to build', self.run_cli().stdout)
+
+    def test_design_for_the_local_network_is_allowed_when_the_user_asked_for_it(self):
+        result = self.plan_first_sprint(['in_progress'], reach='same building',
+                                        request="The user's request, word for word:\n\nA notice board on our Wi-Fi\n")
+        self.assertIn('Sprint 1 plan is ready to build', result.stdout)
+
+    def test_check_without_a_known_reach_is_not_accepted(self):
+        self.assertIn('does not give the reach', self.plan_first_sprint(['in_progress'], reach='yes').stdout)
+
+    def test_second_check_is_the_last_and_its_changes_are_recorded(self):
+        planning = 'State: active.\n\nChanges after the last check:\n'
+        self.plan_first_sprint(['in_progress'], 'Verdict: change needed', planning=planning)
+        self.write('sprints/SPRINT-01-PLAN-CHECK-2.md', CHECK.format(verdict='Verdict: change needed', reach='anywhere'))
+        result = self.run_cli()
+        self.assertEqual(1, result.returncode)
+        self.assertIn('Do not have the plan checked again', result.stdout)
+        self.assertIn('sprints/SPRINT-01-PLAN-CHECK-2.md', [r['path'] for r in self.embedded()['records']])
+        self.write('sprints/SPRINT-01-PLANNING.md', planning + '1. US-4 now stores the phone number.\n')
+        self.assertIn('Sprint 1 plan is ready to build', self.run_cli().stdout)
+
+    def test_selected_story_without_test_cases_is_not_ready(self):
+        result = self.plan_first_sprint(['in_progress', 'backlog'], cases=False)
+        self.assertEqual(1, result.returncode)
+        self.assertIn('no test cases for US-1;', result.stdout)
 
     def test_story_may_name_its_person_with_any_word(self):
         for person in ('the coordinator', 'any visitor'):
@@ -261,7 +362,7 @@ class RecordsPageTests(unittest.TestCase):
         self.assertIn('is ready to build', self.plan_first_sprint(['in_progress'] * 3).stdout)
 
     def test_plan_with_an_incomplete_story_card_is_not_ready(self):
-        for changed, gap in ((CARD.replace('High', 'Urgent'), 'Priority'), (CARD.replace('| 1 |', '| 5 |'), 'metrics.json'),
+        for changed, gap in ((CARD.replace('| 8 |', '| High |'), 'the voted priority 8'), (CARD.replace('| 1 |', '| 5 |'), 'metrics.json'),
                              (CARD.replace('so that', 'and'), 'so that'), (CARD.replace('3. ', ''), 'acceptance criteria'),
                              ('- US-N: borrow a tool\n', 'Title, Priority')):
             with self.subTest(gap=gap):
@@ -272,7 +373,7 @@ class RecordsPageTests(unittest.TestCase):
     def test_documented_story_card_example_passes_the_check(self):
         guide = (ROOT / 'skills/scrum-skill/references/story-card.md').read_text(encoding='utf-8')
         example = guide.split('```text\n')[1].split('```')[0]
-        self.assertEqual([], dashboard.card_gaps(example, 3))
+        self.assertEqual([], dashboard.card_gaps(example, 3, (8, 3)))
 
     def test_card_is_not_confused_with_an_id_that_starts_the_same(self):
         cards = dashboard.story_cards('### US-10\nten\n### US-1\none\n', ['US-1', 'US-10'])

@@ -1,6 +1,6 @@
 {
   "name": "scrum-skill",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "An agentic loop that delivers a goal in Scrum Sprints, with agents that build, check and improve.",
   "license": "MIT",
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"

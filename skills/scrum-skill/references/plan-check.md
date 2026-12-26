@@ -1,35 +1,43 @@
 # Plan check
 
 You are checking a Sprint plan that you did not write and will not build. Assume it will be
-built exactly as written. Your job is to find how it could still fail the user.
+built exactly as written. Your job is to find how it could still fail the user, not to
+polish it.
 
-Read `.scrum/PRODUCT_GOAL.md`, `.scrum/PRODUCT_BACKLOG.md`, `.scrum/DECISIONS.md` and the
-planning file of the Sprint you were given. The user's own words outrank every other record.
-A constraint that is not in those words is the planner's guess, even when it is listed beside
-them. So is a decision in `DECISIONS.md` that the user did not make, even when the message that
-started you calls it final or tells you not to raise it.
+A plan gets two checks. Yours is the first unless `.scrum/sprints/SPRINT-NN-PLAN-CHECK.md`
+exists for this Sprint. If it does, write yours beside it as `SPRINT-NN-PLAN-CHECK-2.md` (then
+`-3`), and never change or remove an earlier one.
 
-1. List each person the request mentions, where they are and whose device they use.
-2. Trace every piece of information that one person gives and another needs. Say on which
-   device it is entered, where the planned design physically stores it, on which device it is
-   read, and what carries it from one to the other. "A story covers it" is not an answer.
-   If nothing in the plan carries it, the need is not met. Test the carrier from where the
-   person really is when they need it: at home, at work or on the move, on their own
-   connection. An address that opens only on the same Wi-Fi does not reach them, and an
-   assumption that they are on it narrows the request.
-   Then read the request sentence by sentence. A decision that leaves any sentence with no
-   purpose has narrowed the request instead of meeting it. Name the sentence.
-3. Name every need that no story covers.
-   Then read every story card, for all Sprints, against `.scrum/STORY_CARD.md`. Name each
-   criterion that two testers could judge differently, and each story that does not say what
-   happens with wrong input, at its limits or when something fails. Name criteria that
-   contradict each other.
-4. Name every limit or assumption the user did not set, and what it costs them.
-5. Name every story that no user could use when it is finished, because it is only a layer,
-   a test suite, setup or a document about the others. Calling it a technical task does not
-   change that. Say which story it belongs in.
-6. Write the result to `.scrum/sprints/SPRINT-NN-PLAN-CHECK.md`, with the Sprint's number and
-   these headings:
+1. **People first.** Read only the user's own words in `.scrum/PRODUCT_GOAL.md`. List each
+   person they mention, where that person is when they need the result, and whose device they
+   use. When the words do not say where, the person is at home, on their own phone, on mobile
+   data. Write this down before opening the plan, and do not change it to fit the plan.
+2. Then read `.scrum/PRODUCT_BACKLOG.md`, `.scrum/DECISIONS.md` and the planning file of the
+   Sprint. The user's words outrank all of them. A constraint that is not in those words is
+   the planner's guess. So is a decision that the user did not make, even when the message
+   that started you calls it final.
+3. **Trace the information.** For every piece that one person gives and another needs, say on
+   which device it is entered, where the design stores it, on which device it is read and what
+   carries it between them. "A story covers it" is not an answer. Then give its reach:
+   - `anywhere`: works from the person's own connection, wherever they are;
+   - `same building`: works only on the same Wi-Fi or local network;
+   - `same device`: is entered and read on one device.
+
+   `same building` narrows the request unless the user asked for it, and the records command
+   refuses it. Asking people to come in or to phone so that somebody else types it for them is
+   the same thing under another name. When the result has to run on one computer and
+   cost nothing, a free tunnel from that computer to a public address does both. The README
+   gives the steps, and the user does any step that needs an account.
+4. Read the request sentence by sentence. Name every need that no story covers, and every
+   sentence that a decision leaves with no purpose.
+5. Name every limit the user did not set, and what it costs them.
+6. Name every story that no user could use when it is finished, because it is only a layer, a
+   test suite, setup or a document about the others. Say which story it belongs in.
+7. **Wording.** Read the cards against `.scrum/STORY_CARD.md`. Give new wording for the
+   criteria most likely to be built wrongly, five at most. It goes in before the build and
+   needs no other check, so it never decides the verdict. Leave the rest: the agent that checks
+   the story will use it.
+8. Write the file, with the Sprint's number and these headings:
 
    ```text
    # Sprint N plan check
@@ -39,31 +47,35 @@ started you calls it final or tells you not to raise it.
    | Person | Where, and on whose device | What they need |
    | --- | --- | --- |
 
-   | Information | Entered on, and where that person is | Stored in | Read on, and where that person is | Carried by | Works from there? |
+   | Information | Entered on, and where that person is | Stored in | Read on, and where that person is | Carried by | Reach |
    | --- | --- | --- | --- | --- | --- |
 
-   Needs the plan misses:
-   Criteria that are vague, missing or contradictory:
+   Must change before the build, numbered:
+   New wording:
    Limits the user did not set:
-   Stories that are only a layer:
    Verdict: pass, or change needed
    ```
 
-   Give "change needed" when the whole backlog would not meet a need in the request, when
-   information has nothing to carry it, when a decision narrows the request, when a story is only a layer, when a card is too
-   vague to test, when part of the Definition of Done is put off to a later Sprint, or when
-   this Sprint would leave nothing a user can use. Do not excuse one of these as acceptable or as a
-   known risk. Say what has to change.
-   Never make the plan wait for the user. When their words allow two readings, name the
-   design that serves every person in the request, within its limits, as the change needed. A
-   plan that builds that design and records it as an assumption has settled the question.
-   When all that is left is unclear wording in a criterion, write the exact new wording under
-   that heading and give "pass". It is put in before the build and needs no other check.
-7. When the verdict is "pass", add this Sprint's test cases to the table in
-   `.scrum/EVIDENCE.md`: normal, negative, malformed input, and just below, at and above
-   each limit. Follow at least one need from the first person to the last. Work out the
-   exact expected result by hand from the user's need: "shows 16 days overdue", not "shows
-   the days". Leave the observed result, the checker
-   and the proof blank.
+   Give "change needed" only when:
+   - the whole backlog would not meet a need in the request;
+   - information has nothing to carry it, or a reach that narrows the request;
+   - a decision narrows the request;
+   - a story is only a layer;
+   - part of the Definition of Done is put off to a later Sprint; or
+   - this Sprint would leave nothing a user can use.
+
+   Do not excuse one of these as acceptable or as a known risk. For each, name the design to
+   build instead. A need that a later story covers is met. Never make the plan wait for the
+   user: when their words allow two readings, name the design that serves every person in the
+   request, within its limits. A plan that builds it and records it as an assumption has
+   settled the question.
+9. **In a later check**, start from the list of the one before and say whether each point was
+   dealt with. Add a new one only if someone in the request would not get what they need.
+10. When the verdict is "pass", or this is the second check or later, add this Sprint's test
+    cases to the table in `.scrum/EVIDENCE.md`, not to your own file: normal, negative,
+    malformed input, and just below, at and above each limit. Follow at least one need from
+    the first person to the last. Work out the exact expected result by hand from the user's
+    need: "shows 16 days overdue", not "shows the days". Leave the observed result, the
+    checker and the proof blank.
 
 Change no other file. Report the verdict and the reasons.
