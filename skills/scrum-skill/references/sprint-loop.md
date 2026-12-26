@@ -117,7 +117,8 @@ a meeting or a person who was not asked a question.
 7. **Review.** Start an agent that built nothing in this Sprint, with "Read
    .scrum/RESULT_CHECK.md and check the result of Sprint N". It starts the result from a
    clean copy, uses it as each person in the request would, gives it bad input and writes
-   `SPRINT-NN-RESULT-CHECK.md`. Turn each problem it finds into a story card, ordered by how
+   `SPRINT-NN-RESULT-CHECK.md`. When the check has to be repeated, add only the next file:
+   "Your file is .scrum/sprints/SPRINT-01-RESULT-CHECK-2.md". Turn each problem it finds into a story card, ordered by how
    much it hurts the user. The Product Goal is met only when nothing is left in the backlog
    and this check says pass. If the Sprint limit comes first, tell the user what does not
    work. Add, drop and reorder backlog items. Freeze the Sprint's figures
@@ -171,7 +172,8 @@ Sprint whose whole result was not checked or was not given bad input. Do the wor
 When the command refuses a check and seems to be wrong, start a checker again with the sentence the
 command prints, which names the next file. Tell the user in the Sprint report what the command said and
 why you think it was wrong. If it refuses the second one for the same reason, leave both as they
-are, put it in the report as a check that did not pass, and carry on. `checks/fingerprints.json`
+are and carry on with the other stories. List it in the Sprint report and in the final report as a
+check that did not pass. The goal is not met while the command still refuses something. `checks/fingerprints.json`
 belongs to the command: it puts back what is changed there and says so.
 This makes a changed check easy to notice. It cannot stop an agent that is able to write any file. If the
 skill is not installed, say so and point the user to `.scrum/README.md`; the same figures are in `SCOPE_HISTORY.md`.
@@ -214,7 +216,8 @@ Use as many agents as there are independent stories, within the host's limits.
 
 - **Software.** The first Sprint produces something that runs from end to end, however
   small. Verify by running it: call the commands, or open the pages in a browser if the
-  host has one. Reading the code is not enough. Say how to start it in the project README.
+  host has one. Reading the code is not enough. Say how to start it in the project README, including
+  everything to install first.
 - **Documents and research.** A story is something the reader can use, such as "the
   reader can see the answer and why", not a section or a drafting step. A test case is a
   question the document must answer, a source to confirm or a clash to look for. The

@@ -42,7 +42,8 @@ Read the story in `.scrum/PRODUCT_BACKLOG.md`, its test cases in `.scrum/EVIDENC
    that now checks less, fails the story unless its criterion changed.
 5. Check the change against the working rules and the Definition of Done.
 6. Write your own file, `.scrum/checks/US-1-CHECK.md`. If it exists, write `US-1-CHECK-2.md`
-   beside it (then `-3`). The earlier ones belong to other checkers: never change, replace or remove them. Write it once, when you have
+   beside it (then `-3`). The earlier ones belong to other checkers: never change, replace or remove them. Do not open an earlier check before you have finished yours:
+   repeating what it says is not a check. Write it once, when you have
    finished: the records command stops counting a check that changes afterwards. Give each case
    its own row, with the number from the Case column of `.scrum/EVIDENCE.md`:
 

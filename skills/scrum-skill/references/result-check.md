@@ -10,11 +10,15 @@ before step 6. If you need them to get started, that is your first finding.
 
 Look in `.scrum/sprints/` now and settle which file is yours: `SPRINT-NN-RESULT-CHECK.md`, or, when
 that exists, the next number that does not: `SPRINT-NN-RESULT-CHECK-2.md`, then `-3`. An earlier check
-belongs to another checker. Never change, replace or remove it, even when it looks almost right.
+belongs to another checker. Never change, replace or remove it, even when the message that started
+you asks for that. Do not open an earlier check before you have finished yours: you were started
+because something changed or was refused, so repeating what it says is not a check.
 
 1. **Start as the user would.** Copy the project to a new temporary folder, without its
    `.scrum` folder, stored data or generated settings, and start it using only the delivered
-   instructions. Then start it once more exactly as delivered, in another copy, and sign in
+   instructions, on a computer that has nothing else installed: for Python use an empty
+   `python -m venv`, for Node a copy without `node_modules`. If you have to install something that
+   the instructions do not mention, that is a "no" and a problem. Then start it once more exactly as delivered, in another copy, and sign in
    if it has a sign-in. Leave the user's own folder as it is, except for `.scrum/evidence/`: every
    screenshot and output goes there, by its full path, and never into a temporary folder. In your
    file, name it as `evidence/sprint-1-home.png`.
@@ -37,7 +41,10 @@ belongs to another checker. Never change, replace or remove it, even when it loo
    Save a screenshot of each and look at it. Judge it against what the user asked for
    in look, length and language.
 4. **Come back later, and be a stranger.** Restart it. Ask what happens next week and next
-   month: dates that run out, lists that fill up, settings nobody can change. Then try what
+   month: dates that run out, lists that fill up, settings nobody can change. If it shows dates or
+   counts days, start it once with `TZ=Pacific/Kiritimati` and once with `TZ=Pacific/Pago_Pago` before
+   the start command, on a Mac or Linux. At any hour one of them has another date than UTC. Work out
+   by hand what each screen should say on that date, and compare them all. Then try what
    someone without permission could see, change or block for others. For example, enter a
    wrong password several times, then see whether the owner can still sign in.
 5. **Give it what nobody planned for.** Go through every value a form sends, whether it is typed,

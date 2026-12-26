@@ -526,6 +526,15 @@ class RecordsPageTests(unittest.TestCase):
         for kind in (*dashboard.BAD_INPUT, dashboard.NO_INPUT):
             self.assertIn(f'`{kind}`', result)
 
+    def test_check_guides_ask_for_a_new_check_on_a_clean_computer_and_in_other_time_zones(self):
+        guides = ROOT / 'skills/scrum-skill/references'
+        result = (guides / 'result-check.md').read_text(encoding='utf-8')
+        for guide in (result, (guides / 'story-check.md').read_text(encoding='utf-8')):
+            self.assertIn('Do not open an earlier check', guide)
+        for needed in ('python -m venv', 'TZ=Pacific/Kiritimati', 'TZ=Pacific/Pago_Pago'):
+            self.assertIn(needed, result)
+        self.assertIn('Your file is .scrum/sprints/SPRINT-01-RESULT-CHECK-2.md', (guides / 'sprint-loop.md').read_text(encoding='utf-8'))
+
     def test_closed_sprint_needs_a_check_of_the_whole_result(self):
         result = self.close_first_sprint(SEEN, result_check=None)
         self.assertEqual(1, result.returncode)
