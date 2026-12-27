@@ -75,7 +75,9 @@ exists for this Sprint. If it does, write yours beside it as `SPRINT-NN-PLAN-CHE
     cases to the table in `.scrum/EVIDENCE.md`, not to your own file: normal, negative,
     malformed input, and just below, at and above each limit. Follow at least one need from
     the first person to the last. Work out the exact expected result by hand from the user's
-    need: "shows 16 days overdue", not "shows the days". Leave the observed result, the
-    checker and the proof blank.
+    need: "shows 16 days overdue", not "shows the days". Number each one in the Case column:
+    `US-1.1`, `US-1.2`. Name one story in the Story column; a case that needs several belongs to the
+    one that is built last. The agents that check the stories write what they see in files of
+    their own.
 
 Change no other file. Report the verdict and the reasons.

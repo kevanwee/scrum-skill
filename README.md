@@ -160,9 +160,10 @@ Everything is in a `.scrum/` folder in your project, which Git ignores by defaul
 | Definition of Done | What must be true before any story counts as finished |
 | Sprint Planning | The Sprint Goal, the stories chosen and the changes carried over from the last retrospective |
 | Sprint board | Who is doing what, and which stories are to do, being built, being checked, done or returned |
-| Test cases and evidence | How each acceptance criterion was tested, by whom and with what result, with a screenshot or saved output |
+| Test cases | How each acceptance criterion will be tested, and the result to expect, written before the story is built |
+| Story checks | What a separate agent saw when it ran each test case, with a screenshot or saved output. A check that is edited afterwards stops counting |
 | Sprint Review | What works now, what came back and what changed in the backlog |
-| Result check | What happened when an agent that built nothing used the whole result |
+| Result check | What happened when an agent that built nothing used the whole result, followed one person's details through to whoever needs them, and gave it bad input |
 | Sprint Retrospective | What went well, what didn't and what was changed because of it |
 | Burndown and velocity | Points left after each Sprint, and points finished in it |
 

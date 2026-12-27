@@ -129,7 +129,7 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                      "| What got finished | [Sprint 1 review](sprints/SPRINT-01-REVIEW.md) |\n"
                      "| What we changed about how we work | [Sprint 1 retrospective](sprints/SPRINT-01-RETROSPECTIVE.md) |\n"
                      "| Work left after each Sprint | [Burndown figures](SCOPE_HISTORY.md) |\n"
-                     "| How each story was tested | [Test cases and evidence](EVIDENCE.md) |\n"
+                     "| How each story is tested | [Test cases](EVIDENCE.md), with the results in `checks/` |\n"
                      "| The rules every agent works by | [Working rules](WORKING_RULES.md) |\n"
                      "| Where things stand | [Latest handoff](handoffs/LATEST.md) |\n\n"
                      "Later Sprints have the same four files in `sprints/`, numbered 02, 03 and so on.\n",
@@ -173,7 +173,7 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                                  "- It follows WORKING_RULES.md.\n"
                                  "- The project's own checks and required reviews pass.\n"
                                  "- Documentation affected by the change is up to date, and explains how it works in plain words.\n"
-                                 "- Evidence is recorded in EVIDENCE.md, including any check that could not run.\n\n"
+                                 "- Its checker wrote what happened in `checks/`, with proof for every test case.\n\n"
                                  "Add the standards this product needs. A check that could not run leaves the story unfinished.\n\n"
                                  "Source merge, stakeholder acceptance, deployment and release are separate states.\n",
         "DECISIONS.md": "# Decisions\n\nWrite agents as the decider unless the user decided it, and then quote the user's words.\n"
@@ -182,10 +182,10 @@ def plan(root: Path, name: str, goal: str, roles: list[str],
                         "| --- | --- | --- | --- | --- |\n",
         "IMPEDIMENTS.md": "# Impediments\n\n| ID | Observed obstacle | Goal impact | Owner | Next action | Status |\n"
                           "| --- | --- | --- | --- | --- | --- |\n",
-        "EVIDENCE.md": "# Test cases and evidence\n\nWrite the test cases before the story is built. Kinds: normal, negative, boundary.\n"
-                       "Proof is the path of a screenshot or saved output in `evidence/` that shows the observed result.\n\n"
-                       "| Story | Criterion | Test case | Kind | Expected | Observed result | Checked by, at revision | Proof | Limitation |\n"
-                       "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n",
+        "EVIDENCE.md": "# Test cases\n\nWrite the test cases before the story is built. Kinds: normal, negative, boundary.\n"
+                       "What happened when a checker ran them is in `checks/`, with screenshots and saved output in `evidence/`.\n\n"
+                       "| Case | Story | Criterion | Test case | Kind | Expected |\n"
+                       "| --- | --- | --- | --- | --- | --- |\n",
         "sprints/SPRINT-01.md": "# Sprint 1\n\nState: planned (planned/active/closed). Closes when every story is Done or returned.\n"
                                 "Sprint Goal:\n\n"
                                 "| ID | Story | Points | Role | Owned files | Depends on | State | Failed attempts | Evidence or return reason |\n"
