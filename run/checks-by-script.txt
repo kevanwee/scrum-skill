@@ -1,0 +1,75 @@
+#2
+   Neighbourhood Tool Library Drill Available Borrow Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+   errors []
+#3
+   Neighbourhood Tool Library Drill Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+   due 2027-01-12
+#4
+   after return: Neighbourhood Tool Library Drill Available Borrow Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+   again: Neighbourhood Tool Library Drill Borrowed by Next Person since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+#5
+   due 2027-01-12
+   due+0: Neighbourhood Tool Library Drill Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+   due+1: Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 1 day overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Availab
+#6
+   due 2027-01-12 +1: Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 1 day overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Availab
+   due 2027-01-12 +16: Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 16 days overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Avail
+#7
+   due 2027-01-12 +1 at 02:00: Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 1 day overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Availab
+   due 2027-01-12 +16 at 02:00: Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 16 days overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Avail
+   home Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 16 days overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Avail
+#8
+   due 2027-01-12 +0 at 20:00: Neighbourhood Tool Library Drill Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+      home Neighbourhood Tool Library Drill Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+   due 2027-01-12 +16 at 20:00: Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 16 days overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Avail
+      home Neighbourhood Tool Library Overdue Drill — borrowed by Mary Tan — 16 days overdue Drill (overdue) Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Avail
+#9
+   before 2027-01-12 after 2027-01-12 Neighbourhood Tool Library Drill Borrowed by Mary Tan since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+#10
+   Ann 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   Ben 200  Borrow Drill – Neighbourhood Tool Library Neighbourhood Tool Library That tool was just borrowed by Ann Borrow: Drill Back to catalogue 
+   Neighbourhood Tool Library Drill Borrowed by Ann since 2027-01-05 Return Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools | Ben on page: false
+#11
+   "" validity: null | Neighbourhood Tool Library Enter a name of up to 60 characters Borrow: Drill Your name: Borrow Back to catalogue
+   direct 200  Borrow Drill – Neighbourhood Tool Library Neighbourhood Tool Library Enter a name of up to 60 characters Borrow: Drill Your name: Borrow Back to catalogue 
+   "   " validity: null | Neighbourhood Tool Library Enter a name of up to 60 characters Borrow: Drill Your name: Borrow Back to catalogue
+   direct 200  Borrow Drill – Neighbourhood Tool Library Neighbourhood Tool Library Enter a name of up to 60 characters Borrow: Drill Your name: Borrow Back to catalogue 
+   home Neighbourhood Tool Library Drill Available Borrow Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available 
+#12
+   5000: 200  Borrow Drill – Neighbourhood Tool Library Neighbourhood Tool Library Enter a name of up to 60 characters Borrow: Drill Your name: Borrow Back to catalogue 
+   longest kept of those tried 60
+    sideways px 610
+   manage sideways px 506
+#13
+   dialog undefined html injected false
+    dialog undefined injected false
+   manage dialog undefined injected false
+   borrow 999999 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   return 999999 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   remove 999999 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: /manage . If not, click the link. 
+   borrow abc 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   return abc 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   remove abc 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   borrow -1 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   return -1 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   remove -1 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   a year later  200
+   a year later manage 200
+#14
+   J. O'Brien-Smith true
+   José true
+   李明 true
+#15
+   Ben sees Neighbourhood Tool Library That tool was just borrowed by Ann Borrow: Drill Back to catalogue
+   holder Neighbourhood Tool Library Drill Borrowed by Ann since 2027-01-05 Return Hammer Available Borrow Ladder A
+   late return says Neighbourhood Tool Library Drill Available Borrow Hammer Available Borrow Ladder Available Borrow Lawnmower Available Borrow Wheelbarrow Available Borrow Manage tools
+   Cara still has it: (Cara not on page)
+#18
+   home px 0
+   after borrow px 0
+   overdue px 0
+   returned: Neighbourhood Tool Library Drill Available Borrow Hammer Available Borrow Ladder Available Borrow Lawnmower
+#141
+   on the overdue page J. O'Brien-Smith true
+   on the overdue page José true
+   on the overdue page 李明 true

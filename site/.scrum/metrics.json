@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Tool library",
+    "goal": "I have an idea: a small website for a neighbourhood tool library, where people can see which tools are available, borrow one under their name, return it, and see what is overdue. Keep it simple to run on my laptop with no accounts and nothing to pay for. It should still remember everything after I close it. Use scrum with a team of agents. Take it from this idea to a finished, tested website in this folder. I am going out, so decide anything open yourself and do not wait for me.",
+    "data_kind": "project"
+  },
+  "backlog": [
+    {
+      "id": "US-1",
+      "status": "done",
+      "dod_met": true,
+      "sized_by": "voted",
+      "title": "View the tool catalogue",
+      "priority": 8,
+      "points": 5
+    },
+    {
+      "id": "US-2",
+      "status": "done",
+      "dod_met": true,
+      "sized_by": "voted",
+      "title": "Borrow a tool",
+      "priority": 8,
+      "points": 5
+    },
+    {
+      "id": "US-3",
+      "status": "done",
+      "dod_met": true,
+      "sized_by": "voted",
+      "title": "Return a tool",
+      "priority": 8,
+      "points": 2
+    },
+    {
+      "id": "US-5",
+      "status": "done",
+      "dod_met": true,
+      "sized_by": "voted",
+      "title": "Manage the tool catalogue",
+      "priority": 8,
+      "points": 5
+    },
+    {
+      "id": "US-4",
+      "status": "done",
+      "dod_met": true,
+      "sized_by": "voted",
+      "title": "See what is overdue",
+      "priority": 5,
+      "points": 3
+    }
+  ],
+  "sprints": [
+    {
+      "id": "SPRINT-01",
+      "label": "Sprint 1",
+      "state": "completed",
+      "stories": [
+        "US-1",
+        "US-2",
+        "US-3",
+        "US-4"
+      ],
+      "snapshot": {
+        "scope_points": 20,
+        "completed_points": 15,
+        "unestimated_count": 0
+      },
+      "scope_changes": {
+        "added_points": 0,
+        "removed_points": 0,
+        "reestimated_delta": 0
+      },
+      "velocity_items": [
+        {
+          "id": "US-1",
+          "points": 5,
+          "dod_met": true
+        },
+        {
+          "id": "US-2",
+          "points": 5,
+          "dod_met": true
+        },
+        {
+          "id": "US-3",
+          "points": 2,
+          "dod_met": true
+        },
+        {
+          "id": "US-4",
+          "points": 3,
+          "dod_met": true
+        }
+      ]
+    },
+    {
+      "id": "SPRINT-02",
+      "label": "Sprint 2",
+      "state": "completed",
+      "stories": [
+        "US-5"
+      ],
+      "snapshot": {
+        "scope_points": 20,
+        "completed_points": 20,
+        "unestimated_count": 0
+      },
+      "scope_changes": {
+        "added_points": 0,
+        "removed_points": 0,
+        "reestimated_delta": 0
+      },
+      "velocity_items": [
+        {
+          "id": "US-5",
+          "points": 5,
+          "dod_met": true
+        }
+      ]
+    }
+  ],
+  "run": {
+    "skill_version": "0.9.0",
+    "max_sprints": 5,
+    "groups": {},
+    "scope": {
+      "US-1": 5,
+      "US-2": 5,
+      "US-3": 2,
+      "US-5": 5,
+      "US-4": 3
+    },
+    "roles": []
+  },
+  "baseline": {
+    "scope_points": 20,
+    "unestimated_count": 0
+  }
+}

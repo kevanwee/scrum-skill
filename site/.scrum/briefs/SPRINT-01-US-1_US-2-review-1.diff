@@ -1,0 +1,628 @@
+65e6015 Add Flask tool-library app with US-1 and US-2 (view catalogue, borrow a tool)
+
+.gitignore            |   6 ++
+ README.md             |  22 ++++++
+ app.py                |  97 +++++++++++++++++++++++++
+ requirements.txt      |   2 +
+ static/style.css      | 157 ++++++++++++++++++++++++++++++++++++++++
+ templates/borrow.html |  37 ++++++++++
+ templates/index.html  |  49 +++++++++++++
+ tests/__init__.py     |   0
+ tests/test_app.py     | 193 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 563 insertions(+)
+
+diff --git a/.gitignore b/.gitignore
+index 5d1d91d..0e1302d 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,2 +1,8 @@
+ # scrum-skill records
+ /.scrum/
++
++__pycache__/
++*.pyc
++*.pyo
++library.db
++.pytest_cache/
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..6d4d10c
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,22 @@
++# Neighbourhood Tool Library
++
++A simple website where neighbours can see which tools are available, borrow one under their name, and return it.
++
++## Setup
++
++Requires Python 3.10 or later. No other software needed.
++
++```
++pip install -r requirements.txt
++python app.py
++```
++
++Open http://localhost:5000 in a browser. The site works from any device on the same network at http://<your-laptop-ip>:5000.
++
++Data is stored in `library.db` in this folder and persists between restarts.
++
++## Test
++
++```
++python -m pytest tests/ -v
++```
+diff --git a/app.py b/app.py
+new file mode 100644
+index 0000000..3c9fbb4
+--- /dev/null
++++ b/app.py
+@@ -0,0 +1,97 @@
++import sqlite3
++import os
++from datetime import date
++from flask import Flask, render_template, request, redirect, url_for, flash, g
++
++
++SEED_TOOLS = ["Hammer", "Drill", "Ladder", "Lawnmower", "Wheelbarrow"]
++
++
++def create_app(config=None):
++    app = Flask(__name__)
++    app.config["DATABASE"] = "library.db"
++    app.config["SECRET_KEY"] = "tool-library-secret"
++    app.config["TODAY_FN"] = date.today
++    if config:
++        app.config.update(config)
++
++    def get_db():
++        db = getattr(g, "_database", None)
++        if db is None:
++            db = g._database = sqlite3.connect(app.config["DATABASE"])
++            db.row_factory = sqlite3.Row
++            db.execute("PRAGMA journal_mode=WAL")
++        return db
++
++    @app.teardown_appcontext
++    def close_connection(exception):
++        db = getattr(g, "_database", None)
++        if db is not None:
++            db.close()
++
++    @app.route("/")
++    def index():
++        db = get_db()
++        tools = db.execute("SELECT * FROM tools ORDER BY name COLLATE NOCASE").fetchall()
++        return render_template("index.html", tools=tools)
++
++    @app.route("/borrow/<int:tool_id>", methods=["GET", "POST"])
++    def borrow(tool_id):
++        db = get_db()
++        tool = db.execute("SELECT * FROM tools WHERE id=?", (tool_id,)).fetchone()
++        if tool is None:
++            return redirect(url_for("index"))
++        if request.method == "POST":
++            name = request.form.get("borrower_name", "").strip()
++            if not name or len(name) > 60:
++                flash("Enter a name of up to 60 characters")
++                return render_template("borrow.html", tool=tool), 200
++            today = app.config["TODAY_FN"]().isoformat()
++            cur = db.execute(
++                "UPDATE tools SET borrower_name=?, borrowed_at=? WHERE id=? AND borrower_name IS NULL",
++                (name, today, tool_id),
++            )
++            db.commit()
++            if cur.rowcount == 0:
++                refreshed = db.execute("SELECT * FROM tools WHERE id=?", (tool_id,)).fetchone()
++                flash(f"That tool was just borrowed by {refreshed['borrower_name']}")
++                return render_template("borrow.html", tool=refreshed), 200
++            return redirect(url_for("index"))
++        return render_template("borrow.html", tool=tool)
++
++    @app.route("/return/<int:tool_id>", methods=["POST"])
++    def return_tool(tool_id):
++        db = get_db()
++        db.execute(
++            "UPDATE tools SET borrower_name=NULL, borrowed_at=NULL WHERE id=?",
++            (tool_id,),
++        )
++        db.commit()
++        return redirect(url_for("index"))
++
++    return app
++
++
++def init_db(app, seed=True):
++    with sqlite3.connect(app.config["DATABASE"]) as db:
++        db.execute("""
++            CREATE TABLE IF NOT EXISTS tools (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                name TEXT NOT NULL UNIQUE COLLATE NOCASE,
++                borrower_name TEXT,
++                borrowed_at TEXT
++            )
++        """)
++        db.commit()
++        if seed:
++            count = db.execute("SELECT COUNT(*) FROM tools").fetchone()[0]
++            if count == 0:
++                for name in SEED_TOOLS:
++                    db.execute("INSERT OR IGNORE INTO tools (name) VALUES (?)", (name,))
++                db.commit()
++
++
++if __name__ == "__main__":
++    app = create_app()
++    init_db(app)
++    app.run(debug=False, host="0.0.0.0", port=5000)
+diff --git a/requirements.txt b/requirements.txt
+new file mode 100644
+index 0000000..4649a3c
+--- /dev/null
++++ b/requirements.txt
+@@ -0,0 +1,2 @@
++flask
++pytest
+diff --git a/static/style.css b/static/style.css
+new file mode 100644
+index 0000000..5e41267
+--- /dev/null
++++ b/static/style.css
+@@ -0,0 +1,157 @@
++*, *::before, *::after {
++  box-sizing: border-box;
++  margin: 0;
++  padding: 0;
++}
++
++body {
++  font-family: system-ui, sans-serif;
++  font-size: 1rem;
++  line-height: 1.5;
++  background: #f8f9fa;
++  color: #212529;
++  min-height: 100vh;
++  display: flex;
++  flex-direction: column;
++}
++
++header {
++  background: #2c6e49;
++  color: #fff;
++  padding: 1rem;
++}
++
++header h1 {
++  font-size: 1.25rem;
++}
++
++main {
++  flex: 1;
++  padding: 1rem;
++  max-width: 640px;
++  width: 100%;
++  margin: 0 auto;
++}
++
++footer {
++  padding: 0.75rem 1rem;
++  text-align: center;
++  font-size: 0.875rem;
++  color: #6c757d;
++  border-top: 1px solid #dee2e6;
++}
++
++footer a {
++  color: #2c6e49;
++}
++
++.messages {
++  list-style: none;
++  margin-bottom: 1rem;
++}
++
++.messages li {
++  background: #fff3cd;
++  border: 1px solid #ffc107;
++  border-radius: 4px;
++  padding: 0.5rem 0.75rem;
++  margin-bottom: 0.5rem;
++}
++
++.tools {
++  list-style: none;
++}
++
++.tool {
++  background: #fff;
++  border: 1px solid #dee2e6;
++  border-radius: 6px;
++  padding: 0.75rem 1rem;
++  margin-bottom: 0.75rem;
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 0.5rem;
++}
++
++.tool-name {
++  font-weight: 600;
++  flex: 1 1 auto;
++  min-width: 120px;
++}
++
++.status {
++  font-size: 0.875rem;
++  color: #495057;
++  flex: 1 1 100%;
++}
++
++.tool.available .status {
++  color: #2c6e49;
++}
++
++.tool.borrowed .status {
++  color: #856404;
++}
++
++.btn, button {
++  display: inline-block;
++  padding: 0.4rem 0.9rem;
++  font-size: 0.9rem;
++  font-weight: 500;
++  border-radius: 4px;
++  border: none;
++  cursor: pointer;
++  text-decoration: none;
++  background: #2c6e49;
++  color: #fff;
++  min-width: 72px;
++  text-align: center;
++}
++
++.btn:hover, button:hover {
++  background: #245c3c;
++}
++
++.action-form {
++  display: inline;
++}
++
++.empty {
++  color: #6c757d;
++  margin-top: 1rem;
++}
++
++h2 {
++  margin-bottom: 1rem;
++  font-size: 1.1rem;
++}
++
++.borrow-form {
++  display: flex;
++  flex-direction: column;
++  gap: 0.5rem;
++  max-width: 320px;
++  margin-bottom: 1rem;
++}
++
++.borrow-form label {
++  font-weight: 500;
++}
++
++.borrow-form input {
++  padding: 0.4rem 0.6rem;
++  font-size: 1rem;
++  border: 1px solid #adb5bd;
++  border-radius: 4px;
++  width: 100%;
++}
++
++.borrow-form input:focus {
++  outline: 2px solid #2c6e49;
++  outline-offset: 1px;
++}
++
++a {
++  color: #2c6e49;
++}
+diff --git a/templates/borrow.html b/templates/borrow.html
+new file mode 100644
+index 0000000..e69d5a6
+--- /dev/null
++++ b/templates/borrow.html
+@@ -0,0 +1,37 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0">
++  <title>Borrow {{ tool.name }} – Neighbourhood Tool Library</title>
++  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
++</head>
++<body>
++  <header>
++    <h1>Neighbourhood Tool Library</h1>
++  </header>
++  <main>
++    {% with messages = get_flashed_messages() %}
++    {% if messages %}
++    <ul class="messages">
++      {% for message in messages %}
++      <li>{{ message }}</li>
++      {% endfor %}
++    </ul>
++    {% endif %}
++    {% endwith %}
++
++    <h2>Borrow: {{ tool.name }}</h2>
++
++    {% if not tool.borrower_name %}
++    <form class="borrow-form" method="post">
++      <label for="borrower_name">Your name:</label>
++      <input type="text" id="borrower_name" name="borrower_name" maxlength="60" autocomplete="off" autofocus>
++      <button type="submit">Borrow</button>
++    </form>
++    {% endif %}
++
++    <a href="{{ url_for('index') }}">Back to catalogue</a>
++  </main>
++</body>
++</html>
+diff --git a/templates/index.html b/templates/index.html
+new file mode 100644
+index 0000000..e05ea49
+--- /dev/null
++++ b/templates/index.html
+@@ -0,0 +1,49 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0">
++  <title>Neighbourhood Tool Library</title>
++  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
++</head>
++<body>
++  <header>
++    <h1>Neighbourhood Tool Library</h1>
++  </header>
++  <main>
++    {% with messages = get_flashed_messages() %}
++    {% if messages %}
++    <ul class="messages">
++      {% for message in messages %}
++      <li>{{ message }}</li>
++      {% endfor %}
++    </ul>
++    {% endif %}
++    {% endwith %}
++
++    {% if tools %}
++    <ul class="tools">
++      {% for tool in tools %}
++      <li class="tool {{ 'borrowed' if tool.borrower_name else 'available' }}">
++        <span class="tool-name">{{ tool.name }}</span>
++        {% if tool.borrower_name %}
++        <span class="status">Borrowed by {{ tool.borrower_name }} since {{ tool.borrowed_at }}</span>
++        <form class="action-form" action="{{ url_for('return_tool', tool_id=tool.id) }}" method="post">
++          <button type="submit">Return</button>
++        </form>
++        {% else %}
++        <span class="status">Available</span>
++        <a class="btn" href="{{ url_for('borrow', tool_id=tool.id) }}">Borrow</a>
++        {% endif %}
++      </li>
++      {% endfor %}
++    </ul>
++    {% else %}
++    <p class="empty">No tools in the library yet.</p>
++    {% endif %}
++  </main>
++  <footer>
++    <a href="/manage">Manage tools</a>
++  </footer>
++</body>
++</html>
+diff --git a/tests/__init__.py b/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/test_app.py b/tests/test_app.py
+new file mode 100644
+index 0000000..5638396
+--- /dev/null
++++ b/tests/test_app.py
+@@ -0,0 +1,193 @@
++import os
++import tempfile
++import sqlite3
++import pytest
++from datetime import date
++
++
++@pytest.fixture
++def app():
++    db_fd, db_path = tempfile.mkstemp(suffix=".db")
++    os.close(db_fd)
++    from app import create_app, init_db
++    a = create_app({"DATABASE": db_path, "TESTING": True})
++    with a.app_context():
++        init_db(a)
++    yield a
++    os.unlink(db_path)
++
++
++@pytest.fixture
++def client(app):
++    return app.test_client()
++
++
++@pytest.fixture
++def empty_app():
++    db_fd, db_path = tempfile.mkstemp(suffix=".db")
++    os.close(db_fd)
++    from app import create_app, init_db
++    a = create_app({"DATABASE": db_path, "TESTING": True})
++    with a.app_context():
++        init_db(a, seed=False)
++    yield a
++    os.unlink(db_path)
++
++
++@pytest.fixture
++def empty_client(empty_app):
++    return empty_app.test_client()
++
++
++# US-1 criterion 1: home page lists tools with name and status
++def test_home_lists_tools_with_status(client):
++    response = client.get("/")
++    assert response.status_code == 200
++    text = response.data.decode()
++    assert "Hammer" in text
++    assert "Available" in text
++
++
++# US-1 criterion 2: available tool shows Borrow button
++def test_home_available_tool_shows_borrow_button(client):
++    response = client.get("/")
++    text = response.data.decode()
++    assert "Borrow" in text
++
++
++# US-1 criterion 2: borrowed tool shows Return button (tested via borrow flow)
++def test_home_borrowed_tool_shows_return_button(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Alice', borrowed_at='2024-06-01' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.get("/")
++    text = response.data.decode()
++    assert "Return" in text
++    assert "Borrowed by Alice since 2024-06-01" in text
++
++
++# US-1 criterion 3: empty catalogue shows message
++def test_home_empty_catalogue(empty_client):
++    response = empty_client.get("/")
++    assert response.status_code == 200
++    assert "No tools in the library yet." in response.data.decode()
++
++
++# US-1 criterion 4: page title is Neighbourhood Tool Library
++def test_home_page_title(client):
++    text = client.get("/").data.decode()
++    assert "Neighbourhood Tool Library" in text
++
++
++# US-1 criterion 5: seed tools are present on first run
++def test_home_seed_tools_all_present(client):
++    text = client.get("/").data.decode()
++    for name in ["Hammer", "Drill", "Ladder", "Lawnmower", "Wheelbarrow"]:
++        assert name in text
++
++
++# US-1 criterion 6: data persists — verify db file holds rows between connections
++def test_data_persists_across_connections(app):
++    db = sqlite3.connect(app.config["DATABASE"])
++    rows = db.execute("SELECT name FROM tools").fetchall()
++    db.close()
++    assert len(rows) == 5
++
++
++# US-1 criterion 7: requirements.txt exists and lists flask and pytest
++def test_requirements_txt_exists_with_dependencies():
++    req = os.path.join(os.path.dirname(__file__), "..", "requirements.txt")
++    assert os.path.isfile(req), "requirements.txt not found"
++    content = open(req).read().lower()
++    assert "flask" in content
++    assert "pytest" in content
++
++
++# US-2 criterion 1: borrow page shows a form with borrower_name input
++def test_borrow_page_shows_name_form(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.close()
++    response = client.get(f"/borrow/{tool_id}")
++    assert response.status_code == 200
++    text = response.data.decode()
++    assert "borrower_name" in text
++
++
++# US-2 criterion 2: successful borrow marks tool and redirects to home
++def test_borrow_success_marks_tool_and_redirects(client, app):
++    app.config["TODAY_FN"] = lambda: date(2024, 6, 15)
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.close()
++    response = client.post(f"/borrow/{tool_id}", data={"borrower_name": "Alice"}, follow_redirects=False)
++    assert response.status_code == 302
++    home = client.get("/")
++    assert "Borrowed by Alice since 2024-06-15" in home.data.decode()
++
++
++# US-2 criterion 3: empty name is rejected with message
++def test_borrow_empty_name_rejected(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Ladder'").fetchone()[0]
++        db.close()
++    response = client.post(f"/borrow/{tool_id}", data={"borrower_name": ""})
++    text = response.data.decode()
++    assert "Enter a name of up to 60 characters" in text
++    db = sqlite3.connect(app.config["DATABASE"])
++    row = db.execute("SELECT borrower_name FROM tools WHERE name='Ladder'").fetchone()
++    db.close()
++    assert row[0] is None
++
++
++# US-2 criterion 3: name longer than 60 characters is rejected with message
++def test_borrow_long_name_rejected(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Lawnmower'").fetchone()[0]
++        db.close()
++    long_name = "A" * 61
++    response = client.post(f"/borrow/{tool_id}", data={"borrower_name": long_name})
++    text = response.data.decode()
++    assert "Enter a name of up to 60 characters" in text
++    db = sqlite3.connect(app.config["DATABASE"])
++    row = db.execute("SELECT borrower_name FROM tools WHERE name='Lawnmower'").fetchone()
++    db.close()
++    assert row[0] is None
++
++
++# US-2 criterion 4: borrowing an already-borrowed tool shows the right message
++def test_borrow_already_borrowed_tool(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Wheelbarrow'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Carol', borrowed_at='2024-06-10' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.post(f"/borrow/{tool_id}", data={"borrower_name": "Dave"})
++    text = response.data.decode()
++    assert "That tool was just borrowed by Carol" in text
++    db = sqlite3.connect(app.config["DATABASE"])
++    row = db.execute("SELECT borrower_name FROM tools WHERE name='Wheelbarrow'").fetchone()
++    db.close()
++    assert row[0] == "Carol"
++
++
++# US-2 criterion 5: after borrow, Return button is shown for that tool
++def test_borrow_success_shows_return_button(client, app):
++    app.config["TODAY_FN"] = lambda: date(2024, 6, 15)
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Drill'").fetchone()[0]
++        db.close()
++    client.post(f"/borrow/{tool_id}", data={"borrower_name": "Eve"}, follow_redirects=True)
++    home = client.get("/")
++    text = home.data.decode()
++    assert "Borrowed by Eve since 2024-06-15" in text
++    assert "Return" in text

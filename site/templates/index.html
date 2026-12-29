@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+
+    {% if overdue_list %}
+    <section class="overdue">
+      <h2>Overdue</h2>
+      <ul class="overdue-list">
+        {% for item in overdue_list %}
+        <li>{{ item.name }} &mdash; borrowed by {{ item.borrower_name }} &mdash; {{ item.days_overdue }} {{ "day" if item.days_overdue == 1 else "days" }} overdue</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if tools %}
+    <ul class="tools">
+      {% for tool in tools %}
+      <li class="tool {{ 'overdue' if tool.id in overdue_ids else ('borrowed' if tool.borrower_name else 'available') }}">
+        <span class="tool-name">{{ tool.name }}</span>
+        {% if tool.id in overdue_ids %}
+        <span class="badge-overdue">(overdue)</span>
+        {% endif %}
+        {% if tool.borrower_name %}
+        <span class="status">Borrowed by {{ tool.borrower_name }} since {{ tool.borrowed_at }}</span>
+        <form class="action-form" action="{{ url_for('return_tool', tool_id=tool.id) }}" method="post">
+          <button type="submit">Return</button>
+        </form>
+        {% else %}
+        <span class="status">Available</span>
+        <a class="btn" href="{{ url_for('borrow', tool_id=tool.id) }}">Borrow</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No tools in the library yet.</p>
+    {% endif %}
+  </main>
+  <footer>
+    <a href="/manage">Manage tools</a>
+  </footer>
+</body>
+</html>

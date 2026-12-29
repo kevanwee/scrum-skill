@@ -1,0 +1,240 @@
+9e4268d Add /manage page for tool catalogue management (US-5)
+
+app.py                | 33 +++++++++++++++++++++
+ templates/manage.html | 58 ++++++++++++++++++++++++++++++++++++
+ tests/test_app.py     | 82 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 173 insertions(+)
+
+diff --git a/app.py b/app.py
+index e4a2b3b..da8a6a7 100644
+--- a/app.py
++++ b/app.py
+@@ -76,20 +76,53 @@ def create_app(config=None):
+     @app.route("/return/<int:tool_id>", methods=["POST"])
+     def return_tool(tool_id):
+         db = get_db()
+         db.execute(
+             "UPDATE tools SET borrower_name=NULL, borrowed_at=NULL WHERE id=?",
+             (tool_id,),
+         )
+         db.commit()
+         return redirect(url_for("index"))
+ 
++    @app.route("/manage", methods=["GET", "POST"])
++    def manage():
++        db = get_db()
++        if request.method == "POST":
++            name = request.form.get("tool_name", "").strip()
++            if not name or len(name) > 60:
++                flash("Enter a tool name of up to 60 characters")
++                tools = db.execute("SELECT * FROM tools ORDER BY name COLLATE NOCASE").fetchall()
++                return render_template("manage.html", tools=tools), 200
++            existing = db.execute(
++                "SELECT name FROM tools WHERE name=? COLLATE NOCASE", (name,)
++            ).fetchone()
++            if existing:
++                flash(f"A tool called '{name}' already exists")
++                tools = db.execute("SELECT * FROM tools ORDER BY name COLLATE NOCASE").fetchall()
++                return render_template("manage.html", tools=tools), 200
++            db.execute("INSERT INTO tools (name) VALUES (?)", (name,))
++            db.commit()
++            return redirect(url_for("manage"))
++        tools = db.execute("SELECT * FROM tools ORDER BY name COLLATE NOCASE").fetchall()
++        return render_template("manage.html", tools=tools)
++
++    @app.route("/manage/remove/<int:tool_id>", methods=["POST"])
++    def remove_tool(tool_id):
++        db = get_db()
++        tool = db.execute("SELECT * FROM tools WHERE id=?", (tool_id,)).fetchone()
++        if tool and tool["borrower_name"]:
++            flash("Cannot remove a borrowed tool")
++            return redirect(url_for("manage"))
++        db.execute("DELETE FROM tools WHERE id=? AND borrower_name IS NULL", (tool_id,))
++        db.commit()
++        return redirect(url_for("manage"))
++
+     return app
+ 
+ 
+ def init_db(app, seed=True):
+     with sqlite3.connect(app.config["DATABASE"]) as db:
+         db.execute("""
+             CREATE TABLE IF NOT EXISTS tools (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                 borrower_name TEXT,
+diff --git a/templates/manage.html b/templates/manage.html
+new file mode 100644
+index 0000000..34a8d69
+--- /dev/null
++++ b/templates/manage.html
+@@ -0,0 +1,58 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0">
++  <title>Manage Tools – Neighbourhood Tool Library</title>
++  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
++</head>
++<body>
++  <header>
++    <h1>Neighbourhood Tool Library</h1>
++  </header>
++  <main>
++    {% with messages = get_flashed_messages() %}
++    {% if messages %}
++    <ul class="messages">
++      {% for message in messages %}
++      <li>{{ message }}</li>
++      {% endfor %}
++    </ul>
++    {% endif %}
++    {% endwith %}
++
++    <h2>Manage tools</h2>
++
++    <form class="borrow-form" method="post">
++      <label for="tool_name">Tool name:</label>
++      <input type="text" id="tool_name" name="tool_name" maxlength="60" autocomplete="off" autofocus>
++      <button type="submit">Add tool</button>
++    </form>
++
++    {% if tools %}
++    <ul class="tools">
++      {% for tool in tools %}
++      <li class="tool {{ 'borrowed' if tool.borrower_name else 'available' }}">
++        <span class="tool-name">{{ tool.name }}</span>
++        {% if tool.borrower_name %}
++        <span class="status">Borrowed by {{ tool.borrower_name }}</span>
++        {% else %}
++        <span class="status">Available</span>
++        <form class="action-form" action="{{ url_for('remove_tool', tool_id=tool.id) }}" method="post">
++          <button type="submit">Remove</button>
++        </form>
++        {% endif %}
++      </li>
++      {% endfor %}
++    </ul>
++    {% else %}
++    <p class="empty">No tools in the library yet.</p>
++    {% endif %}
++
++    <p style="margin-top:1rem;"><a href="{{ url_for('index') }}">Back to catalogue</a></p>
++  </main>
++  <footer>
++    <a href="/manage">Manage tools</a>
++  </footer>
++</body>
++</html>
+diff --git a/tests/test_app.py b/tests/test_app.py
+index d9a8c14..b5d079b 100644
+--- a/tests/test_app.py
++++ b/tests/test_app.py
+@@ -1,13 +1,14 @@
+ import os
+ import tempfile
+ import sqlite3
++import html
+ import pytest
+ from datetime import date
+ 
+ 
+ @pytest.fixture
+ def app():
+     db_fd, db_path = tempfile.mkstemp(suffix=".db")
+     os.close(db_fd)
+     from app import create_app, init_db
+     a = create_app({"DATABASE": db_path, "TESTING": True})
+@@ -284,10 +285,91 @@ def test_overdue_badge_in_catalogue(client, app):
+     app.config["TODAY_FN"] = lambda: date(2024, 6, 20)
+     with app.app_context():
+         db = sqlite3.connect(app.config["DATABASE"])
+         tool_id = db.execute("SELECT id FROM tools WHERE name='Lawnmower'").fetchone()[0]
+         db.execute("UPDATE tools SET borrower_name='Dan', borrowed_at='2024-06-10' WHERE id=?", (tool_id,))
+         db.commit()
+         db.close()
+     response = client.get("/")
+     text = response.data.decode()
+     assert "(overdue)" in text
++
++
++# US-5 criterion 1: footer on home page has link to /manage
++def test_manage_link_in_footer(client):
++    text = client.get("/").data.decode()
++    assert "/manage" in text
++    assert "Manage tools" in text
++
++
++# US-5 criterion 2: /manage shows a form with Tool name field and Add tool button
++def test_manage_page_shows_add_form(client):
++    response = client.get("/manage")
++    assert response.status_code == 200
++    text = response.data.decode()
++    assert "tool_name" in text
++    assert "Add tool" in text
++
++
++# US-5 criterion 2: adding a new tool via /manage adds it to the catalogue
++def test_manage_add_new_tool(client):
++    response = client.post("/manage", data={"tool_name": "Shovel"}, follow_redirects=True)
++    assert response.status_code == 200
++    text = response.data.decode()
++    assert "Shovel" in text
++
++
++# US-5 criterion 3: blank name is rejected with message and nothing is added
++def test_manage_blank_name_rejected(client):
++    response = client.post("/manage", data={"tool_name": ""})
++    text = response.data.decode()
++    assert "Enter a tool name of up to 60 characters" in text
++    response2 = client.get("/manage")
++    assert response2.status_code == 200
++
++
++# US-5 criterion 3: name over 60 characters is rejected with message
++def test_manage_long_name_rejected(client):
++    long_name = "X" * 61
++    response = client.post("/manage", data={"tool_name": long_name})
++    text = response.data.decode()
++    assert "Enter a tool name of up to 60 characters" in text
++
++
++# US-5 criterion 4: duplicate name (case-insensitive) is rejected with message
++def test_manage_duplicate_name_rejected(client):
++    response = client.post("/manage", data={"tool_name": "hammer"})
++    text = html.unescape(response.data.decode())
++    assert "A tool called 'hammer' already exists" in text
++
++
++# US-5 criterion 5: Remove button on /manage removes an available tool
++def test_manage_remove_available_tool(empty_client, empty_app):
++    with empty_app.app_context():
++        db = sqlite3.connect(empty_app.config["DATABASE"])
++        db.execute("INSERT INTO tools (name) VALUES ('Saw')")
++        db.commit()
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Saw'").fetchone()[0]
++        db.close()
++    response = empty_client.post(f"/manage/remove/{tool_id}", follow_redirects=True)
++    assert response.status_code == 200
++    text = response.data.decode()
++    assert "Saw" not in text
++
++
++# US-5 criterion 6: attempt to remove a borrowed tool shows message and tool stays
++def test_manage_remove_borrowed_tool_refused(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Alice', borrowed_at='2024-06-01' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.post(f"/manage/remove/{tool_id}", follow_redirects=True)
++    text = response.data.decode()
++    assert "Cannot remove a borrowed tool" in text
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        row = db.execute("SELECT name FROM tools WHERE id=?", (tool_id,)).fetchone()
++        db.close()
++    assert row is not None
++    assert row[0] == "Hammer"

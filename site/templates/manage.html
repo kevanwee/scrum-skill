@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tools – Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+
+    <h2>Manage tools</h2>
+
+    <form class="borrow-form" method="post">
+      <label for="tool_name">Tool name:</label>
+      <input type="text" id="tool_name" name="tool_name" maxlength="60" autocomplete="off" autofocus>
+      <button type="submit">Add tool</button>
+    </form>
+
+    {% if tools %}
+    <ul class="tools">
+      {% for tool in tools %}
+      <li class="tool {{ 'borrowed' if tool.borrower_name else 'available' }}">
+        <span class="tool-name">{{ tool.name }}</span>
+        {% if tool.borrower_name %}
+        <span class="status">Borrowed by {{ tool.borrower_name }}</span>
+        {% else %}
+        <span class="status">Available</span>
+        {% endif %}
+        <form class="action-form" action="{{ url_for('remove_tool', tool_id=tool.id) }}" method="post">
+          <button type="submit">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No tools in the library yet.</p>
+    {% endif %}
+
+    <p style="margin-top:1rem;"><a href="{{ url_for('index') }}">Back to catalogue</a></p>
+  </main>
+  <footer>
+    <a href="/manage">Manage tools</a>
+  </footer>
+</body>
+</html>

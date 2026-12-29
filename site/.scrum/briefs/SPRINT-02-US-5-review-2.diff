@@ -1,0 +1,74 @@
+673c9fe Fix: show Remove button for borrowed tools on /manage (US-5 criterion 6)
+
+templates/manage.html |  2 +-
+ tests/test_app.py     | 13 +++++++++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/templates/manage.html b/templates/manage.html
+index 34a8d69..66aec59 100644
+--- a/templates/manage.html
++++ b/templates/manage.html
+@@ -31,24 +31,24 @@
+ 
+     {% if tools %}
+     <ul class="tools">
+       {% for tool in tools %}
+       <li class="tool {{ 'borrowed' if tool.borrower_name else 'available' }}">
+         <span class="tool-name">{{ tool.name }}</span>
+         {% if tool.borrower_name %}
+         <span class="status">Borrowed by {{ tool.borrower_name }}</span>
+         {% else %}
+         <span class="status">Available</span>
++        {% endif %}
+         <form class="action-form" action="{{ url_for('remove_tool', tool_id=tool.id) }}" method="post">
+           <button type="submit">Remove</button>
+         </form>
+-        {% endif %}
+       </li>
+       {% endfor %}
+     </ul>
+     {% else %}
+     <p class="empty">No tools in the library yet.</p>
+     {% endif %}
+ 
+     <p style="margin-top:1rem;"><a href="{{ url_for('index') }}">Back to catalogue</a></p>
+   </main>
+   <footer>
+diff --git a/tests/test_app.py b/tests/test_app.py
+index b5d079b..5d1730a 100644
+--- a/tests/test_app.py
++++ b/tests/test_app.py
+@@ -349,20 +349,33 @@ def test_manage_remove_available_tool(empty_client, empty_app):
+         db.execute("INSERT INTO tools (name) VALUES ('Saw')")
+         db.commit()
+         tool_id = db.execute("SELECT id FROM tools WHERE name='Saw'").fetchone()[0]
+         db.close()
+     response = empty_client.post(f"/manage/remove/{tool_id}", follow_redirects=True)
+     assert response.status_code == 200
+     text = response.data.decode()
+     assert "Saw" not in text
+ 
+ 
++# US-5 criterion 6: borrowed tool has a Remove button on /manage
++def test_manage_borrowed_tool_shows_remove_button(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Alice', borrowed_at='2024-06-01' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    text = client.get("/manage").data.decode()
++    assert f"/manage/remove/{tool_id}" in text
++    assert "Remove" in text
++
++
+ # US-5 criterion 6: attempt to remove a borrowed tool shows message and tool stays
+ def test_manage_remove_borrowed_tool_refused(client, app):
+     with app.app_context():
+         db = sqlite3.connect(app.config["DATABASE"])
+         tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
+         db.execute("UPDATE tools SET borrower_name='Alice', borrowed_at='2024-06-01' WHERE id=?", (tool_id,))
+         db.commit()
+         db.close()
+     response = client.post(f"/manage/remove/{tool_id}", follow_redirects=True)
+     text = response.data.decode()

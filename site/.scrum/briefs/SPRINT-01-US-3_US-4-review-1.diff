@@ -1,0 +1,245 @@
+2b6e50f Add US-3/US-4 build report
+800f595 Add US-3 (return tool) tests and US-4 (overdue view) feature and tests
+
+.scrum/stories/SPRINT-01-US-3_US-4-report.md |  29 ++++++++
+ app.py                                       |  16 ++++-
+ templates/index.html                         |  16 ++++-
+ tests/test_app.py                            | 100 +++++++++++++++++++++++++++
+ 4 files changed, 159 insertions(+), 2 deletions(-)
+
+diff --git a/.scrum/stories/SPRINT-01-US-3_US-4-report.md b/.scrum/stories/SPRINT-01-US-3_US-4-report.md
+new file mode 100644
+index 0000000..5f4413b
+--- /dev/null
++++ b/.scrum/stories/SPRINT-01-US-3_US-4-report.md
+@@ -0,0 +1,29 @@
++# SPRINT-01 US-3 / US-4 Build Report
++
++| Criterion | Test | How it failed first |
++| --- | --- | --- |
++| US-3 cr.1,2: return marks tool available, redirects | `test_return_borrowed_tool_marks_available_and_redirects` | Did not fail — the `/return/<id>` route was already implemented by previous sprint work. Test confirms correct behaviour. |
++| US-3 cr.3,4: returning available tool does nothing harmful | `test_return_already_available_tool_does_nothing_harmful` | Did not fail — same pre-existing route handles this idempotently. |
++| US-4 cr.1,2,5: tool borrowed 8 days ago appears in overdue section with 1 day overdue | `test_overdue_tool_appears_in_overdue_section` | AssertionError: "Overdue" not in page — no overdue section existed in index.html |
++| US-4 cr.2: overdue section shows borrower name and days overdue (3 days) | `test_overdue_section_shows_borrower_and_days` | AssertionError: "3 days overdue" not in page |
++| US-4 cr.3,5: tool borrowed today does not appear in overdue section | `test_tool_borrowed_today_not_overdue` | Passed before implementation (absence test; nothing overdue was shown) |
++| US-4 cr.3: overdue section absent when nothing overdue | `test_overdue_section_absent_when_nothing_overdue` | Passed before implementation (section simply did not exist yet) |
++| US-4 cr.4: overdue tool has (overdue) badge in catalogue | `test_overdue_badge_in_catalogue` | AssertionError: "(overdue)" not in page |
++
++Test command: `python -m pytest tests/ -v`
++
++Last lines:
++```
++tests/test_app.py::test_overdue_badge_in_catalogue PASSED                [100%]
++
++============================== 21 passed in 0.24s ==============================
++```
++
++Assumptions, and anything unfinished:
++
++- US-3 return route was already present from prior sprint work (US-1/US-2 builder included it). Tests confirm the behaviour satisfies all US-3 criteria.
++- "Days overdue" is calculated as `(today - borrowed_at).days - 7`. A tool borrowed exactly 7 days ago has 0 days overdue and is not shown; at 8 days it shows "1 day overdue". The singular/plural "day"/"days" is handled in the template.
++- The overdue section uses an em-dash (—) separator matching the story example format.
++- Each overdue tool's `<li>` in the main catalogue gets class `overdue` (instead of `borrowed`) so CSS can style it distinctly.
++- Phone-width (375 px) screenshot confirmed the overdue section and badge render correctly without clipping.
++- Live `library.db` was returned to its pre-screenshot state (all tools available) before commit.
+diff --git a/app.py b/app.py
+index 3c9fbb4..e4a2b3b 100644
+--- a/app.py
++++ b/app.py
+@@ -26,21 +26,35 @@ def create_app(config=None):
+     @app.teardown_appcontext
+     def close_connection(exception):
+         db = getattr(g, "_database", None)
+         if db is not None:
+             db.close()
+ 
+     @app.route("/")
+     def index():
+         db = get_db()
+         tools = db.execute("SELECT * FROM tools ORDER BY name COLLATE NOCASE").fetchall()
+-        return render_template("index.html", tools=tools)
++        today = app.config["TODAY_FN"]()
++        overdue_list = []
++        overdue_ids = set()
++        for tool in tools:
++            if tool["borrower_name"] and tool["borrowed_at"]:
++                days = (today - date.fromisoformat(tool["borrowed_at"])).days
++                if days > 7:
++                    overdue_list.append({
++                        "id": tool["id"],
++                        "name": tool["name"],
++                        "borrower_name": tool["borrower_name"],
++                        "days_overdue": days - 7,
++                    })
++                    overdue_ids.add(tool["id"])
++        return render_template("index.html", tools=tools, overdue_list=overdue_list, overdue_ids=overdue_ids)
+ 
+     @app.route("/borrow/<int:tool_id>", methods=["GET", "POST"])
+     def borrow(tool_id):
+         db = get_db()
+         tool = db.execute("SELECT * FROM tools WHERE id=?", (tool_id,)).fetchone()
+         if tool is None:
+             return redirect(url_for("index"))
+         if request.method == "POST":
+             name = request.form.get("borrower_name", "").strip()
+             if not name or len(name) > 60:
+diff --git a/templates/index.html b/templates/index.html
+index e05ea49..cb31c3e 100644
+--- a/templates/index.html
++++ b/templates/index.html
+@@ -14,25 +14,39 @@
+     {% with messages = get_flashed_messages() %}
+     {% if messages %}
+     <ul class="messages">
+       {% for message in messages %}
+       <li>{{ message }}</li>
+       {% endfor %}
+     </ul>
+     {% endif %}
+     {% endwith %}
+ 
++    {% if overdue_list %}
++    <section class="overdue">
++      <h2>Overdue</h2>
++      <ul class="overdue-list">
++        {% for item in overdue_list %}
++        <li>{{ item.name }} &mdash; borrowed by {{ item.borrower_name }} &mdash; {{ item.days_overdue }} {{ "day" if item.days_overdue == 1 else "days" }} overdue</li>
++        {% endfor %}
++      </ul>
++    </section>
++    {% endif %}
++
+     {% if tools %}
+     <ul class="tools">
+       {% for tool in tools %}
+-      <li class="tool {{ 'borrowed' if tool.borrower_name else 'available' }}">
++      <li class="tool {{ 'overdue' if tool.id in overdue_ids else ('borrowed' if tool.borrower_name else 'available') }}">
+         <span class="tool-name">{{ tool.name }}</span>
++        {% if tool.id in overdue_ids %}
++        <span class="badge-overdue">(overdue)</span>
++        {% endif %}
+         {% if tool.borrower_name %}
+         <span class="status">Borrowed by {{ tool.borrower_name }} since {{ tool.borrowed_at }}</span>
+         <form class="action-form" action="{{ url_for('return_tool', tool_id=tool.id) }}" method="post">
+           <button type="submit">Return</button>
+         </form>
+         {% else %}
+         <span class="status">Available</span>
+         <a class="btn" href="{{ url_for('borrow', tool_id=tool.id) }}">Borrow</a>
+         {% endif %}
+       </li>
+diff --git a/tests/test_app.py b/tests/test_app.py
+index 5638396..d9a8c14 100644
+--- a/tests/test_app.py
++++ b/tests/test_app.py
+@@ -184,10 +184,110 @@ def test_borrow_success_shows_return_button(client, app):
+     app.config["TODAY_FN"] = lambda: date(2024, 6, 15)
+     with app.app_context():
+         db = sqlite3.connect(app.config["DATABASE"])
+         tool_id = db.execute("SELECT id FROM tools WHERE name='Drill'").fetchone()[0]
+         db.close()
+     client.post(f"/borrow/{tool_id}", data={"borrower_name": "Eve"}, follow_redirects=True)
+     home = client.get("/")
+     text = home.data.decode()
+     assert "Borrowed by Eve since 2024-06-15" in text
+     assert "Return" in text
++
++
++# US-3 criterion 1,2: successful return marks tool available and redirects to home
++def test_return_borrowed_tool_marks_available_and_redirects(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Bob', borrowed_at='2024-06-01' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.post(f"/return/{tool_id}", follow_redirects=False)
++    assert response.status_code == 302
++    home = client.get("/")
++    text = home.data.decode()
++    assert "Available" in text
++    assert "Bob" not in text
++    assert "2024-06-01" not in text
++
++
++# US-3 criterion 3,4: returning an already-available tool does nothing harmful
++def test_return_already_available_tool_does_nothing_harmful(client, app):
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Drill'").fetchone()[0]
++        db.close()
++    response = client.post(f"/return/{tool_id}", follow_redirects=False)
++    assert response.status_code == 302
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        row = db.execute("SELECT borrower_name FROM tools WHERE name='Drill'").fetchone()
++        db.close()
++    assert row[0] is None
++
++
++# US-4 criterion 1,2,5: tool borrowed 8 days ago appears in overdue section with days overdue
++def test_overdue_tool_appears_in_overdue_section(client, app):
++    app.config["TODAY_FN"] = lambda: date(2024, 6, 20)
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Ana', borrowed_at='2024-06-12' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.get("/")
++    text = response.data.decode()
++    assert "Overdue" in text
++    assert "Ana" in text
++    assert "1 day overdue" in text
++
++
++# US-4 criterion 2: overdue section shows borrower name and days overdue (3 days)
++def test_overdue_section_shows_borrower_and_days(client, app):
++    app.config["TODAY_FN"] = lambda: date(2024, 6, 20)
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Ladder'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Carol', borrowed_at='2024-06-10' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.get("/")
++    text = response.data.decode()
++    assert "Ladder" in text
++    assert "Carol" in text
++    assert "3 days overdue" in text
++
++
++# US-4 criterion 3,5: tool borrowed today does not appear in overdue section
++def test_tool_borrowed_today_not_overdue(client, app):
++    app.config["TODAY_FN"] = lambda: date(2024, 6, 20)
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Hammer'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Bob', borrowed_at='2024-06-20' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.get("/")
++    text = response.data.decode()
++    assert "Hammer \u2014 borrowed by Bob" not in text
++    assert "days overdue" not in text
++
++
++# US-4 criterion 3: overdue section does not appear when nothing is overdue
++def test_overdue_section_absent_when_nothing_overdue(client):
++    response = client.get("/")
++    text = response.data.decode()
++    assert "days overdue" not in text
++
++
++# US-4 criterion 4: overdue tool has (overdue) badge in the main catalogue list
++def test_overdue_badge_in_catalogue(client, app):
++    app.config["TODAY_FN"] = lambda: date(2024, 6, 20)
++    with app.app_context():
++        db = sqlite3.connect(app.config["DATABASE"])
++        tool_id = db.execute("SELECT id FROM tools WHERE name='Lawnmower'").fetchone()[0]
++        db.execute("UPDATE tools SET borrower_name='Dan', borrowed_at='2024-06-10' WHERE id=?", (tool_id,))
++        db.commit()
++        db.close()
++    response = client.get("/")
++    text = response.data.decode()
++    assert "(overdue)" in text

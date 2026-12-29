@@ -1,0 +1,8 @@
+# scrum-skill records
+/.scrum/
+
+__pycache__/
+*.pyc
+*.pyo
+library.db
+.pytest_cache/

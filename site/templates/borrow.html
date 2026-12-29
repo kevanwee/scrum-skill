@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borrow {{ tool.name }} – Neighbourhood Tool Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Neighbourhood Tool Library</h1>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+
+    <h2>Borrow: {{ tool.name }}</h2>
+
+    {% if not tool.borrower_name %}
+    <form class="borrow-form" method="post">
+      <label for="borrower_name">Your name:</label>
+      <input type="text" id="borrower_name" name="borrower_name" maxlength="60" autocomplete="off" autofocus>
+      <button type="submit">Borrow</button>
+    </form>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}">Back to catalogue</a>
+  </main>
+</body>
+</html>
