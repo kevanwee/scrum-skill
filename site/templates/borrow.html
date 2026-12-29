@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Borrow {{ tool.name }} — Neighbourhood Tool Library{% endblock %}
+
+{% block content %}
+<h1>Borrow {{ tool.name }}</h1>
+
+<div class="form-card">
+  {% if tool.description %}
+    <p style="font-size:.88rem;color:var(--text-secondary);margin-bottom:1.25rem;">{{ tool.description }}</p>
+  {% endif %}
+
+  <form method="POST">
+    <div class="form-group">
+      <label for="name">Your name</label>
+      <input type="text" id="name" name="name" placeholder="e.g. Sam Nguyen"
+             value="{{ request.form.get('name', '') }}" autocomplete="name" required>
+      <p class="form-hint">So we know who has the tool.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="due_date">Return by</label>
+      <input type="date" id="due_date" name="due_date"
+             value="{{ request.form.get('due_date', default_due) }}"
+             min="{{ today if today is defined else '' }}" required>
+      <p class="form-hint">Please return it by this date so others can use it.</p>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Confirm borrow
+      </button>
+      <a href="/" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% set today = today if today is defined else '' %}
+<script>
+  // Keep min date in sync at page load (in case someone has the tab open overnight)
+  document.getElementById('due_date').min = new Date().toISOString().slice(0,10);
+</script>
+{% endblock %}

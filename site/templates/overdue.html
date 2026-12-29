@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Overdue — Neighbourhood Tool Library{% endblock %}
+
+{% block content %}
+<h1>Overdue Items</h1>
+
+{% if items %}
+  <p style="font-size:.9rem;color:var(--text-secondary);margin-bottom:1.25rem;">
+    These tools are past their return date. Please return them as soon as possible
+    so neighbours can use them.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Borrowed by</th>
+          <th>Due date</th>
+          <th>Days overdue</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <strong>{{ item.tool_name }}</strong>
+            <div style="font-size:.78rem;color:var(--text-secondary);">{{ item.category }}</div>
+          </td>
+          <td>{{ item.borrower_name }}</td>
+          <td>
+            <span style="color:var(--red);font-weight:600;">{{ item.due_date }}</span>
+          </td>
+          <td>
+            <span class="badge overdue">{{ item.days_overdue }} day{% if item.days_overdue != 1 %}s{% endif %}</span>
+          </td>
+          <td>
+            <form method="POST" action="/return/{{ item.id }}">
+              <button type="submit" class="btn btn-secondary btn-sm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.1"/></svg>
+                Return
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon">🎉</div>
+    <p style="font-weight:600;">No overdue items!</p>
+    <p style="font-size:.88rem;margin-top:.25rem;">All borrowed tools are within their return date.</p>
+  </div>
+{% endif %}
+{% endblock %}

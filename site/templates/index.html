@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}All Tools — Neighbourhood Tool Library{% endblock %}
+
+{% block content %}
+<h1>Neighbourhood Tool Library</h1>
+
+<div class="stats">
+  <div class="stat green">
+    <span class="stat-number">{{ available_count }}</span>
+    <span class="stat-label">Available</span>
+  </div>
+  <div class="stat amber">
+    <span class="stat-number">{{ borrowed_count }}</span>
+    <span class="stat-label">Borrowed</span>
+  </div>
+  <div class="stat red">
+    <span class="stat-number">{{ overdue_count }}</span>
+    <span class="stat-label">Overdue</span>
+  </div>
+</div>
+
+{% if overdue_count > 0 %}
+<div class="overdue-banner">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </svg>
+  <span>
+    {{ overdue_count }} tool{% if overdue_count != 1 %}s{% endif %} overdue —
+    <a href="/overdue" style="color:inherit;font-weight:600;">view overdue items</a>
+  </span>
+</div>
+{% endif %}
+
+{% for category, tools in categories.items() %}
+<div class="category">
+  <div class="category-title">{{ category }}</div>
+  <div class="tool-grid">
+    {% for tool in tools %}
+    <div class="tool-card">
+      <div class="tool-name">{{ tool.name }}</div>
+      {% if tool.description %}
+        <div class="tool-desc">{{ tool.description }}</div>
+      {% endif %}
+
+      {% if tool.borrow_id %}
+        {% if tool.due_date < today %}
+          <span class="badge overdue">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Overdue
+          </span>
+        {% else %}
+          <span class="badge borrowed">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Borrowed
+          </span>
+        {% endif %}
+        <div class="borrow-info">
+          By <strong>{{ tool.borrower_name }}</strong> · due <strong>{{ tool.due_date }}</strong>
+        </div>
+        <div class="tool-actions">
+          <form method="POST" action="/return/{{ tool.borrow_id }}">
+            <button type="submit" class="btn btn-secondary btn-sm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.1"/></svg>
+              Return
+            </button>
+          </form>
+        </div>
+      {% else %}
+        <span class="badge available">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Available
+        </span>
+        <div class="tool-actions">
+          <a href="/borrow/{{ tool.id }}" class="btn btn-primary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            Borrow
+          </a>
+        </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

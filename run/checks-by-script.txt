@@ -1,0 +1,79 @@
+#2
+   Tool Library All Tools Overdue History Neighbourhood Tool Library 20 Available 0 Borrowed 0 Overdue CLEANING Wet/Dry Vacuum Shop vac, 20 L Available Borrow GARDEN Hedge Trimmer Cordless hedge trimmer Available Borrow Lawnmower Electric push mower Available Borrow Leaf Blower Cordless leaf blower Ava
+   errors []
+#3
+   l Library All Tools Overdue History Power Drill borrowed by Mary Tan. Due back 2027-01-12. Neighbourhood Tool Library 19 Available 1 Borrowed 0 Overdue CLEANING Wet/Dry Vacuum Shop vac, 20 L Available Borrow GARDEN Hedge
+   due 2027-01-12
+#4
+   after return: Tool Library All Tools Overdue History Power Drill returned. Thanks, Mary Tan! Neighbourhood Tool Library 20 Available 0 Borrowed 0 Overdue CLEANING Wet/Dry Vacuum Shop vac, 20 L Available Borrow GAR
+   again: l Library All Tools Overdue History Power Drill borrowed by Next Person. Due back 2027-01-12. Neighbourhood Tool Library 19 Available 1 Borrowed 0 Overdue CLEANING Wet/Dry Vacuum Shop vac, 20 L Available Borrow GARDEN He
+#5
+   due 2027-01-12
+   due+0: (Power Drill not on page)
+   due+1: hbours can use them. TOOL BORROWED BY DUE DATE DAYS OVERDUE Power Drill Power Tools Mary Tan 2027-01-12 1 day Return
+#6
+   due 2027-01-12 +1: hbours can use them. TOOL BORROWED BY DUE DATE DAYS OVERDUE Power Drill Power Tools Mary Tan 2027-01-12 1 day Return
+   due 2027-01-12 +16: hbours can use them. TOOL BORROWED BY DUE DATE DAYS OVERDUE Power Drill Power Tools Mary Tan 2027-01-12 16 days Return
+#7
+   due 2027-01-12 +1 at 02:00: hbours can use them. TOOL BORROWED BY DUE DATE DAYS OVERDUE Power Drill Power Tools Mary Tan 2027-01-12 1 day Return
+   due 2027-01-12 +16 at 02:00: hbours can use them. TOOL BORROWED BY DUE DATE DAYS OVERDUE Power Drill Power Tools Mary Tan 2027-01-12 16 days Return
+   home tal Sander Random orbital sander with pads Available Borrow Power Drill Cordless drill/driver, 18V with bits Overdue By Mary Tan · due 2027-01-12 Return TILING Tile Cutter Manual tile cutter, 60 cm Available Borrow
+#8
+   due 2027-01-12 +0 at 20:00: (Power Drill not on page)
+      home tal Sander Random orbital sander with pads Available Borrow Power Drill Cordless drill/driver, 18V with bits Borrowed By Mary Tan · due 2027-01-12 Return TILING Tile Cutter Manual tile cutter, 60 cm Available Borrow
+   due 2027-01-12 +16 at 20:00: hbours can use them. TOOL BORROWED BY DUE DATE DAYS OVERDUE Power Drill Power Tools Mary Tan 2027-01-12 16 days Return
+      home tal Sander Random orbital sander with pads Available Borrow Power Drill Cordless drill/driver, 18V with bits Overdue By Mary Tan · due 2027-01-12 Return TILING Tile Cutter Manual tile cutter, 60 cm Available Borrow
+#9
+   before 2027-01-12 after 2027-01-12 ower Drill Cordless drill/driver, 18V with bits Borrowed By Mary Tan · due 2027-01-12 Return TILING Tile Cutter Manual tile cutter, 60 cm Available Borrow
+#10
+   Ann 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   Ben 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   ower Drill Cordless drill/driver, 18V with bits Borrowed By Ann · due 2027-01-19 Return TILING Tile Cutter Manual tile cutter, 60 cm Available Borrow | Ben on page: false
+#11
+   "" validity: Please fill out this field. | Tool Library All Tools Overdue History Borrow Power Drill Cordless drill/driver, 18V with bits Your name So we know who has the tool. Return by Please return it by this date so others can use it. Confirm borrow Cancel
+   direct 200  Borrow Power Drill — Neighbourhood Tool Library Tool Library All Tools Overdue History Please enter your name. Borrow Power Drill Cordless drill/driver, 18V wi
+   "   " validity: null | Tool Library All Tools Overdue History Please enter your name. Borrow Power Drill Cordless drill/driver, 18V with bits Your name So we know who has the tool. Return by Please return it by this date so others can use it. Confirm borrow Cancel
+   direct 200  Borrow Power Drill — Neighbourhood Tool Library Tool Library All Tools Overdue History Please enter your name. Borrow Power Drill Cordless drill/driver, 18V wi
+   home tal Sander Random orbital sander with pads Available Borrow Power Drill Cordless drill/driver, 18V with bits Available Borrow TILING Tile Cutter Manual tile cutter, 60 cm Available
+#12
+   5000: 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   longest kept of those tried 5000
+    sideways px 67456
+   overdue sideways px 0
+   history sideways px 0
+#13
+   dialog 1 html injected true
+    dialog 1 injected false
+   overdue dialog 1 injected false
+   history dialog 1 injected false
+   borrow 999999 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   return 999999 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   borrow abc 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   return abc 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   borrow -1 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   return -1 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   due_date 45/13/2026 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+        then  200, overdue 200, history 200 row Heat Gun Variable temperature heat gun Available Borrow Jigsaw Corded jigsaw with blades Borrowed By Date Tester · due 45/13/2026 Return Orbital Sander Random orbital
+   due_date abc 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+        then  200, overdue 200, history 200 row Heat Gun Variable temperature heat gun Available Borrow Jigsaw Corded jigsaw with blades Borrowed By Date Tester · due abc Return Orbital Sander Random orbital sander
+   due_date 2027-02-31 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+        then  200, overdue 200, history 200 row Heat Gun Variable temperature heat gun Available Borrow Jigsaw Corded jigsaw with blades Borrowed By Date Tester · due 2027-02-31 Return Orbital Sander Random orbital
+   due_date 9999-99-99 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+        then  200, overdue 200, history 200 row Heat Gun Variable temperature heat gun Available Borrow Jigsaw Corded jigsaw with blades Borrowed By Date Tester · due 9999-99-99 Return Orbital Sander Random orbital
+   a year later  200
+   a year later overdue 200
+   a year later history 200
+#14
+   J. O'Brien-Smith true
+   José true
+   李明 true
+#15
+   Ben sees Tool Library All Tools Overdue History Power Drill is already borrowed. Neighbourhood Tool Library 19 Available 1 Borrowed 0 Overdue CLEANING Wet/Dry Vacuum Shop vac, 20 L Available Borrow GARDEN Hedge Trimmer Cordless hedge trimmer Available Borrow Lawnmower 
+   holder ower Drill Cordless drill/driver, 18V with bits Borrowed By Ann · due 2028-03-12 Return TILING Tile Cutter Manual tile c
+   late return says Tool Library All Tools Overdue History Neighbourhood Tool Library 19 Available 1 Borrowed 0 Overdue CLEANING Wet/Dry Vacuum Shop vac, 20 L Available Borrow GARDEN Hedge Trimmer Cordless hedge trimmer Available Borrow Lawnmower Electric push mower Available Borrow Leaf Blower Cordless leaf blower Ava
+   Cara still has it: ower Drill Cordless drill/driver, 18V with bits Borrowed By Cara · due 2028-03-12 Return TILING Tile Cutter Manual tile cutter, 60 cm Availa
+#18
+   home px 0
+   after borrow px 0
+   overdue px 0
+   returned: All Tools Overdue History Power Drill returned. Thanks, Mary Tan! Neighbourhood Tool Library 20 Available 

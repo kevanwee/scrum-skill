@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}History — Neighbourhood Tool Library{% endblock %}
+
+{% block content %}
+<h1>Return History</h1>
+
+{% if items %}
+  <p style="font-size:.9rem;color:var(--text-secondary);margin-bottom:1.25rem;">
+    Last 100 returned loans.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Borrowed by</th>
+          <th>Borrowed</th>
+          <th>Was due</th>
+          <th>Returned</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.tool_name }}</strong></td>
+          <td>{{ item.borrower_name }}</td>
+          <td>{{ item.borrowed_at[:10] }}</td>
+          <td>
+            {% if item.returned_at[:10] > item.due_date %}
+              <span style="color:var(--red);">{{ item.due_date }}</span>
+            {% else %}
+              {{ item.due_date }}
+            {% endif %}
+          </td>
+          <td>
+            {% if item.returned_at[:10] > item.due_date %}
+              <span style="color:var(--amber);">{{ item.returned_at[:10] }} <em style="font-size:.78rem;">(late)</em></span>
+            {% else %}
+              <span style="color:var(--green);">{{ item.returned_at[:10] }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon">📋</div>
+    <p style="font-weight:600;">No history yet.</p>
+    <p style="font-size:.88rem;margin-top:.25rem;">Returned loans will appear here.</p>
+  </div>
+{% endif %}
+{% endblock %}
