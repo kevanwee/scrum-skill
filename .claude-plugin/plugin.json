@@ -1,7 +1,7 @@
 {
   "name": "scrum-skill",
   "version": "0.10.0",
-  "description": "An agentic loop that delivers a goal in Scrum Sprints, with agents that build, check and improve.",
+  "description": "Build something, let an agent that did not build it use it, and let what it finds decide the next Sprint.",
   "license": "MIT",
   "skills": "./skills/",
   "author": {

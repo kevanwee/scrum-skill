@@ -43,7 +43,7 @@
   <div class="wrap hero-grid">
     <div>
       <h1>A structured Scrum framework for agents that breaks delivery into short Sprints</h1>
-      <p class="lead">scrum-skill is an orchestration layer that runs on top of Claude Code or Codex. Agents plan the work, build it and check each other’s results in Sprints that end when the work is finished, not on a date.</p>
+      <p class="lead">scrum-skill is an orchestration layer that runs on top of Claude Code or Codex. It builds a first version, then an agent that did not build it uses the product, and what it finds decides the next Sprint. Large goals are planned as story cards and built by separate agents. Sprints end when the work is finished, not on a date.</p>
     </div>
     <div class="install" data-tabs>
       <div class="tabs" role="tablist" aria-label="Where you use it">
@@ -73,7 +73,7 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
       <div class="desk-head">
         <div>
           <h2 id="sprint-title">Step through one Sprint</h2>
-          <p>A made-up tool library wants members to borrow tools from their phones. The project is invented. The scripts’ messages, shortened here, and both screenshots are real.</p>
+          <p>This is the large route, for goals that one session can’t hold. A made-up tool library wants members to borrow tools from their phones. The project is invented. The scripts’ messages, shortened here, and both screenshots are real.</p>
         </div>
       </div>
 
@@ -99,7 +99,7 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
           <div class="say">
             <p class="who">Main session, as Scrum Master</p>
             <h3>The goal becomes story cards</h3>
-            <p>Your words are copied into the records as you wrote them. Every story they need gets a card before Sprint 1, with criteria that two people testing separately would agree on. When there are more than three, three cheap agents vote once on each card’s priority and size, without seeing each other’s numbers.</p>
+            <p>Your words are copied into the records as you wrote them. Every story they need gets a card before Sprint 1, with criteria that two people testing separately would agree on. The main session puts them in order of value. Three cheap agents can vote on that, if you want Planning Poker.</p>
           </div>
           <div class="show">
             <div class="card">
@@ -260,10 +260,18 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
     </figure>
     <div class="parts">
       <div>
-        <h3>Two skills</h3>
+        <h3>Six skills</h3>
         <dl>
           <dt><a href="https://github.com/kevanwee/scrum-skill/blob/main/skills/scrum-skill/SKILL.md">scrum-skill</a></dt>
-          <dd>Turns your goal into story cards and runs the Sprints.</dd>
+          <dd>The default: build it, have it reviewed, repair it.</dd>
+          <dt><a href="https://github.com/kevanwee/scrum-skill/blob/main/skills/sprint-review/SKILL.md">sprint-review</a></dt>
+          <dd>A separate agent uses a clean copy of the product. Works on any project.</dd>
+          <dt><a href="https://github.com/kevanwee/scrum-skill/blob/main/skills/sprint-retro/SKILL.md">sprint-retro</a></dt>
+          <dd>Changes one thing about how you work.</dd>
+          <dt><a href="https://github.com/kevanwee/scrum-skill/blob/main/skills/sprint-plan/SKILL.md">sprint-plan</a></dt>
+          <dd>Turns a large goal into story cards.</dd>
+          <dt><a href="https://github.com/kevanwee/scrum-skill/blob/main/skills/sprint-build/SKILL.md">sprint-build</a></dt>
+          <dd>Has separate agents build them.</dd>
           <dt><a href="https://github.com/kevanwee/scrum-skill/blob/main/skills/scrum-dashboard/SKILL.md">scrum-dashboard</a></dt>
           <dd>Makes the page you read.</dd>
         </dl>
@@ -271,7 +279,7 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
       <div>
         <h3>Four kinds of agent</h3>
         <dl>
-          <dt>Voters</dt><dd>Three cheap agents vote once on the priority and size of every story.</dd>
+          <dt>Voters</dt><dd>Only if you ask: three cheap agents vote on priority and size.</dd>
           <dt>Builder</dt><dd>Builds the stories that belong together, a failing test first.</dd>
           <dt>Reviewer</dt><dd>Reads the finished change once, against the cards and your words.</dd>
           <dt>Checker</dt><dd>Starts the product from its README at the end of each Sprint and uses it.</dd>
@@ -286,7 +294,7 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
     <div class="head">
       <p class="n">2</p>
       <h2 id="team">The goal picks the roles</h2>
-      <p>A website with sign-in gets design and security. A report gets the domain role. A role is a few lines in the agent’s instructions, not another agent. With three stories or fewer, the main session builds them itself.</p>
+      <p>A website with sign-in gets design and security. A report gets the domain role. A role is a few lines in the agent’s instructions, not another agent.</p>
     </div>
     <figure class="diagram">
       <div class="scroll" tabindex="0" role="region" aria-label="Team diagram">

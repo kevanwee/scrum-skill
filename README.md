@@ -3,14 +3,28 @@
 [![Package checks](https://github.com/kevanwee/scrum-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/kevanwee/scrum-skill/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/github/license/kevanwee/scrum-skill)](LICENSE)
 
-Give Claude Code or Codex a goal. The skill splits it into user stories, has agents build them test first, has
-other agents review the code and use the product, then improves how it works and starts the next Sprint. It
-carries on until the goal is met. Sprints end when their work is finished, so nothing waits for a date.
+Give Claude Code or Codex a goal. It builds a first version, then an agent that did not build it uses the
+product and says what is wrong. What that agent finds decides the next round. Sprints end when their work is finished, so nothing
+waits for a date.
 
 **[See it work](https://kevanwee.github.io/scrum-skill/)**: step through an example Sprint on the website.
 
-You stay the Product Owner. You can read every Scrum artefact, from the Definition of Done
-to the burndown chart, on one page.
+You stay the Product Owner.
+
+## Six skills
+
+Each works on its own. Most products only need the first two.
+
+| Skill | What it does | Use it |
+| --- | --- | --- |
+| [`scrum-skill`](skills/scrum-skill/SKILL.md) | The short loop: build it, have it reviewed, repair it | For anything one session can build. This is the default |
+| [`sprint-review`](skills/sprint-review/SKILL.md) | A separate agent uses a clean copy of your product and reports what does not work | On any project, also one that was not made with Scrum |
+| [`sprint-retro`](skills/sprint-retro/SKILL.md) | Finds the kind of mistake that keeps coming back and changes one thing about how you work | When a project goes on |
+| [`sprint-plan`](skills/sprint-plan/SKILL.md) | Turns a large goal into story cards in order of value. Planning Poker is optional | When a goal is too large for one session |
+| [`sprint-build`](skills/sprint-build/SKILL.md) | Has separate agents build and review the planned stories | After `sprint-plan` |
+| [`scrum-dashboard`](skills/scrum-dashboard/SKILL.md) | Draws the burndown and all records on one page | With `sprint-plan` |
+
+The rest of this page describes the large route, with planning and separate builders.
 
 ## Who does what
 
@@ -27,15 +41,12 @@ instructions into a file, refuses to go on when something is missing, and names 
 | --- | --- |
 | `scrum-skill` | Turns your goal into story cards and runs the Sprints |
 | `scrum-dashboard` | Makes the page you read |
-| Voters | Three cheap agents vote once on the priority and size of every story |
+| Voters, if you want them | Three cheap agents vote on the priority and size of every story |
 | Builder | Builds the stories that belong together, writing a failing test before the code |
 | Reviewer | Reads the finished change once, against the cards and your words |
 | Checker | Starts the running product from its README at the end of each Sprint and uses it as you would |
 
 The main session acts as Scrum Master. It writes the cards, starts the agents and keeps the backlog in order.
-
-**Small goals take a light path.** With three stories or fewer nobody votes and the main session builds them itself. The
-review and the check are still done by other agents.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/team-dark.svg">
@@ -89,7 +100,7 @@ codex plugin marketplace add kevanwee/scrum-skill
 codex plugin add scrum-skill@scrum-skills
 ```
 
-**Skill folders only:** copy `skills/scrum-skill/` and `skills/scrum-dashboard/` into your
+**Skill folders only:** copy the folders in `skills/` into your
 project's `.claude/skills/` or `.agents/skills/`.
 
 You need Git, and Python 3.10 or later for the scripts. There is nothing else to install.
@@ -102,7 +113,8 @@ Describe what you want in plain words:
 
 ```text
 Use scrum to build a website for our neighbourhood tool library, from idea to finished.
-Use scrum to finish this feature. Stop after two Sprints so I can look.
+Let someone who did not build this website use it and tell me what does not work.
+Use scrum to plan this and show me the story cards before you build.
 Resume the scrum project and carry on.
 ```
 
@@ -127,14 +139,14 @@ branch of its own.
 
 ## What you can read
 
-Everything is in a `.scrum/` folder in your project, which Git ignores by default. Open
-`.scrum/dashboard/index.html` for the single page.
+The reviews from the short loop are in `.scrum/reviews/`, with pictures. The large route keeps everything in `.scrum/`, which Git
+ignores. Open `.scrum/dashboard/index.html` for the single page:
 
 | Artefact | What it tells you |
 | --- | --- |
 | Product Goal | Your request as you wrote it, what was assumed, and the five likely failures |
 | Product Backlog | A card for each user story: priority, points, the story and its acceptance criteria |
-| Planning Poker votes | What each agent voted for every story, and why |
+| Planning Poker votes | What each agent voted for every story, and why, if you asked for a vote |
 | Definition of Done | What must be true before any story counts as finished |
 | Sprint page | The Sprint Goal, the board, the review and the retrospective |
 | Reports and reviews | What the builder tested, and what the reviewer found |
