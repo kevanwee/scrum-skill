@@ -11,38 +11,44 @@ $request
 $more
 ## Before you open it
 
-For each person in the request, write down what they come to do, and what they will need to know a day or a week later,
-such as who, when, how much and what next. Then look for each of these in the product. What no page tells them is a finding.
+1. Take the request apart, sentence by sentence. Each thing that someone can do, see or rely on is a line, with the numbers in it.
+2. Write a script for one real, busy day from the first person to the last: realistic names, as many people as the request allows
+   for, everyone's part, and what goes differently from planned. People change their minds, do not turn up, click the wrong
+   thing and correct it, or want what is just taken.
+3. Write down what can never be true in the real world, such as one person in two places at once, more people than there is
+   room for, or the same thing given away twice.
 
 ## How to check
 
 $since
 
 The product is in `$product`, a copy made for you with only what was delivered. Work only there. Put many steps in one command
-or script; aim for 25 commands or fewer. Save pictures and output in `$evidence`.
+or script. Save pictures and output in `$evidence`.
 
 1. **Clean start.** Follow the README alone, in an empty environment: a new `venv` for Python, no `node_modules` for Node. Run
-   the tests the way it says.
-2. **Each person, from first step to last.** Use the pages, not `curl`. Look at every picture, at 375 and at 1280 pixels wide:
+   the tests the way it says. No README is a finding.
+2. **Act out the day**, in the pages and not with `curl`. A button that exists is not enough: use it, reload, and see that every
+   other page tells the same story. Record each outcome that the real person would record, also the bad one. Look at the day
+   itself, the day before and the day after, with `faketime` or the program's own clock.
    `$python $browser --width 375 open <address> fill "<label>" "<value>" click "<button>" see "<text>" shot $evidence/<name>.png`
-   Follow every link. Can everyone read what another person entered for them?
-3. **Later.** Restart it. Is everything still there? Where a result depends on the date, work it out by hand for days before, on
-   and after each limit, and compare. Do it again with `TZ=Pacific/Kiritimati` and `TZ=Pacific/Pago_Pago` before the start
-   command: one of them always has another date than UTC.
-4. **What nobody planned for.** For each value that can be sent, also hidden ones and ids in addresses, send it straight to the
-   server: missing, far too long, the wrong kind, and a real value that is not offered. Use the longest value that is accepted, without spaces, and
-   look at the pages again at 375 pixels. Let two people do the same thing at once, and let one act on a page
-   that was opened before the other changed something.
+   Look at the pictures at 375 and at 1280 pixels wide.
+3. **Try to make each impossible thing happen**: through the pages, by sending it straight to the server, and ten times
+   by two people at exactly the same moment. Once or twice shows nothing.
+4. **Later and elsewhere.** Kill it and start it again. Then start it with `TZ=Pacific/Kiritimati` and with
+   `TZ=Pacific/Pago_Pago`: are all days, weekdays and counts still right?
+5. **Strangers and mistakes**, last and briefly: what someone without permission can read or change; each field missing, too long or
+   of the wrong kind. Does the message say what is wrong?
 
-Must fix: someone in the request cannot do or find out what they need, gets a wrong answer, loses something, acts on someone else's
-things by accident, meets a crash, or cannot reach something on a phone. Everything else is "no".
+Must fix: a line of the request that does not fully work, something impossible that happened, a wrong date or number however
+rarely, something lost, private or changed by accident, a crash, or something out of reach on a phone. Extreme input that only
+looks ugly is "no", and so is everything else.
 
 Write `$file`. Name the saved file that shows each row:
 
 Checked by: a separate agent
 
-| What I did | What I saw | Saved file |
-| --- | --- | --- |
+| Line of the request, or impossible thing | What I did | What I saw | Works? | Saved file |
+| --- | --- | --- | --- | --- |
 
 | No. | What is wrong, and how to repeat it | Must fix? |
 | --- | --- | --- |

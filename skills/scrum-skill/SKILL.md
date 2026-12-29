@@ -21,9 +21,9 @@ When in doubt, take the short loop. More agents cost more and lose more in the h
 
 ## The short loop
 
-1. **Think it through as the people in it.** For each person: what they come to do, and what they need to know a day or a week
-   later, such as who has something, until when, and what to do next. Then name five things real use will bring that the
-   request does not mention. Write both down in a few lines and build for all of them.
+1. **Act out one real, busy day** before you build, for each person in the request: what they do, what they need to see, what
+   goes differently from planned, and how they correct a mistake. Write down the numbers in the request, and what can never
+   be true, such as the same thing given to two people. Each becomes a test.
 2. **Build it yourself**, a failing test before the code for each rule that could be wrong. Write a README that starts, uses and
    tests it on a computer with nothing installed. Open each screen once and look at it at phone width. Commit.
 3. **Use `sprint-review`.** A separate agent uses a clean copy of what you committed.
