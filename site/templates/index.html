@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Tool Library – Home{% endblock %}
+{% block content %}
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="num">{{ available|length }}</div>
+    <div class="label">Available Now</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">{{ loans|length }}</div>
+    <div class="label">On Loan</div>
+  </div>
+  <div class="stat-card">
+    <div class="num {% if overdue_count %}danger{% endif %}">{{ overdue_count }}</div>
+    <div class="label">Overdue</div>
+  </div>
+</div>
+
+<!-- ── Available tools ───────────────────────────────────────────────────── -->
+<div class="section">
+  <h2>Available Tools</h2>
+  {% if available %}
+  <div class="tool-grid">
+    {% for t in available %}
+    <div class="tool-card">
+      <span class="tool-cat">{{ t.category }}</span>
+      <span class="tool-name">{{ t.name }}</span>
+      {% if t.description %}<span class="tool-desc">{{ t.description }}</span>{% endif %}
+      <a href="{{ url_for('borrow', tool_id=t.id) }}" class="btn btn-primary btn-sm" style="margin-top:.4rem;text-align:center">Borrow</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">All tools are currently on loan.</div>
+  {% endif %}
+</div>
+
+<!-- ── On loan ───────────────────────────────────────────────────────────── -->
+{% if loans %}
+<div class="section">
+  <h2>Currently On Loan</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Borrowed by</th>
+          <th>Borrowed</th>
+          <th>Due back</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in loans %}
+        <tr {% if l.overdue %}class="overdue-row"{% endif %}>
+          <td><strong>{{ l.name }}</strong><br><small style="color:var(--muted)">{{ l.category }}</small></td>
+          <td>{{ l.borrower }}</td>
+          <td>{{ l.borrowed_on }}</td>
+          <td>{{ l.due_on }}</td>
+          <td>
+            {% if l.overdue %}
+            <span class="badge badge-overdue">Overdue</span>
+            {% else %}
+            <span class="badge badge-loan">On Loan</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('return_tool', loan_id=l.loan_id) }}" onsubmit="return confirm('Mark this as returned?')">
+              <button type="submit" class="btn btn-secondary btn-sm">Return</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

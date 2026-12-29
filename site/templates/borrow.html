@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Borrow {{ tool.name }}{% endblock %}
+{% block content %}
+
+<div class="section" style="max-width:480px">
+  <h2>Borrow a Tool</h2>
+
+  <div style="margin-bottom:1.25rem;padding:.75rem 1rem;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+    <span style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">{{ tool.category }}</span><br>
+    <strong style="font-size:1.1rem">{{ tool.name }}</strong>
+    {% if tool.description %}<br><span style="color:var(--muted);font-size:.88rem">{{ tool.description }}</span>{% endif %}
+  </div>
+
+  <form method="post">
+    <div class="form-group">
+      <label for="borrower">Your name</label>
+      <input type="text" id="borrower" name="borrower" placeholder="e.g. Sam Chen" required autofocus
+             value="{{ request.form.get('borrower', '') }}">
+    </div>
+    <div class="form-group">
+      <label for="days">Return in (days)</label>
+      <input type="number" id="days" name="days" min="1" max="90" value="{{ default_days }}" required>
+    </div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn btn-primary">Confirm Borrow</button>
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

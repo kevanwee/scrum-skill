@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Manage Tools{% endblock %}
+{% block content %}
+
+<p class="page-title">Manage Tools</p>
+
+<!-- Add tool form -->
+<div class="section" style="max-width:580px">
+  <h2>Add a New Tool</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="add">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tool name *</label>
+        <input type="text" name="name" placeholder="e.g. Paint Roller" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" name="category" placeholder="e.g. Painting" value="General">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Short description</label>
+      <input type="text" name="description" placeholder="Optional short description">
+    </div>
+    <button type="submit" class="btn btn-primary">Add Tool</button>
+  </form>
+</div>
+
+<!-- Tool list -->
+<div class="section">
+  <h2>All Tools ({{ tools|length }})</h2>
+  {% if tools %}
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Category</th><th>Description</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for t in tools %}
+        <tr>
+          <td><strong>{{ t.name }}</strong></td>
+          <td>{{ t.category }}</td>
+          <td style="color:var(--muted);font-size:.85rem">{{ t.description or '—' }}</td>
+          <td>
+            {% if t.id in on_loan_ids %}
+            <span class="badge badge-loan">On Loan</span>
+            {% else %}
+            <span class="badge badge-ok">Available</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if t.id not in on_loan_ids %}
+            <form method="post" onsubmit="return confirm('Delete {{ t.name }}? This cannot be undone.')">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="tool_id" value="{{ t.id }}">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+            {% else %}
+            <span style="color:var(--muted);font-size:.8rem">on loan</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No tools in the library yet.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

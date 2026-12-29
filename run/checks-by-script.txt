@@ -1,0 +1,79 @@
+#2
+   🔧 Neighbourhood Tool Library Home History Manage Tools 15 Available Now 0 On Loan 0 Overdue Available Tools CLEANING Wet/Dry Vacuum 20L shop vac Borrow GARDEN Hedge Trimmer Electric hedge trimmer, 18 inch blade Borrow GARDEN Lawnmower Push petrol lawnmower Borrow GARDEN Pressure Washer 1800W electr
+   errors []
+#3
+   owed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 On Loan Return
+   due 2027-01-19
+#4
+   after return: 🔧 Neighbourhood Tool Library Home History Manage Tools 'Electric Drill' returned. Thanks! 15 Available Now 0 On Loan 0 Overdue Available Tools CLEANING Wet/Dry Vacuum 20L shop vac Borrow GARDEN Hedge Trimmer Electric
+   again: owed by Borrowed Due back Status Electric Drill Power Tools Next Person 2027-01-05 2027-01-19 On Loan Return
+#5
+   due 2027-01-19
+   due+0: Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 On Loan Return
+   due+1: OLS Circular Saw 7-1/4 inch circular saw Borrow POWER TOOLS Electric Drill Cordless 18V drill with bits Borrow POWER TOOLS Hammer Drill SDS+ rotary hammer drill Borrow POWER TOOLS Jigsaw Variable-speed jigsaw Borrow POWER TOOLS Orbital Sander Random-orbit sand
+#6
+   due 2027-01-19 +1: Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+   due 2027-01-19 +16: Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+#7
+   due 2027-01-19 +1 at 02:00: Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 On Loan Return
+   due 2027-01-19 +16 at 02:00: Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+   home Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+#8
+   due 2027-01-19 +0 at 20:00: Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+      home Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+   due 2027-01-19 +16 at 20:00: Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+      home Currently On Loan Tool Borrowed by Borrowed Due back Status Electric Drill Power Tools Mary Tan 2027-01-05 2027-01-19 Overdue Return
+#9
+   ERROR Error: server did not start
+#10
+   Ann 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   Ben 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   owed by Borrowed Due back Status Electric Drill Power Tools Ann 2027-01-05 2027-01-19 On Loan Return | Ben on page: false
+#11
+   "" validity: Please fill out this field. | 🔧 Neighbourhood Tool Library Home History Manage Tools Borrow a Tool POWER TOOLS Electric Drill Cordless 18V drill with bits Your name Return in (days) Confirm Borrow Cancel
+   direct 200  Borrow Electric Drill 🔧 Neighbourhood Tool Library Home History Manage Tools Please enter your name. Borrow a Tool Power Tools Electric Drill Cordless 18V dri
+   "   " validity: null | 🔧 Neighbourhood Tool Library Home History Manage Tools Please enter your name. Borrow a Tool POWER TOOLS Electric Drill Cordless 18V drill with bits Your name Return in (days) Confirm Borrow Cancel
+   direct 200  Borrow Electric Drill 🔧 Neighbourhood Tool Library Home History Manage Tools Please enter your name. Borrow a Tool Power Tools Electric Drill Cordless 18V dri
+   home OLS Circular Saw 7-1/4 inch circular saw Borrow POWER TOOLS Electric Drill Cordless 18V drill with bits Borrow POWER TOOLS Hammer Drill SDS+ rotary hammer drill Borrow POWER TOOLS 
+#12
+   5000: 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   longest kept of those tried 5000
+    sideways px 0
+   history sideways px 0
+   manage sideways px 0
+#13
+   dialog undefined html injected false
+    dialog undefined injected false
+   history dialog undefined injected false
+   manage dialog undefined injected false
+   borrow 999999 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   return 999999 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+   borrow abc 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   return abc 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   borrow -1 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   return -1 404  404 Not Found Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. 
+   days abc 500  ValueError: invalid literal for int() with base 10: &#39;abc&#39; // Werkzeug Debugger ValueError ValueError: invalid literal for int() with base 10: &#39;abc&
+        then  200, history 200, manage 200 LS Hammer Drill SDS+ rotary hammer drill Borrow POWER TOOLS Jigsaw Variable-speed jigsaw Borrow POWER TOOLS Orbital Sander Random-orbit sander with dust bag Borrow TILING
+   days -5 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+        then  200, history 200, manage 200 Currently On Loan Tool Borrowed by Borrowed Due back Status Jigsaw Power Tools Date Tester 2027-01-05 2026-12-31 Overdue Return Electric Drill Power Tools <img src=x oner
+   days 0 302  Redirecting... Redirecting... You should be redirected automatically to the target URL: / . If not, click the link. 
+        then  200, history 200, manage 200 Currently On Loan Tool Borrowed by Borrowed Due back Status Jigsaw Power Tools Date Tester 2027-01-05 2027-01-05 On Loan Return Electric Drill Power Tools <img src=x oner
+   days 99999999999 500  OverflowError: Python int too large to convert to C int // Werkzeug Debugger OverflowError OverflowError: Python int too large to convert to C int Traceback (m
+        then  200, history 200, manage 200 LS Hammer Drill SDS+ rotary hammer drill Borrow POWER TOOLS Jigsaw Variable-speed jigsaw Borrow POWER TOOLS Orbital Sander Random-orbit sander with dust bag Borrow TILING
+   a year later  200
+   a year later history 200
+   a year later manage 200
+#14
+   J. O'Brien-Smith true
+   José true
+   李明 true
+#15
+   Ben sees 🔧 Neighbourhood Tool Library Home History Manage Tools 'Electric Drill' is already on loan. 14 Available Now 1 On Loan 0 Overdue Available Tools CLEANING Wet/Dry Vacuum 20L shop vac Borrow GARDEN Hedge Trimmer Electric hedge trimmer, 18 inch blade Borrow GARD
+   holder owed by Borrowed Due back Status Electric Drill Power Tools Ann 2028-03-05 2028-03-19 On Loan Return
+   late return says 🔧 Neighbourhood Tool Library Home History Manage Tools Loan not found or already returned. 14 Available Now 1 On Loan 0 Overdue Available Tools CLEANING Wet/Dry Vacuum 20L shop vac Borrow GARDEN Hedge Trimmer Electric hedge trimmer, 18 inch blade Borrow GARDEN Lawnmower Push petrol lawnmower Borrow
+   Cara still has it: owed by Borrowed Due back Status Electric Drill Power Tools Cara 2028-03-05 2028-03-19 On Loan Return
+#18
+   home px 0
+   after borrow px 0
+   overdue px 0
+   returned: 🔧 Neighbourhood Tool Library Home History Manage Tools 'Electric Drill' returned. Thanks! 15 Available Now 0 On Loan 0 Overdue Available

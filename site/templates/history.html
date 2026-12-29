@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Loan History{% endblock %}
+{% block content %}
+
+<p class="page-title">Loan History</p>
+
+<div class="section">
+  {% if rows %}
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Borrowed by</th>
+          <th>Borrowed</th>
+          <th>Due</th>
+          <th>Returned</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr {% if r.overdue %}class="overdue-row"{% endif %}>
+          <td><strong>{{ r.name }}</strong><br><small style="color:var(--muted)">{{ r.category }}</small></td>
+          <td>{{ r.borrower }}</td>
+          <td>{{ r.borrowed_on }}</td>
+          <td>{{ r.due_on }}</td>
+          <td>{{ r.returned_on or '—' }}</td>
+          <td>
+            {% if r.returned_on %}
+              <span class="badge badge-ok">Returned</span>
+            {% elif r.overdue %}
+              <span class="badge badge-overdue">Overdue</span>
+            {% else %}
+              <span class="badge badge-loan">On Loan</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No loans recorded yet.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,154 @@
+/* ── Reset & Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #f7f5f0;
+  --surface:  #ffffff;
+  --border:   #e0dbd0;
+  --text:     #2c2a26;
+  --muted:    #6b6560;
+  --accent:   #3d6b4f;   /* forest green */
+  --accent2:  #c8622a;   /* terracotta for overdue / alerts */
+  --ok:       #2e7d4f;
+  --radius:   10px;
+  --shadow:   0 2px 8px rgba(0,0,0,.08);
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+header {
+  background: var(--accent);
+  color: #fff;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+}
+header .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; }
+header nav a {
+  color: rgba(255,255,255,.85);
+  margin-left: 1.25rem;
+  font-size: .9rem;
+}
+header nav a:hover { color: #fff; text-decoration: none; }
+
+.container { max-width: 980px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+/* ── Flash messages ───────────────────────────────────────────────────────── */
+.flash-list { list-style: none; margin-bottom: 1rem; }
+.flash-list li {
+  padding: .65rem 1rem;
+  border-radius: var(--radius);
+  margin-bottom: .4rem;
+  font-size: .9rem;
+  font-weight: 500;
+}
+.flash-success { background: #d4edda; color: #155724; }
+.flash-error   { background: #f8d7da; color: #721c24; }
+
+/* ── Cards / sections ────────────────────────────────────────────────────── */
+.section { background: var(--surface); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+.section h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
+
+/* ── Stats bar ───────────────────────────────────────────────────────────── */
+.stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.stat-card {
+  flex: 1; min-width: 140px;
+  background: var(--surface); border-radius: var(--radius);
+  padding: 1rem 1.25rem; box-shadow: var(--shadow);
+  text-align: center;
+}
+.stat-card .num { font-size: 2rem; font-weight: 700; color: var(--accent); }
+.stat-card .num.danger { color: var(--accent2); }
+.stat-card .label { font-size: .8rem; color: var(--muted); margin-top: .15rem; }
+
+/* ── Tool grid ───────────────────────────────────────────────────────────── */
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem; }
+.tool-card {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: .9rem 1rem; background: var(--surface);
+  display: flex; flex-direction: column; gap: .4rem;
+}
+.tool-card .tool-name { font-weight: 600; font-size: .95rem; }
+.tool-card .tool-cat  { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.tool-card .tool-desc { font-size: .82rem; color: var(--muted); flex: 1; }
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th { background: #f0ede7; text-align: left; padding: .55rem .85rem; font-weight: 600; white-space: nowrap; }
+td { padding: .55rem .85rem; border-top: 1px solid var(--border); vertical-align: middle; }
+tr:hover td { background: #faf8f5; }
+.overdue-row td { background: #fff5f0 !important; }
+.badge {
+  display: inline-block; padding: .15rem .55rem;
+  border-radius: 20px; font-size: .75rem; font-weight: 600;
+}
+.badge-ok      { background: #d4edda; color: #155724; }
+.badge-loan    { background: #fff3cd; color: #856404; }
+.badge-overdue { background: #f8d7da; color: #721c24; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-block; padding: .45rem 1rem; border-radius: 6px;
+  font-size: .85rem; font-weight: 600; cursor: pointer; border: none;
+  transition: opacity .15s;
+}
+.btn:hover { opacity: .85; text-decoration: none; }
+.btn-primary   { background: var(--accent); color: #fff; }
+.btn-danger    { background: var(--accent2); color: #fff; }
+.btn-secondary { background: var(--border); color: var(--text); }
+.btn-sm { padding: .3rem .7rem; font-size: .8rem; }
+
+/* ── Forms ───────────────────────────────────────────────────────────────── */
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .35rem; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: .5rem .75rem;
+  border: 1px solid var(--border); border-radius: 6px;
+  font-size: .9rem; font-family: inherit;
+  background: var(--bg);
+}
+.form-group input:focus, .form-group select:focus {
+  outline: 2px solid var(--accent); border-color: transparent;
+}
+.form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.form-row .form-group { flex: 1; min-width: 160px; }
+
+.page-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.25rem; }
+.sub-title   { font-size: 1rem; color: var(--muted); margin-bottom: .75rem; }
+
+/* ── Tabs ─────────────────────────────────────────────────────────────────── */
+.tab-nav { display: flex; gap: .25rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border); }
+.tab-nav a {
+  padding: .5rem 1.1rem; border-radius: 6px 6px 0 0;
+  font-size: .88rem; font-weight: 600; color: var(--muted);
+  margin-bottom: -2px; border: 2px solid transparent;
+}
+.tab-nav a.active, .tab-nav a:hover {
+  color: var(--accent); background: var(--surface);
+  border-color: var(--border) var(--border) var(--surface);
+  text-decoration: none;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+.empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); font-size: .95rem; }
+
+@media (max-width: 600px) {
+  header { flex-direction: column; align-items: flex-start; padding: .75rem 1rem; }
+  header nav { display: flex; gap: .5rem; flex-wrap: wrap; }
+  header nav a { margin-left: 0; }
+  .stats { flex-direction: column; }
+}
