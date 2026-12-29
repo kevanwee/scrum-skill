@@ -55,7 +55,7 @@ jobs:
           persist-credentials: false
       - run: |
           for width in 375 768 1280; do
-            python3 skills/scrum-skill/scripts/browse.py --width "$width" \
+            python3 skills/sprint-review/scripts/browse.py --width "$width" \
               open "$URL" shot "shots/$width.png" \
               click "Story check" see "The checker uses it, and it fails" \
               click "Next Sprint" see "Left for Sprint 2" shot "shots/$width-last-step.png" \

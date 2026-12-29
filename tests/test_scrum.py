@@ -130,11 +130,11 @@ class ScrumTests(unittest.TestCase):
         name = f"sprints/SPRINT-{number:02}.md"
         self.write(name, re.sub(r"^([A-Z][^\n|]*):$", r"\1: something", self.read(name), flags=re.MULTILINE))
 
-    def checked(self, verdict="pass", findings="", number=1):
+    def checked(self, verdict="pass", findings="", number=1, checker="a separate agent"):
         self.passes("check")
         self.write("evidence/home.png", "picture")
         self.write(f"sprints/SPRINT-{number:02}-CHECK.md",
-                   f"| Step | Saw | Proof |\n| --- | --- | --- |\n| open | list | evidence/home.png |\n\n{findings}\nVerdict: {verdict}\n")
+                   f"Checked by: {checker}\n\n| Step | Saw | Proof |\n| --- | --- | --- |\n| open | list | evidence/home.png |\n\n{findings}\nVerdict: {verdict}\n")
         self.fill_sprint(number)
 
 
@@ -237,16 +237,16 @@ class PokerTests(ScrumTests):
         self.write("PRODUCT_BACKLOG.md", backlog)
         self.assertEqual(["US-4", "US-1", "US-2", "US-3"], re.findall(r"^  (US-\d)", self.passes("poker"), re.MULTILINE))
 
-    def test_small_goal_is_not_voted_on(self):
-        self.ready(3, ("-", "-"))
+    def test_voting_happens_only_when_asked_for(self):
+        self.ready(5, ("-", "-"))
         out = self.passes("poker")
-        self.assertNotIn("agent", out)
+        self.assertNotIn("vote as", out)
         self.assertIn("yourself", out)
         self.assertFalse(self.record("briefs/vote.md").exists())
 
     def test_larger_goal_starts_three_voters_who_do_not_see_a_number(self):
         self.ready(4, ("-", "-"))
-        out = self.passes("poker")
+        out = self.passes("poker", "--vote")
         self.assertEqual(3, out.count("vote as"))
         brief = self.read("briefs/vote.md")
         self.assertIn(REQUEST.strip(), brief)
@@ -512,6 +512,16 @@ class CloseTests(ScrumTests):
         self.assertEqual({"scope_points": 6, "completed_points": 6, "unestimated_count": 0}, sprint["snapshot"])
         self.assertEqual("completed", sprint["state"])
 
+    def test_check_by_the_main_session_has_to_be_reported(self):
+        self.one_sprint()
+        self.checked(checker="the main session, not independent")
+        self.assertIn("not made by a separate agent", self.passes("close"))
+
+    def test_check_by_a_separate_agent_needs_no_remark(self):
+        self.one_sprint()
+        self.checked()
+        self.assertNotIn("not made by", self.passes("close"))
+
     def test_every_serious_finding_becomes_a_story_before_the_sprint_closes(self):
         self.one_sprint()
         findings = ("| No. | What happens | Must fix? |\n| --- | --- | --- |\n| F1 | Page fails | yes |\n"
@@ -612,24 +622,29 @@ class StatusTests(ScrumTests):
 
 
 class TextTests(unittest.TestCase):
+    def skill(self, name):
+        return (SKILL.parent / name / "SKILL.md").read_text(encoding="utf-8")
+
     def test_documented_card_is_accepted(self):
-        body = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        card = re.search(r"```text\n(### US-1\n.*?)```", body, re.DOTALL)[1]
+        card = re.search(r"```text\n(### US-1\n.*?)```", self.skill("sprint-plan"), re.DOTALL)[1]
         self.assertEqual([], scrum.card_gaps(scrum.read_cards(card)["US-1"]))
 
-    def test_every_command_and_role_in_the_skill_exists(self):
-        body = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        named = set(re.findall(r"`(start|poker|sprint|brief|review|done|return|check|close|status)\b", body))
-        self.assertEqual(set(scrum.COMMANDS), named)
+    def test_every_command_and_role_is_explained(self):
+        body = self.skill("sprint-plan") + self.skill("sprint-build")
+        for command in scrum.COMMANDS:
+            self.assertRegex(body, rf"`{command}\b|scrum\.py {command}\b")
         for role in scrum.role_texts():
             self.assertIn(role, body)
 
-    def test_an_agent_reads_little(self):
-        words = {name: len((SKILL / name).read_text(encoding="utf-8").split()) for name in
-                 ("SKILL.md", *(f"assets/briefs/{brief}.md" for brief in ("vote", "build", "review", "rereview", "check")))}
-        self.assertLess(words["SKILL.md"], 1200)
-        self.assertLess(sum(words.values()), 3500)
-        self.assertLess(max(count for name, count in words.items() if name != "SKILL.md"), 700)
+    def test_skills_name_only_skills_that_exist(self):
+        for path in SKILL.parent.glob("*/SKILL.md"):
+            for name in re.findall(r"`((?:sprint|scrum)-[a-z]+)`", path.read_text(encoding="utf-8")):
+                with self.subTest(skill=path.parent.name, name=name):
+                    self.assertTrue((SKILL.parent / name / "SKILL.md").is_file())
+
+    def test_the_short_loop_reads_little(self):
+        texts = [self.skill("scrum-skill"), self.skill("sprint-review"), (SKILL.parent / "sprint-review/assets/brief.md").read_text(encoding="utf-8")]
+        self.assertLess(sum(len(text.split()) for text in texts), 1600)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Sprint Plan"
+  short_description: "Turn a goal into ordered story cards"
+  default_prompt: "Use $sprint-plan to write the story cards for this goal and choose the first Sprint."
+policy:
+  allow_implicit_invocation: true

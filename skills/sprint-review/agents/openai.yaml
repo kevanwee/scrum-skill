@@ -1,0 +1,6 @@
+interface:
+  display_name: "Sprint Review"
+  short_description: "Have a fresh agent use the product"
+  default_prompt: "Use $sprint-review to let a separate agent use this product and tell me what does not work."
+policy:
+  allow_implicit_invocation: true

@@ -7,7 +7,7 @@ import threading
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'skills/scrum-skill/scripts/browse.py'
+SCRIPT = Path(__file__).resolve().parents[1] / 'skills/sprint-review/scripts/browse.py'
 spec = importlib.util.spec_from_file_location('browse', SCRIPT)
 browse = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(browse)

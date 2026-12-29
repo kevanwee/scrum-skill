@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib.util
 import json
 import re
 import statistics
@@ -13,6 +14,7 @@ from string import Template
 
 SKILL = Path(__file__).resolve().parent.parent
 DASHBOARD = SKILL.parent / "scrum-dashboard/scripts/generate_dashboard.py"
+REVIEW = SKILL.parent / "sprint-review"
 VERSION = json.loads((SKILL / "assets/version.json").read_text(encoding="utf-8"))["version"]
 COMMANDS = ("start", "poker", "sprint", "brief", "review", "done", "return", "check", "close", "status")
 PRIORITY_DECK = (1, 2, 3, 5, 8)
@@ -239,6 +241,17 @@ class Project:
         return sorted(found, key=lambda path: int(path.stem.rpartition("-")[2]))
 
 
+def review_tool():
+    path = REVIEW / "scripts/review.py"
+    if not path.is_file():
+        raise Refused("The sprint-review skill is missing. Install it beside scrum-skill")
+    if "sprint_review" not in sys.modules:
+        spec = importlib.util.spec_from_file_location("sprint_review", path)
+        sys.modules["sprint_review"] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules["sprint_review"])
+    return sys.modules["sprint_review"]
+
+
 def start_agent(sentence, model):
     return f'Start an agent on {model} with exactly this:\n  {sentence}'
 
@@ -304,8 +317,6 @@ def start(project, options):
     project.fill("PRODUCT_GOAL.md", "records/product-goal.md", name=options.name, request=request)
     project.fill("PRODUCT_BACKLOG.md", "records/product-backlog.md")
     project.fill("DEFINITION_OF_DONE.md", "records/definition-of-done.md")
-    browser = (SKILL / "scripts/browse.py").read_text(encoding="utf-8")
-    project.write("browse.py", browser)
     for folder in ("stories", "votes", "evidence"):
         (project.records / folder).mkdir()
     project.state = {"schema_version": 1, "project": {"name": options.name, "goal": " ".join(request.split()), "data_kind": "project"},
@@ -347,8 +358,9 @@ def poker(project, options):
     project.check_plan(cards)
     waiting = [item["id"] for item in project.left() if not item["points"] or not item["priority"]]
     first = cast(project, project.closed + 1, 1)
-    if waiting and len(waiting) <= SMALL_GOAL and not any(story in first for story in waiting):
-        return (f"{', '.join(waiting)}: too few to vote on. Put a priority (1, 2, 3, 5, 8) and points (1, 2, 3, 5, 8) on the cards yourself.\n"
+    if waiting and not options.vote and not any(story in first for story in waiting):
+        return (f"{', '.join(waiting)}: put a priority (1, 2, 3, 5, 8) and points (1, 2, 3, 5, 8) on the cards yourself, or let three "
+                f"cheap agents vote: {project.command} poker --vote.\n"
                 f"Next: {project.command} poker")
     if waiting:
         sprint = project.closed + 1
@@ -429,7 +441,7 @@ def brief(project, options):
     path = project.fill(f"briefs/{name}-build.md", "briefs/build.md", stories=", ".join(options.stories), root=project.root,
                         request=project.request(), plan=project.plan(), done=project.read("DEFINITION_OF_DONE.md").strip(),
                         cards="\n\n".join(cards[story] for story in options.stories), roles="\n".join(roles[role] for role in chosen),
-                        report=project.records / f"stories/{name}-report.md", browser=project.records / "browse.py")
+                        report=project.records / f"stories/{name}-report.md", browser=REVIEW / "scripts/browse.py")
     project.run["groups"].setdefault(name, {"stories": options.stories, "roles": chosen, "base": project.git("rev-parse", "HEAD"),
                                             "before": project.dirty(), "heads": []})
     project.board(options.stories, "building")
@@ -545,15 +557,17 @@ def check(project, options):
         raise Refused(f"Still being built: {', '.join(item['id'] for item in project.selected())}. {next_step(project)}")
     finished = [item["id"] for item in project.backlog if item["status"] == "done"]
     earlier = project.records / f"sprints/SPRINT-{project.closed:02}-CHECK.md"
-    since = ("This is the first check, so try all of it." if not earlier.is_file() else
-             f"An earlier check is in `{earlier}`. Repeat what it found wrong first, then try {', '.join(current['stories'])} fully, "
-             "then walk once through the rest.")
+    since = review_tool().FIRST if not earlier.is_file() else (
+        f"An earlier review is in `{earlier}`. Repeat what it found wrong first, then try {', '.join(current['stories'])} fully, "
+        "then walk once through the rest.")
     roles = role_texts()
-    path = project.fill(f"briefs/{current['id']}-check.md", "briefs/check.md", label=current["label"], root=project.root, since=since,
-                        request=project.request(), cards="\n\n".join(cards[story] for story in finished),
-                        roles="\n".join(roles[role] for role in project.run.get("roles", [])), evidence=project.records / "evidence",
-                        browser=project.records / "browse.py", file=project.records / f"sprints/{current['id']}-CHECK.md")
-    return (f"{start_agent(f'Read {path} and do what it says.', MIDDLE)}\n"
+    more = "## What should work now\n\n" + "\n\n".join([*(cards[story] for story in finished), *(roles[role] for role in project.run.get("roles", []))]) + "\n"
+    try:
+        shown = review_tool().prepare(project.root, project.request(), project.records / f"sprints/{current['id']}-CHECK.md",
+                                      project.records / "evidence", project.records / f"briefs/{current['id']}-check.md", since, more)
+    except review_tool().Refused as reason:
+        raise Refused(str(reason))
+    return (f"{shown}\n"
             f"Next: when it has returned, read {project.records / 'sprints' / (current['id'] + '-CHECK.md')}, {FINISH.format(project.records / 'sprints' / (current['id'] + '.md'))} "
             f"{project.command} close")
 
@@ -615,6 +629,8 @@ def close(project, options):
         ending = next_step(project)
         if ending.startswith("Next:"):
             ending = f"Sprint {project.closed + 1} starts now, in this turn. {ending}"
+        if not re.search(r"^\W*Checked by\W*a separate agent", text, re.MULTILINE | re.IGNORECASE):
+            ending += "\nThe check of this Sprint was not made by a separate agent. Say so in the report to the user"
     return f"{current['label']} is closed: {sum(item['points'] for item in finished)} points, check: {result}.\n{project.draw()}\n{ending}"
 
 
@@ -651,6 +667,8 @@ def parse(arguments):
             command.add_argument("--max-sprints", type=positive, default=MAX_SPRINTS)
         if name == "sprint":
             command.add_argument("--goal", required=True)
+        if name == "poker":
+            command.add_argument("--vote", action="store_true")
         if name == "brief":
             command.add_argument("--roles", default="")
         if name == "return":
