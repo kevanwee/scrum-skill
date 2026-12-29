@@ -41,7 +41,7 @@ const stories = {
   3: ['US-3', 'Bring a tool back', 2],
   4: ['US-4', 'Get to my loans from the front page', 1]
 }
-const notes = { '!': ['failed', 'Failed'], '-': ['failed', 'Failed once'], '+': ['proved', 'Proof saved'] }
+const notes = { '!': ['failed', 'Failed'], '-': ['failed', 'Failed once'], '+': ['proved', 'Approved'] }
 const steps = [...document.querySelectorAll('.step')]
 const rail = document.getElementById('rail')
 const play = document.getElementById('play')
