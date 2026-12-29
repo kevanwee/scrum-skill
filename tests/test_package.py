@@ -34,7 +34,7 @@ class PackageTests(unittest.TestCase):
 
     def test_missing_skill_resource_is_detected(self):
         root = self.fixture()
-        (root / "skills/scrum-skill/references/roles.md").unlink()
+        (root / "skills/scrum-skill/references/scrum.md").unlink()
         with self.assertRaisesRegex(ValueError, "broken local reference"):
             checks.validate(root)
 
@@ -42,11 +42,11 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             checks.inside(ROOT, "./../outside")
 
-    def test_dashboard_identity_drift_is_detected(self):
+    def test_identity_drift_of_any_skill_is_detected(self):
         root = self.fixture()
         path = root / "skills/scrum-dashboard/SKILL.md"
         path.write_text(path.read_text().replace("name: scrum-dashboard", "name: wrong-name"))
-        with self.assertRaisesRegex(ValueError, "dashboard skill identity"):
+        with self.assertRaisesRegex(ValueError, "identity/description is missing: scrum-dashboard"):
             checks.validate(root)
 
     def test_source_pdf_in_package_is_rejected(self):

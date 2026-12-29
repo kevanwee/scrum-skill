@@ -3,11 +3,11 @@
   "project": {"name": "Community garden", "goal": "Prepare an accessible shared garden plan", "data_kind": "synthetic"},
   "baseline": {"scope_points": 34, "unestimated_count": 0},
   "backlog": [
-    {"id":"A","title":"Review community needs","points":8,"status":"done","dod_met":true},
-    {"id":"B","title":"Compare accessible layouts","points":13,"status":"done","dod_met":true},
-    {"id":"C","title":"Plan seasonal planting","points":13,"status":"in_progress","dod_met":false},
-    {"id":"D","title":"Prepare volunteer guide","points":8,"status":"backlog","dod_met":false},
-    {"id":"E","title":"Investigate rainwater options","points":null,"status":"backlog","dod_met":false}
+    {"id":"A","priority":8,"title":"Review community needs","points":8,"status":"done","dod_met":true},
+    {"id":"B","priority":8,"title":"Compare accessible layouts","points":13,"status":"done","dod_met":true},
+    {"id":"C","priority":5,"title":"Plan seasonal planting","points":13,"status":"in_progress","dod_met":false},
+    {"id":"D","priority":3,"title":"Prepare volunteer guide","points":8,"status":"backlog","dod_met":false},
+    {"id":"E","priority":2,"title":"Investigate rainwater options","points":null,"status":"backlog","dod_met":false}
   ],
   "sprints": [
     {"id":"S1","label":"Sprint 1","state":"completed","snapshot":{"scope_points":34,"completed_points":8,"unestimated_count":0},"velocity_items":[{"id":"A","points":8,"dod_met":true}],"scope_changes":{"added_points":0,"removed_points":0,"reestimated_delta":0},"timeline":[{"title":"Community needs","start_date":"2026-09-01","end_date":"2026-09-10","kind":"actual"}]},

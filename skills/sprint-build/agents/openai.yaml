@@ -1,0 +1,6 @@
+interface:
+  display_name: "Sprint Build"
+  short_description: "Build a planned Sprint with agents"
+  default_prompt: "Use $sprint-build to build the open Sprint."
+policy:
+  allow_implicit_invocation: true

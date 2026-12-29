@@ -6,15 +6,14 @@ SECONDS_PER_STEP = 0.9
 ARCHIFY_DARK_PAGE = "#020617"
 GITHUB_DARK_PAGE = "#0d1117"
 STEPS = {
-    "orchestration": "guide+goal checkplan gate read brief+run verify whole progress",
+    "orchestration": "guide+goal poker brief+run review check draw read progress",
     "sprint-loop": (
-        "select submit pass gaps submit pass start check fix check close "
-        "inspect more+adapt improve apply select submit pass start check "
-        "close inspect finish"
+        "select start judge fix judge close inspect more+adapt improve apply "
+        "select start judge close inspect finish"
     ),
     "team": "ask assign",
     "story-life": (
-        "write brief finish retry finish pass accept count rerun "
+        "write brief finish retry finish pass accept count "
         "retry finish giveup rewrite"
     ),
 }

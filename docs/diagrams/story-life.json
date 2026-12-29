@@ -41,8 +41,8 @@
       "id": "cases",
       "type": "cloud",
       "icon": "edit",
-      "label": "Test cases",
-      "sublabel": "By the plan checker",
+      "label": "Failing tests",
+      "sublabel": "From the criteria",
       "row": 0,
       "col": 1,
       "size": [
@@ -54,8 +54,8 @@
       "id": "build",
       "type": "cloud",
       "icon": "bot",
-      "label": "Build",
-      "sublabel": "One agent, one story",
+      "label": "Code",
+      "sublabel": "Until they pass",
       "row": 0,
       "col": 2,
       "size": [
@@ -80,7 +80,7 @@
       "id": "check",
       "type": "cloud",
       "icon": "search",
-      "label": "Story check",
+      "label": "Review",
       "sublabel": "By another agent",
       "row": 1,
       "col": 2,
@@ -119,8 +119,8 @@
       "id": "gate",
       "type": "security",
       "icon": "lock",
-      "label": "Records command",
-      "sublabel": "Is proof saved?",
+      "label": "Tests run again",
+      "sublabel": "By the script",
       "row": 2,
       "col": 2,
       "size": [
@@ -134,35 +134,35 @@
       "id": "write",
       "from": "card",
       "to": "cases",
-      "label": "Plan passes",
+      "label": "Builder starts",
       "variant": "emphasis"
     },
     {
       "id": "brief",
       "from": "cases",
       "to": "build",
-      "label": "In the Sprint",
+      "label": "Then",
       "variant": "emphasis"
     },
     {
       "id": "finish",
       "from": "build",
       "to": "check",
-      "label": "Built",
+      "label": "Committed",
       "variant": "emphasis"
     },
     {
       "id": "retry",
       "from": "check",
       "to": "build",
-      "label": "Fails once",
+      "label": "Findings",
       "variant": "dashed"
     },
     {
       "id": "giveup",
       "from": "check",
       "to": "returned",
-      "label": "Fails twice",
+      "label": "After 2 repairs",
       "variant": "dashed"
     },
     {
@@ -176,21 +176,21 @@
       "id": "pass",
       "from": "check",
       "to": "gate",
-      "label": "Passes",
+      "label": "Approved",
       "variant": "emphasis"
     },
     {
       "id": "noproof",
       "from": "gate",
       "to": "check",
-      "label": "No proof",
+      "label": "Code changed",
       "variant": "dashed"
     },
     {
       "id": "accept",
       "from": "gate",
       "to": "done",
-      "label": "Proof saved",
+      "label": "Pass",
       "variant": "emphasis"
     },
     {
@@ -199,13 +199,6 @@
       "to": "points",
       "label": "At Sprint close",
       "variant": "emphasis"
-    },
-    {
-      "id": "rerun",
-      "from": "done",
-      "to": "check",
-      "label": "Rerun every close",
-      "variant": "dashed"
     }
   ]
 }

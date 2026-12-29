@@ -1,7 +1,7 @@
 {
   "name": "scrum-skill",
-  "version": "0.8.0",
-  "description": "An agentic loop that delivers a goal in Scrum Sprints, with agents that build, check and improve.",
+  "version": "0.10.0",
+  "description": "Build something, let an agent that did not build it use it, and let what it finds decide the next Sprint.",
   "license": "MIT",
   "skills": "./skills/",
   "interface": {
@@ -9,7 +9,7 @@
     "shortDescription": "Deliver goals in agent Sprints",
     "category": "Productivity",
     "websiteURL": "https://github.com/kevanwee/scrum-skill",
-    "longDescription": "Give a goal and the skill splits it into user stories, assigns them to agents, has different agents check the work, then reviews, applies what the retrospective found and starts the next Sprint until the goal is met. Sprints end when their work is finished, not on a date. All Scrum artefacts, including the Definition of Done, planning, reviews, retrospectives and burndown, appear on one offline page. You stay the Product Owner: pushing, deploying, messaging and spending still need your permission. No MCP server, hooks or telemetry.",
+    "longDescription": "Give a goal. It is built, then an agent that did not build it uses a clean copy and reports what does not work, and that decides the next Sprint. Large goals can be planned as story cards and built by separate agents. Sprint review and retrospective also work on their own, on any project. Sprints end when their work is finished, not on a date. All Scrum artefacts, including the Definition of Done, planning, reviews, retrospectives and burndown, appear on one offline page. You stay the Product Owner: pushing, deploying, messaging and spending still need your permission. No MCP server, hooks or telemetry.",
     "developerName": "Kevan Wee",
     "capabilities": [
       "Agentic Sprint loop",

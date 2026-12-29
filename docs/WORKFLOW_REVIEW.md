@@ -1,4 +1,6 @@
-# Full project workflow review
+# Full project workflow review, version 0.5.0 to 0.8.0
+
+Kept as history. Version 0.9.0 works differently: see the [design](superpowers/specs/2026-12-29-scrum-on-superpowers-design.md).
 
 The package provides guidance and local records from discovery through operational
 handover. It is an orchestration aid; generating records does not establish actual

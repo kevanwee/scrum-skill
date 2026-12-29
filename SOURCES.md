@@ -1,10 +1,17 @@
 # Sources and provenance
 
 This repository contains original workflow instructions, templates and helper code.
-It does not bundle source PDFs, restricted educational slides or third-party skill code.
+It does not bundle source PDFs or restricted educational slides. Text adapted from superpowers is listed below.
 Ideas and framework terminology are credited below; MIT covers this repository's
 original material, not the referenced works or their trademarks/licenses.
 
+- Jesse Vincent, superpowers 7.1.0 (commit `522986d`), MIT licence: https://github.com/obra/superpowers .
+  Version 0.9.0 follows its way of working: one builder and one reviewer for each piece of work, instructions
+  and changes handed over as files, tests that fail first, reviews of a repair that look only at the repair, a limit on
+  repairs, a named model for each role, and failures the request does not mention tied to a test. The build,
+  review and repair briefs in `skills/scrum-skill/assets/briefs/` adapt its prompts in shorter words, and
+  `scrum.py` prepares a change for review the way its `review-package` script does. No file was copied. Its copyright and licence notice
+  is in `skills/scrum-skill/LICENSE-superpowers.txt`.
 - Ken Schwaber and Jeff Sutherland, Scrum Guide (November2020), normative Scrum
   reference: https://scrumguides.org/download.html . The source Guide is CC BY-SA4.0;
   no Guide text or PDF is redistributed here.

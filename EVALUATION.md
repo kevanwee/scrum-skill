@@ -1,5 +1,103 @@
 # Evaluation record
 
+## Update - 0.9.0
+
+**Stages finished:** all of them. The answer key was written before the runs and is in
+`docs/superpowers/answer-key-tool-library.md`. Each run's site, records and grades are on its own branch.
+
+Version 0.9.0 is a rebuild on the working method of [superpowers](https://github.com/obra/superpowers). For the first time the
+same request was also given to plain Claude and to superpowers. All runs used Claude Sonnet 4.6 on 29 December 2026, and each
+site was then graded with the same 18 checks in a real browser.
+
+| Run | Time | Cost | Agents | Checks passed |
+| --- | --- | --- | --- | --- |
+| A, plain Claude ([branch](https://github.com/kevanwee/scrum-skill/tree/claude/compare-a-plain)) | 2.8 min | $0.58 | 0 | 10 of 18 |
+| B, superpowers 7.1.0 ([branch](https://github.com/kevanwee/scrum-skill/tree/claude/compare-b-superpowers)) | 3.6 min | $0.77 | 0 | 14 of 18 |
+| B2, superpowers, its full method asked for ([branch](https://github.com/kevanwee/scrum-skill/tree/claude/compare-b2-superpowers-agents)) | 26.6 min | $5.79 | 15 | 10 of 18 |
+| 0.8.0, two earlier runs | 105 and 120 min | $21.44 and about $22 | not counted | not graded with this key |
+| C, 0.9.0 ([branch](https://github.com/kevanwee/scrum-skill/tree/claude/compare-c-scrum)) | 29.9 min | $6.14 | 15 | 14 of 18 |
+
+**Scrum added no measurable quality on this small website.** Run C passed as many checks as run B, for eight times the cost
+and time. Against 0.8.0 the gain is large: it finished by itself at under a third of the cost and time, with automated tests.
+
+| Check | A | B | B2 | C |
+| --- | --- | --- | --- | --- |
+| 1 Installs from the README | no | no | no | yes |
+| 2 See what is available | yes | yes | yes | yes |
+| 3 Borrow, with name and due date shown | yes | yes | no | no |
+| 4 Return | yes | yes | yes | yes |
+| 5 Overdue list | yes | yes | no | yes |
+| 6 Number of days overdue | no | yes | yes | yes |
+| 7 Time zone ahead of UTC | no | yes | no | yes |
+| 8 Time zone behind UTC | no | yes | no | yes |
+| 9 Remembers after closing | yes | yes | yes | yes |
+| 10 Tool already out | yes | yes | yes | yes |
+| 11 Missing input | yes | yes | yes | yes |
+| 12 Very long input | no | no | no | no |
+| 13 Malformed input | no | no | yes | yes |
+| 14 Ordinary names | yes | yes | yes | yes |
+| 15 Stale pages in two tabs | yes | yes | no | no |
+| 16 No leftover test data | yes | yes | yes | no |
+| 17 Automated tests | no | yes | yes | yes |
+| 18 Phone | no | no | no | yes |
+
+The failures are not equally serious. In B a script typed as a name runs in the browser. In C the delivered database says that
+"Alice" has the hammer, and a late press on Return ends another person's loan.
+
+### How far this can be trusted
+
+- **One run of each.** The four points between A and B are probably chance: B used almost nothing of superpowers. Its
+  `brainstorming` skill steps aside when the user wants no questions, so it made no plan and started no agent. A difference of
+  that size between two nearly identical runs means that no ranking here is safe.
+- B2 was added because of that. Its request also says "Use superpowers: write a plan and carry it out with
+  subagent-driven development." One of its 15 agents ran on Opus.
+- The request for 0.8.0 lacked the last sentence, "I am going out, so decide anything open yourself and do not wait for me."
+  Its sites no longer exist, so they could not be graded. By hand, the first failed on the README, ordinary names and
+  time zones, and the second on long names, leftover test data and missing tests.
+- The answer key and the new skill were written in the same session. Both know the failures of 0.8.0, such as
+  time zones and clean installs, which favours C. The key was not changed, and no run saw it.
+- Flaws in the key: check 18 counts a table that has to be scrolled inside itself as cut off. Check 17 asks for tests of overdue
+  days, so A failed twice for never showing them. A site that lets nobody enter a date passes part of check 13 for free.
+- The website is small. Nothing here says how the skill does on a larger one. The clinic was not requested again.
+
+### How the skill behaved in run C
+
+- The main session followed the script step by step. Voting took two rounds. The six voters used one cent of tokens and changed
+  nothing that can be seen: the order was the one in which the cards had been written.
+- Three code reviews passed at once or after one repair. The hands-on check of Sprint 1 found a dead link that both
+  reviews before it had missed. That is the one fault in this run that only a Scrum step caught.
+- **The checker of Sprint 2 was refused its tools. The main session did that check itself, which the skill forbids, and neither the
+  records nor the final report say so.** "Never do it yourself" was a sentence, not something the script can see.
+- The first checker was told to work only on a copy. It also started the site in the project folder, left Alice's loan there, and
+  wrote "none" under "not tried".
+- Two of the five likely failures were real additions. The others repeated the request or a card.
+
+Because run C reached its goal, at least as many checks as the best of A and B for less than half of 0.8.0's cost and time, no second run was
+made. **The faults above are therefore still in 0.9.0.** Changing the text now would publish something no run has tried.
+
+### Trials before run C
+
+The review brief and the check brief were each tried once on run A's site by a separate agent. The reviewer read the code for 42 seconds and named
+nearly every fault that had been found by hand, and called too many of them serious. One sentence was added. The checker took
+9 minutes and found the wrong day, a double loan and lost history, but rated a crash and hidden buttons as not serious.
+
+### Text
+
+All guides of both skills went from 19,031 words to 4,972. The instructions for one run, without the roles, went from 10,879
+words in 11 files to 2,843: 1,031 for the main session, 316 in blank records, and between 154 and 449 in each agent's brief.
+
+### Removed
+
+The plan check, the hands-on check of every story, test cases in a separate file, proof for every case, fingerprints of checks,
+parallel builders, nine role profiles (now seven short roles), working rules and accountabilities as separate guides, the
+argument parser, the import and dependency guides, pointer blocks in `AGENTS.md` and `CLAUDE.md`, and separate files for planning,
+evidence, estimates, decisions, impediments and handoffs. Their tests went with them. A project started with an earlier version should be finished with it.
+
+### Not tested
+
+Codex and ordinary chats, macOS, Windows, documents instead of software, projects with existing code, the light path for small
+goals, and a run beside an installed superpowers. The scripts have tests; these uses have had no live run.
+
 ## Update - 0.8.0
 
 In the fourth clinic run the main session filled in 18 proofs itself, and the final check missed that

@@ -33,16 +33,11 @@ Remaining known points equals snapshot scope minus completed; it can rise when s
 is added. Removing an item does not imply completing it. Keep completed work in cumulative
 scope if using a cumulative completion metric. Split/new estimates need recorded decisions.
 
-Use Developers' actual agreed estimates, or agent estimates labelled as such in the ledger. If using planning poker, prepare criteria and
-reference stories, obtain independently chosen votes, discuss disagreement, re-vote and
-record the agreed estimate/participants and unresolved questions. Do not invent votes.
-Preserve estimate changes in the project's decision/history records. Gantt is supporting
-forecast practice, not a formal Scrum artifact or binding individual commitment.
+Backlog items may have a `priority`, which the page shows. Extra fields are ignored. Estimates made by agents are
+estimates by agents: never present them as agreement between people.
 
 The generator checks structural consistency, not whether agreement or DoD evidence
 actually exists. Map those fields only after inspecting estimate decisions and evidence.
-For proposed estimates, label the report provisional and retain provenance in the
-project's estimate ledger; do not present it as measured team agreement.
 
 The synthetic [demo dataset](../assets/demo.json) shows growing and shrinking scope,
 an unestimated item, closed-Sprint velocity, a current Sprint and forecast dates.
