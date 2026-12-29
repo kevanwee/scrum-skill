@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Overdue Loans</h1>
+{% if loans %}
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Borrower</th>
+      <th>Borrowed On</th>
+      <th>Due Date</th>
+      <th>Days Overdue</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for loan in loans %}
+    <tr>
+      <td>{{ loan['tool_name'] }}</td>
+      <td>{{ loan['borrower_name'] }}</td>
+      <td>{{ loan['borrowed_at'] }}</td>
+      <td>{{ loan['due_date'] }}</td>
+      <td>{{ loan['days_overdue'] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No overdue loans. Great work, neighbours!</p>
+{% endif %}
+{% endblock %}

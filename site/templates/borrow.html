@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Borrow {{ tool.name }}</h1>
+<p class="category">{{ tool.category }}</p>
+{% if error %}
+  <p class="error">{{ error }}</p>
+{% endif %}
+<form method="post">
+  <label for="borrower_name">Your name</label>
+  <input type="text" id="borrower_name" name="borrower_name" required>
+  <button type="submit">Borrow</button>
+</form>
+<a href="/">Back to tool list</a>
+{% endblock %}

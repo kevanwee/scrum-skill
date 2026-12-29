@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tools</h1>
+{% if tools %}
+  <div class="tool-grid">
+    {% for tool in tools %}
+      <div class="tool-card">
+        <h2>{{ tool.name }}</h2>
+        <p class="category">{{ tool.category }}</p>
+        <span class="badge badge-{{ tool.status }}">{{ tool.status }}</span>
+        {% if tool.status == 'available' %}
+          <a href="/borrow/{{ tool.id }}" class="btn">Borrow</a>
+        {% else %}
+          <form method="post" action="/return/{{ tool.id }}">
+            <button type="submit" class="btn btn-return">Return</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No tools in the library yet.</p>
+{% endif %}
+{% endblock %}
