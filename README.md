@@ -161,6 +161,8 @@ commitments and the inspect-and-adapt cycle stay the same. We call this [Scrum-i
 
 ## Limits
 
+- **For a small website it was not worth it.** In one comparison the skill passed 14 of 18 checks for $6.14 in 30 minutes,
+  superpowers 14 for $0.77 and plain Claude 10 for $0.58. Larger work has not been compared.
 - Agents checking agents catches many mistakes, but not all. Look at the result yourself.
 - More agents use more of your plan or budget than a single session does.
 - For an unattended run with `claude -p`, set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`.

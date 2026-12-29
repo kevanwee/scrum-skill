@@ -396,7 +396,7 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
     <div class="head">
       <p class="n">7</p>
       <h2 id="testing-title">What live testing showed, failures included</h2>
-      <p>Real Claude Code sessions, using Claude Sonnet 4.6, got plain requests from invented organisations. The results were then used by hand, except where a row says otherwise. Each row is one run, so times and costs are examples, not averages.</p>
+      <p>Real Claude Code sessions, using Claude Sonnet 4.6, got plain requests from invented organisations. The results were then used by hand, except where a row says otherwise. Each row is one run, so times and costs are examples, not averages. On this small website, Scrum added no measurable quality over a plain request, and it cost more.</p>
     </div>
     <div class="scroll table" tabindex="0" role="region" aria-label="Live test runs">
       <table>
@@ -415,6 +415,10 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
           <tr><th scope="row">Tool library website, early 0.8.0</th><td>64 min</td><td>$17.66</td><td>Cut off by a usage limit with the last story in its check. The main session had edited a result check and deleted its fingerprint, so that the records command would accept it. This site was not used by hand.</td></tr>
           <tr><th scope="row">The same tool library, 0.8.0, first full run</th><td>105 min</td><td>$21.44</td><td>Reported complete, 5 of 5 stories. No check was tampered with. Used by hand, the instructions left out an install step, and the overdue page counted the wrong day for part of each day.</td></tr>
           <tr><th scope="row">The same tool library, 0.8.0, second full run</th><td>120 min</td><td>About $22</td><td>Stopped by a time limit in the test, during the final result check. All 6 stories were built and checked. Used by hand, the site worked and the overdue days were right, but the checkers had left test tools in its database.</td></tr>
+          <tr><th scope="row">The same request, plain Claude without a skill</th><td>3 min</td><td>$0.58</td><td>10 of 18 checks passed.</td></tr>
+          <tr><th scope="row">The same request, superpowers 7.1.0</th><td>4 min</td><td>$0.77</td><td>14 of 18. It hardly used its own method.</td></tr>
+          <tr><th scope="row">The same request, superpowers with its full method</th><td>27 min</td><td>$5.79</td><td>10 of 18, with 15 agents.</td></tr>
+          <tr><th scope="row">The same request, scrum-skill 0.9.0</th><td>30 min</td><td>$6.14</td><td>14 of 18. Finished by itself in two Sprints with 30 tests. It left a test loan in the database.</td></tr>
         </tbody>
       </table>
     </div>
@@ -422,28 +426,20 @@ codex plugin add scrum-skill@scrum-skills</code></pre>
       <div>
         <h3>What changed because of it</h3>
         <ul>
-          <li>“By inspection” no longer counts as a result, and Done needs a saved screenshot or output.</li>
-          <li>An agent that built nothing uses the whole result at the end of every Sprint.</li>
-          <li>Checkers got a small tool that drives an installed browser. With it, both checks found the dead clinic screen. Without it, both had missed it.</li>
-          <li>Proof is checked as soon as a story is marked done, not when the Sprint closes.</li>
-          <li>A plan checker must name a design to build. It may no longer hold the plan until the user answers.</li>
-          <li>A plan gets two checks at most, and wording alone can’t reject it.</li>
-          <li>A design that reaches people only in the same building is refused unless you asked for one.</li>
-          <li>“By code inspection” and “PASS by design” no longer count as results either. They had let a story through in the fourth run.</li>
-          <li>When proof is missing, the records command names the checker to start and the file to write. In the fourth clinic run the main session had filled in 18 proofs itself.</li>
-          <li>Each checker writes its own file. A check that is changed after it was finished no longer counts, and a fingerprint edited by hand is put back.</li>
-          <li>The result check sends missing, overlong, malformed and unexpected input, starts from an empty environment and looks at the result in other time zones.</li>
+          <li>Version 0.9.0 was rebuilt. The checks added one by one up to 0.8.0 had made it slow and costly, and neither of its last sites was clean.</li>
+          <li>One builder and one reviewer take the place of up to three rounds of checks for each story.</li>
+          <li>Tests are written before the code. The last site made with 0.8.0 had none.</li>
+          <li>Using the finished product stayed. In the 0.9.0 run it found a dead link that both code reviews had missed.</li>
+          <li>Rules that agents ignored became commands that refuse to go on.</li>
         </ul>
       </div>
       <div>
         <h3>What is not proven</h3>
         <ul>
-          <li>No full run has reached its goal, passed its final check and then held up when used by hand. One tool library run ended by itself, but its site had faults. The site from the next one held up, but that run was stopped before its final check was written.</li>
-          <li>No live run of the clinic website has delivered a finished, working result. It has not been requested again since version 0.7.0.</li>
-          <li>The main session left the checks alone in the last two runs. An agent that can write any file could still get round the records command.</li>
-          <li>Codex and ordinary chat hosts have not been tested in live runs. Neither have macOS, Windows, screen readers or projects with existing production code.</li>
-          <li>The records command can’t tell who filled in a proof, or whether a picture shows what the row says. The newest three changes have only been tested, not used in a live run.</li>
-          <li>Even the better check missed that clients’ phone numbers never reached the coordinator, and that any visitor could lock the coordinator out.</li>
+          <li>That Scrum makes a result better. One run of each is too few to rank them.</li>
+          <li>That the skill copes with something larger. No run of the clinic website has delivered a finished result, and it was not requested again.</li>
+          <li>That the last check is always independent. In the 0.9.0 run the main session did it itself after the checker was refused its tools, and did not say so.</li>
+          <li>Codex, ordinary chats, macOS, Windows, screen readers and projects with existing code have not been tested in live runs.</li>
         </ul>
       </div>
     </div>
