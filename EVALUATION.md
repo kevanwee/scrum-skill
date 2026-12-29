@@ -2,17 +2,18 @@
 
 ## Update - 0.9.0
 
-**Stages finished:** answer key; run A (plain Claude); run B (superpowers); design; the rebuilt skill and its tests.
-**Still to do:** run B2, run C, the comparison and the website's testing section. The answer key is in
+**Stages finished:** answer key; run A (plain Claude); run B (superpowers); run B2; design; the rebuilt skill and its tests.
+**Still to do:** run C, the comparison and the website's testing section. The answer key is in
 `docs/superpowers/answer-key-tool-library.md`. Each run's site and records are on its own branch, `claude/compare-...`.
 
 | Run | Time | Cost | Agents | Checks passed |
 | --- | --- | --- | --- | --- |
 | A, plain Claude | 2.8 min | $0.58 | 0 | 10 of 18 |
 | B, superpowers 7.1.0 | 3.6 min | $0.77 | 0 | 14 of 18 |
+| B2, superpowers with its full method | 26.6 min | $5.79 | 15 | 10 of 18 |
 
 superpowers loaded in run B, but used only its `brainstorming` skill, which steps aside when the user wants no
-questions. It made no plan and started no agent. Run B2 asks for its full method by name.
+questions. It made no plan and started no agent. Run B2 was added because of that. It asks for the full method by name.
 
 ## Update - 0.8.0
 
