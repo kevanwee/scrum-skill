@@ -1,43 +1,22 @@
-# Inventory setup example
+# Example: the records of a new project
 
-An invented scenario demonstrating the Python scaffold helper, not an installed
-Codex/Claude conversation or a completed Sprint. All planning stays proposed.
+An invented project. This shows what the script makes, not a finished Sprint.
 
 ```sh
-python skills/scrum-skill/scripts/init_workspace.py --root /path/to/empty-project --name inventory-demo --goal "Staff can inspect stock changes" --specialists engineering,qa,design --product-owner "Example PO" --scrum-master "Main session"
+python3 skills/scrum-skill/scripts/scrum.py --root /path/to/empty-project start --name "Inventory" <<'REQUEST'
+Staff can inspect stock changes.
+REQUEST
 ```
 
-Actual helper output from a fresh isolated directory:
+It makes these files, and a Git repository if there was none:
 
 ```text
-Wrote 27 files; existing records preserved.
-.scrum\workspace.json
-.scrum\PRODUCT_GOAL.md
-.scrum\README.md
-.scrum\TEAM.md
-.scrum\PRODUCT_BACKLOG.md
-.scrum\ESTIMATES.md
-.scrum\SCOPE_HISTORY.md
-.scrum\metrics.json
-.scrum\DEFINITION_OF_DONE.md
-.scrum\DECISIONS.md
-.scrum\IMPEDIMENTS.md
-.scrum\EVIDENCE.md
-.scrum\sprints\SPRINT-01.md
-.scrum\sprints\SPRINT-01-PLANNING.md
-.scrum\sprints\SPRINT-01-REVIEW.md
-.scrum\sprints\SPRINT-01-RETROSPECTIVE.md
-.scrum\handoffs\INITIAL.md
-.scrum\handoffs\LATEST.md
-.scrum\MASTER_PROMPT.md
-.scrum\ACCOUNTABILITIES.md
-.scrum\WORKING_RULES.md
-.scrum\roles\engineering.md
-.scrum\roles\qa.md
-.scrum\roles\design.md
-AGENTS.md
-CLAUDE.md
 .gitignore
+.scrum/DEFINITION_OF_DONE.md
+.scrum/PRODUCT_BACKLOG.md
+.scrum/PRODUCT_GOAL.md
+.scrum/browse.py
+.scrum/metrics.json
 ```
 
-`.scrum/README.md` says what each file is for. A run fills them in as it works. Repeating setup preserves existing decisions. See [setup guidance](../../skills/scrum-skill/references/workspace.md).
+Then it says what to do next. Running it again changes nothing and shows where the project stands.

@@ -13,7 +13,7 @@ Start with the proposed behavior, users, applicable jurisdictions, factual evide
 and the decision needing advice. Identify relevant platform risks, compare safeguards
 and give the PO/accountable counsel a source-backed recommendation. Record the design
 revision, source, risk, options, decision owner and residual issue in a risk register/ADR.
-Follow [dependency routing](dependency-routing.md) to resolve/load actual installed skills.
+Check that the skill is really installed before you say that you used it.
 
 | Actual task | Candidate LQ workflow | Boundary |
 | --- | --- | --- |

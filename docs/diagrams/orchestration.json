@@ -68,7 +68,7 @@
       "type": "frontend",
       "icon": "chart",
       "label": "scrum-dashboard",
-      "sublabel": "Gates, records page",
+      "sublabel": "Records page",
       "row": 1,
       "col": 2,
       "size": [
@@ -81,7 +81,7 @@
       "type": "database",
       "icon": "doc",
       "label": ".scrum/ records",
-      "sublabel": "Stories, proof, DoD",
+      "sublabel": "Stories, checks, DoD",
       "row": 1,
       "col": 3,
       "size": [
@@ -90,11 +90,11 @@
       ]
     },
     {
-      "id": "plan",
+      "id": "vote",
       "type": "cloud",
       "icon": "search",
-      "label": "Plan checker",
-      "sublabel": "PLAN_CHECK.md",
+      "label": "Voters",
+      "sublabel": "Priority and size",
       "row": 2,
       "col": 0,
       "size": [
@@ -106,8 +106,8 @@
       "id": "build",
       "type": "cloud",
       "icon": "bot",
-      "label": "Builders",
-      "sublabel": "WORKING_RULES.md",
+      "label": "Builder",
+      "sublabel": "Tests, then code",
       "row": 2,
       "col": 1,
       "size": [
@@ -116,11 +116,11 @@
       ]
     },
     {
-      "id": "story",
+      "id": "review",
       "type": "cloud",
       "icon": "search",
-      "label": "Story checker",
-      "sublabel": "STORY_CHECK.md",
+      "label": "Reviewer",
+      "sublabel": "Reads the change",
       "row": 2,
       "col": 2,
       "size": [
@@ -129,11 +129,11 @@
       ]
     },
     {
-      "id": "result",
+      "id": "check",
       "type": "cloud",
       "icon": "eye",
-      "label": "Result checker",
-      "sublabel": "RESULT_CHECK.md",
+      "label": "Checker",
+      "sublabel": "Uses the product",
       "row": 2,
       "col": 3,
       "size": [
@@ -209,10 +209,10 @@
       "kind": "region",
       "label": "Agents it starts, each with its own brief",
       "wraps": [
-        "plan",
+        "vote",
         "build",
-        "story",
-        "result"
+        "review",
+        "check"
       ]
     },
     {
@@ -242,10 +242,10 @@
       "variant": "emphasis"
     },
     {
-      "id": "checkplan",
+      "id": "poker",
       "from": "main",
-      "to": "plan",
-      "label": "1. Plan"
+      "to": "vote",
+      "label": "1. Cards"
     },
     {
       "id": "brief",
@@ -255,22 +255,22 @@
       "variant": "emphasis"
     },
     {
-      "id": "verify",
+      "id": "review",
       "from": "main",
-      "to": "story",
-      "label": "3. Built"
+      "to": "review",
+      "label": "3. Change"
     },
     {
-      "id": "whole",
+      "id": "check",
       "from": "main",
-      "to": "result",
-      "label": "4. Whole result"
+      "to": "check",
+      "label": "4. Product"
     },
     {
-      "id": "gate",
+      "id": "draw",
       "from": "main",
       "to": "dash",
-      "label": "Ready?",
+      "label": "Draw",
       "variant": "emphasis"
     },
     {

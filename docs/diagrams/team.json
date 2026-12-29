@@ -42,7 +42,7 @@
       "type": "backend",
       "icon": "brain",
       "label": "Main session",
-      "sublabel": "Picks the team",
+      "sublabel": "Picks the roles",
       "row": 0,
       "col": 1,
       "size": [
@@ -55,35 +55,9 @@
       "type": "cloud",
       "icon": "bot",
       "label": "Builder",
-      "sublabel": "Story, rules, profile",
+      "sublabel": "Stories and roles",
       "row": 0,
       "col": 2,
-      "size": [
-        176,
-        72
-      ]
-    },
-    {
-      "id": "engineering",
-      "type": "frontend",
-      "icon": "tool",
-      "label": "Engineering",
-      "sublabel": "Any software",
-      "row": 1,
-      "col": 0,
-      "size": [
-        176,
-        72
-      ]
-    },
-    {
-      "id": "qa",
-      "type": "frontend",
-      "icon": "search",
-      "label": "QA",
-      "sublabel": "Software, documents",
-      "row": 1,
-      "col": 1,
       "size": [
         176,
         72
@@ -96,7 +70,7 @@
       "label": "Design",
       "sublabel": "Anything on screen",
       "row": 1,
-      "col": 2,
+      "col": 0,
       "size": [
         176,
         72
@@ -108,8 +82,8 @@
       "icon": "lock",
       "label": "Security",
       "sublabel": "Sign-in, personal data",
-      "row": 2,
-      "col": 0,
+      "row": 1,
+      "col": 1,
       "size": [
         176,
         72
@@ -121,8 +95,8 @@
       "icon": "brain",
       "label": "AI and data",
       "sublabel": "A model inside",
-      "row": 2,
-      "col": 1,
+      "row": 1,
+      "col": 2,
       "size": [
         176,
         72
@@ -135,19 +109,6 @@
       "label": "Operations",
       "sublabel": "Hosting, backups",
       "row": 2,
-      "col": 2,
-      "size": [
-        176,
-        72
-      ]
-    },
-    {
-      "id": "domain-reviewer",
-      "type": "frontend",
-      "icon": "eye",
-      "label": "Domain review",
-      "sublabel": "Research, documents",
-      "row": 3,
       "col": 0,
       "size": [
         176,
@@ -155,12 +116,12 @@
       ]
     },
     {
-      "id": "legal-counsel",
+      "id": "domain",
       "type": "frontend",
-      "icon": "doc",
-      "label": "Legal counsel",
-      "sublabel": "Legal documents",
-      "row": 3,
+      "icon": "eye",
+      "label": "Domain",
+      "sublabel": "Research, documents",
+      "row": 2,
       "col": 1,
       "size": [
         176,
@@ -168,13 +129,26 @@
       ]
     },
     {
-      "id": "privacy-counsel",
+      "id": "legal",
+      "type": "frontend",
+      "icon": "doc",
+      "label": "Legal",
+      "sublabel": "Legal documents",
+      "row": 2,
+      "col": 2,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "privacy",
       "type": "frontend",
       "icon": "person",
-      "label": "Privacy counsel",
+      "label": "Privacy",
       "sublabel": "PDPA, GDPR",
       "row": 3,
-      "col": 2,
+      "col": 1,
       "size": [
         176,
         72
@@ -184,17 +158,15 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "Nine role profiles: the main session picks the ones the goal needs",
+      "label": "Seven roles: only the ones the work needs go into a brief",
       "wraps": [
-        "engineering",
-        "qa",
         "design",
         "security",
         "ai",
         "operations",
-        "domain-reviewer",
-        "legal-counsel",
-        "privacy-counsel"
+        "domain",
+        "legal",
+        "privacy"
       ]
     }
   ],

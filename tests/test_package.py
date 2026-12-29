@@ -34,7 +34,7 @@ class PackageTests(unittest.TestCase):
 
     def test_missing_skill_resource_is_detected(self):
         root = self.fixture()
-        (root / "skills/scrum-skill/references/roles.md").unlink()
+        (root / "skills/scrum-skill/references/scrum.md").unlink()
         with self.assertRaisesRegex(ValueError, "broken local reference"):
             checks.validate(root)
 

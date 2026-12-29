@@ -28,8 +28,8 @@
       "id": "rules",
       "type": "database",
       "icon": "bookmark",
-      "label": "How we work",
-      "sublabel": "Rules, roles, DoD",
+      "label": "Definition of Done",
+      "sublabel": "In every brief",
       "row": 0,
       "col": 0,
       "size": [
@@ -55,34 +55,8 @@
       "type": "frontend",
       "icon": "flag",
       "label": "Sprint Planning",
-      "sublabel": "Goal and stories",
+      "sublabel": "Vote, goal, stories",
       "row": 0,
-      "col": 2,
-      "size": [
-        176,
-        72
-      ]
-    },
-    {
-      "id": "plancheck",
-      "type": "cloud",
-      "icon": "search",
-      "label": "Plan check",
-      "sublabel": "By another agent",
-      "row": 0,
-      "col": 3,
-      "size": [
-        176,
-        72
-      ]
-    },
-    {
-      "id": "gate",
-      "type": "security",
-      "icon": "lock",
-      "label": "Records command",
-      "sublabel": "Blocks gaps",
-      "row": 1,
       "col": 2,
       "size": [
         176,
@@ -94,8 +68,8 @@
       "type": "cloud",
       "icon": "bot",
       "label": "Build",
-      "sublabel": "Agents in parallel",
-      "row": 1,
+      "sublabel": "Failing test first",
+      "row": 0,
       "col": 3,
       "size": [
         176,
@@ -109,7 +83,7 @@
       "label": "Retrospective",
       "sublabel": "What to do better",
       "row": 2,
-      "col": 0,
+      "col": 1,
       "size": [
         176,
         72
@@ -120,20 +94,7 @@
       "type": "backend",
       "icon": "eye",
       "label": "Sprint Review",
-      "sublabel": "Compare with goal",
-      "row": 2,
-      "col": 1,
-      "size": [
-        176,
-        72
-      ]
-    },
-    {
-      "id": "result",
-      "type": "cloud",
-      "icon": "eye",
-      "label": "Result check",
-      "sublabel": "From a clean copy",
+      "sublabel": "Findings to cards",
       "row": 2,
       "col": 2,
       "size": [
@@ -142,12 +103,25 @@
       ]
     },
     {
-      "id": "story",
+      "id": "check",
+      "type": "cloud",
+      "icon": "eye",
+      "label": "Check",
+      "sublabel": "Uses the product",
+      "row": 2,
+      "col": 3,
+      "size": [
+        176,
+        72
+      ]
+    },
+    {
+      "id": "review_code",
       "type": "cloud",
       "icon": "search",
-      "label": "Story check",
-      "sublabel": "Used, proof saved",
-      "row": 2,
+      "label": "Review",
+      "sublabel": "Reads the change",
+      "row": 1,
       "col": 3,
       "size": [
         176,
@@ -161,7 +135,7 @@
       "label": "Run ends",
       "sublabel": "Report to you",
       "row": 3,
-      "col": 1,
+      "col": 2,
       "size": [
         176,
         72
@@ -177,59 +151,42 @@
       "variant": "emphasis"
     },
     {
-      "id": "submit",
-      "from": "plan",
-      "to": "plancheck",
-      "label": "Plan",
-      "variant": "emphasis"
-    },
-    {
-      "id": "pass",
-      "from": "plancheck",
-      "to": "gate",
-      "label": "On record",
-      "variant": "emphasis"
-    },
-    {
-      "id": "gaps",
-      "from": "gate",
-      "to": "plan",
-      "label": "Gaps",
-      "variant": "dashed"
-    },
-    {
       "id": "start",
-      "from": "gate",
+      "from": "plan",
       "to": "build",
-      "label": "Ready",
+      "label": "Brief",
       "variant": "emphasis"
     },
     {
-      "id": "check",
+      "id": "judge",
       "from": "build",
-      "to": "story",
-      "label": "Finished",
-      "variant": "emphasis"
+      "to": "review_code",
+      "label": "Change",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
     },
     {
       "id": "fix",
-      "from": "story",
+      "from": "review_code",
       "to": "build",
-      "label": "Fails",
-      "variant": "dashed"
+      "label": "Findings",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "right"
     },
     {
       "id": "close",
-      "from": "story",
-      "to": "result",
-      "label": "Settled",
+      "from": "review_code",
+      "to": "check",
+      "label": "All settled",
       "variant": "emphasis"
     },
     {
       "id": "inspect",
-      "from": "result",
+      "from": "check",
       "to": "review",
-      "label": "Verdict",
+      "label": "Findings",
       "variant": "emphasis"
     },
     {
@@ -249,7 +206,7 @@
       "id": "adapt",
       "from": "review",
       "to": "backlog",
-      "label": "New and returned stories",
+      "label": "New cards",
       "variant": "dashed"
     },
     {
